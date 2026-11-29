@@ -440,3 +440,127 @@ The 17 image pairs use matching camera poses and door states. Oblique views were
 | Desktop exploration longest gap between Chrome frame presentations | 33.33 ms | ≤50 ms near activation |
 
 The desktop trace used Chrome 158 at 1920 × 1080 with DPR 1 on Apple M5 Pro and ANGLE Metal. It covered the court loop, unload on retreat and a fresh return. It recorded zero shader program links during traversal. The new assets add 3,644 B at startup and 18,832 B for the district model on first visit. Stage 2 remains in visual review.
+
+### Stage 2 whole-school sign and junction audit
+
+**Stage 2 awaits product-owner review.** The audit covers all six areas. Its [location inventory and first-person evidence](references/school-sign-junction-audit/README.md) lists all 79 signs, 17 entrances serving 15 numbered rooms, and 32 junctions. It identifies each mount, viewing direction and correction. The screenshots used for comparison were rendered from the pre-audit checkout at `97020a2` and the working tree.
+
+**What reproduced.** The submitted images clearly show jambs crossing title boards. The local server delivered the current manifest byte for byte. Seven of the eight district titles in that manifest were already above their doors. The eighth, Old Library, cleared the side of its door. The exact earlier side-mounted intersections were therefore absent at those positions in the fresh baseline. The cause of the difference in the photographed browser session is unknown. The fresh build still exhibited failures elsewhere, including the Library Court fingerboard crossing the Map Store arch, History's directions crossing its door sweep, a lending notice behind books, and raw structural faces at several turns. Testing title centres alone had missed the edges, adjacent number plates and visibility around a moving leaf.
+
+| Recurring cause | Shared correction or local fit |
+| --- | --- |
+| The school authored sign rectangles independently of the available pier, split finish faces, fixed surround and adjoining signs. | Checked the full perimeter against rendered meshes. Realigned six title-and-number pairs on their respective wall bays, resized the East Range fingerboard between its stone surrounds, restacked the History directions, and refitted the language lintel and former-entrance signs. The pointed arch, rectangular doorframes, hinge positions and sign texts keep their existing geometry or meaning. |
+| A door or fitting can hide a sign obliquely even when the two objects never intersect. | Checked two reading positions for every sign at shut, half-open and full-open poses in both swing directions. Book Office uses a high offset title and its number directly below on the same bay. The Old Library lending notice moved to the south wall. Other local moves clear the cloakroom shelf, gallery rail, teaching door and map shelves. |
+| Seven overhead sign faces were lettering planes with no board behind them. | The offline Library Court builder now fits a timber back and two hangers from the authored dimensions and ceiling of each of six boards. Opposite faces share the fork board. The existing trim batch supplies the timber. |
+| The notice painter used fixed vertical offsets on papers of variable height. | The shared notice painter places each heading, caption and rules within the paper height. This also fixes short boards in First Court. |
+| A finish run could follow the slab centreline or its buried face while the visible end, stepped cheek or rear elevation retained the blockout material. Ceiling ties on the west walk also lacked a continuous bearing. | Fitted the southern Library crossing to both slab edges, returned the Candidates’ stone dado and lime render around the landing cheek, faced the carriers’ doorway and Binding exterior, and continued the existing plates into the west walk's raised bay. In First Court, fitted the two porch returns and corrected the 4 mm alignment error on the teaching vestibule cheeks. The eight East Range stair treads and lookout landing now use their existing flagstone surface. |
+| Some pale or untextured surfaces are intentional. | Retained the gatehouse aisle piers, window mullions, fixed staff leaves, dressed North Teaching terminal wall and three glazed reservations. The remaining two horizontal ray hits at the old school turn coincided at a single surveyed corner coordinate. The two rendered approaches showed no exposed band there. |
+
+The placements and surface assignments live in the [school manifest](../assets/schools/first-court.json). The fixed masonry, mitred profiles, wall plates and sign backs use the [First Court joints builder](../scripts/build_first_court_joints.py) and [Library Court builder](../scripts/build_library_court.py). The [notice painter](../js/Level.js) is the only game-code change.
+
+**Verification.** The repeatable [shared regression](../tests/movement/test-first-court.js) checks 15 points per sign against the actual mounted scene, requires physical backing, rejects sign-on-sign backing and bounds the full two-way door sweep including the leaf fittings. Sixteen baseline boards failed at least one mounting, backing or short-range swing check. All 79 passed after correction. The measured gap from lettering plane to supporting face spans 3–57 mm. Separate oblique visibility rays sampled nine points per face from both reading positions, exercising each nearby door individually at five angles. All targets were visible at those positions. Intermediate angles were posed for inspection. The game still opens a leaf in the original single operation.
+
+The final review contains 158 reading views, 146 entrance views and 64 junction views. A supplementary material survey cast 16 horizontal rays every 0.35 m or less along 21 circulation segments at heights of 0.45 and 1.60 m. Matched views use the same renderer settings and player poses on both builds. The results describe the surveyed positions and viewing distances.
+
+**132 Node tests and 105 shared Chrome tests passed.** A separate comparison matched the identities and bounds of all 783 colliders to the preceding integration build. The six-area streaming survey found zero uncovered positions in 1,117 samples. Mathematics arrived at 08:30 via the cloister and 08:34 via Scholars’ Passage. Direct Latin arrived at 09:58 with the configured 30-second allowance. Exploration traversed both historic circuits in both directions and the gallery stair up and down. Retreat retired all three district areas. Re-entry restored the four tested swings and restart cleared them. Peak residency was five areas with 19 cached templates and zero ordinary loading holds.
+
+| Measurement | Previous integration | This audit | Existing budget |
+| --- | ---: | ---: | ---: |
+| Peak cold startup transfer including HTML | 8,338,023 B | 8,338,717 B | ≤8 MiB |
+| Median Start enabled, four cold runs, 25 Mbit/s and 40 ms latency | 3.08 s | 3.09 s | ≤7 s |
+| Complete exploration transfer including HTML | 9,208,600 B | 9,232,490 B | ≤16 MiB |
+| Sampled decoded assets at the gallery | 72.58 MiB | 73.35 MiB | ≤256 MiB |
+| Desktop exploration animation-frame interval, p95 | 9.1 ms | 9.1 ms | ≤16.7 ms |
+| Desktop exploration animation-frame interval, maximum | 9.4 ms | 9.5 ms | ≤50 ms near activation |
+| Desktop exploration gap between presentations, maximum | 33.33 ms | 25.00 ms | ≤50 ms near activation |
+
+The desktop trace used Chrome 158 on Apple M5 Pro and ANGLE Metal at 1920 × 1080 and DPR 1. It recorded 7,279 animation-frame intervals across traversal, retirement and return. During the walk the longest area preparation was 17.7 ms, synchronous build 7.4 ms, scene attachment 0.3 ms, render call 5.1 ms and unload 2.8 ms. Chrome recorded zero GPU program links during the walk. In the separate network-throttled headless runs the longest animation-frame interval was 16.8 ms, including the Latin first visit where asynchronous request-to-activation time reached 345.4 ms. The review images are documentation assets outside the game load path.
+
+### Stage 3 final gameplay validation and closure review
+
+The product owner accepted the architectural direction and the whole-school sign and junction audit on 29 November 2026.
+
+| Criterion | Verification |
+| --- | --- |
+| Mathematics, Room 25 | Walked both timed routes in Chrome using the game’s movement and door inputs. West Cloister arrived at 08:30 and Scholars’ Passage at 08:34, ahead of the 09:00 class. |
+| Latin, Room 42 | Walked the west-side approach through the ordinary Language Schools door and arrived at 09:58, ahead of the 10:00 class. The 09:30 start at 60× allows 30 active seconds. The 55-second allowance remains a comparison for future testing. |
+| Retry and restart | Forced six consecutive late outcomes in Chrome to check the existing retry paths repeatedly. Alternated the R key and the result-screen button. Each retry returned to reception at 09:30, reset door state and used the same world and model cache. The shared tests still cover the strict arrival boundary. |
+| Exploration and collision | Walked both historic circuits in both directions, entered the seven publicly accessible Library Court rooms, checked the staff-only Binding Room door, and climbed and descended the 2.4 m Old Library gallery. The district retired on retreat, and the four tested Old Library and Latin door swings returned on re-entry. Restart cleared them. |
+| Streaming visibility | The six-area survey found zero visible missing-area samples at the 1,117 tested positions, including both standing and jumping eye heights. The ordinary walkthroughs completed without a loading hold. |
+| Shared regression suites | 132 Node tests and 105 Chrome tests passed. The approved signage audit and its 79-sign inventory remain part of the verification record. |
+
+#### Timing and interruption
+
+Chrome’s controlled tests used the actual game loop with movement input held. A test hook introduced one synchronous delay inside `Game.render()`. The near-deadline test left 250 ms of active time on the existing Latin clock before the delay. This isolates the accounting behavior from route choice and makes the test repeatable.
+
+| Injected render work | School clock charged, in real seconds | Movement recovered in the next physics step | Result |
+| --- | ---: | ---: | --- |
+| 100 ms | 0.102 s | 101.5 ms of simulation, 0.609 m | Running |
+| 600 ms | 0.602 s | 250 ms of simulation, 1.50 m | Running, roughly 0.35 s of the charged time had no matching simulation |
+| 600 ms with 250 ms left | 0.602 s | No movement | Late before the next movement step |
+
+`SchoolClock` advances from monotonic elapsed wall time while the session has play access. `Game.animate()` caps movement at 250 ms per frame but passes the full wall-time timestamp to `GameSession.checkDeadline()` before movement. A synchronous task blocks movement and delays the next frame while play access remains true. That mismatch explains the false loss of usable time under a long stall. A separate controlled test extended the real East Range build to 600 ms during ordinary play, with 400 ms left on the Latin clock. The area activated and the loading guard remained clear. The clock charged 601.7 ms, ending the run before the player could move again. Under the proposed 250 ms cap, that test would still have roughly 150 ms left after the first step. The actual ordinary traversal gaps measured below stayed within the physics cap. [Game loop](../js/Game.js) · [Session deadline ordering](../js/GameSession.js) · [Clock accounting](../js/SchoolClock.js)
+
+In a separate test the first Library Court model response was delayed by 2.5 s and returned HTTP 503. The passage guard stopped the camera before the sightline opened. The exact elapsed time stayed 1,208.4 ms from the hold through failure and successful retry, with the player fixed at X = 2.45 m, Z = 30.10 m. Once the area was ready, Resume restored play and R restored 09:30. This path already freezes the clock once the hold begins. Synchronous work before a hold is recognised is subject to the same timing mismatch as render work.
+
+**Initial recommendation.** Detect the discarded interval in `Game` using the existing maximum frame step and have `GameSession` tell `SchoolClock` to credit it before evaluating the deadline. Use one monotonic sample and consume each credit once. When a long callback or pause arrives between frames, settle that interval before pause, focus-loss or interaction deadline checks as well. Keep ordinary idle time chargeable and keep the strict exact-deadline rule. Cover an injected long stall near the deadline, sub-cap frames, voluntary idling, pause and resume, and equality at the adjusted deadline. This bounds the mismatch using the existing movement policy. A shorter compositor-only hitch can still affect what the player sees even when the movement simulation kept up.
+
+#### Sequential challenges and the world
+
+A temporary Chrome harness switched the scheduled session from Mathematics to Latin and back to Mathematics and walked each route in the same live page. It used the real manifest definitions and the existing restart and input paths. All three arrived in the correct room in 15.46 s, 28.48 s and 19.13 s of active play respectively. The world, its six area IDs, parsed-model cache, renderer and player instances retained their identities. The existing reset retires local instances, clears old door swings and restores reception. This validates reusing one school for successive independent challenges. A continuous school day would still need approved rules for carry-over state and a player-facing handoff. The current public selector resolves the challenge at page startup. [World reset](../js/World.js) · [Challenge definitions](../assets/schools/first-court.json)
+
+#### Cold and repeat traversal
+
+The desktop trace used Chrome 158 at 1920 × 1080 and DPR 1 on Apple M5 Pro with ANGLE Metal. The cold phase began in a fresh browser profile at reception, with HTTP cache disabled, and made the first Library Court circuit. The warm phase used the same live world and parsed model cache. It completed ten alternating court circuits and three retire-and-return cycles through the cross passage. Frame presentations come from Chrome’s trace. The table reports the maximum interval independently of p95. Animation-frame and resource measurements cover all ten laps and the final return. The presentation trace covers the full 38.4 s cold phase and 184.0 s of the 240.8 s warm phase with two retire-and-return cycles. Chrome reached its trace-buffer limit, and the focused rerun could not acquire pointer lock. The warm presentation maximum therefore applies to the captured window.
+
+| Measure | Cold traversal | Warm traversal | Stage 2 target |
+| --- | ---: | ---: | ---: |
+| Animation-frame interval, p95 | 9.10 ms | 9.90 ms | ≤16.7 ms |
+| Animation-frame interval, longest over the phase | 9.50 ms | 16.40 ms | Observed |
+| Presented-frame gap, longest in the capture | 25.00 ms | 16.67 ms | Observed |
+| Presented-frame gap, longest within 1 s of an area attachment | 25.00 ms | 16.67 ms | ≤50 ms |
+
+Peak active residency was five of six areas, with zero loading holds. All ten court checkpoints held 584 renderer geometries and 141 renderer textures. Chrome reported 372 geometries and 106 textures after the first retreat, and 447 geometries and 113 textures after the last. The last retirement resource snapshot included West Cloister’s 114 colliders during its retention window, so the two retreat snapshots represent different residency sets. After restart Chrome reported 360 geometries and 102 textures. The 19 parsed model templates stayed cached through retirement and restart, when the decoded asset estimate fell to 58.42 MiB. No GLB requests appeared in the captured warm trace, and the cumulative resource body tally held steady across the ten lap checkpoints.
+
+Four fresh 1080p headless runs at 25 Mbit/s and 40 ms latency put median **Start enabled at 3.08 s**, with a peak cold startup of **8,338,717 B** including HTML. This leaves 49,891 B under the 8 MiB target. The full headless exploration transferred 9,232,490 B against a 16 MiB target. The highest sampled decoded estimate was 73.35 MiB against 256 MiB. This estimate counts unique geometry buffers and decoded imagery, including cached templates. It is distinct from total browser memory. These timings characterize the measured browser and hardware profile.
+
+#### Closure recommendation
+
+Keep 30 seconds as the demonstrated experienced-player Latin setting. The scripted direct route left about 1.5 seconds in the same-world run. Earlier timed runs through the two historic passages and via the Map Room detour ended late under that allowance. The circuit and both entrances remain navigable. That margin motivated the bounded clock correction below.
+
+The original Mathematics unfamiliar-player check and the unfamiliar-player Latin comparison are still open. At the next tuning review, the product owner should observe players who have seen neither the plan nor explore mode. Have them start timed and record the first clue they use, whether they find the language lobby, wrong turns and recovery, and the arrival margin or timeout location. Use the earlier 55-second Latin profile as the comparison for a separate unfamiliar run. The owner’s retry experience and automated completion establish that the route can be learned and executed. First-time comprehension and deadline fairness require the observed unfamiliar-player runs.
+
+Scholars’ Passage furnishings remain deferred. A later bounded art pass can add suitable freestanding furniture, portraits or displays, and institutional notices when gameplay brings work back to that wing. The accepted architecture, signs and traversable circulation already provide the Stage 2 route foundation.
+
+**Closure decision remains with the product owner.** The technical review confirms the connected school and experienced-player challenge paths. The clock correction is awaiting review. Unfamiliar-player validation still needs an explicit disposition before closure.
+
+#### Bounded clock correction
+
+The clock still charges ordinary active time at the configured scale. During timed play, the game measures synchronous renderer work and streamed area construction and attachment. A call longer than the existing 250 ms movement cap can earn a credit that leaves 50 ms charged for that call. The credit is limited to one second of real time per attempt. `SchoolClock` owns that allowance. The game uses the same monotonic time source for movement and the clock and subtracts the credited interval from the next physics step. The deadline check still precedes the step and equality still counts as late. [Game timing](../js/Game.js) · [Clock policy](../js/SchoolClock.js) · [Streamed area work](../js/World.js)
+
+Ordinary frame-rate variation and idle time are charged in full. Explicit pause, focus loss and an active loading hold still suspend the clock. The allowance survives those interruptions and resets on retry. Once the allowance is spent, further stalls carry their full time cost. Delays outside the measured synchronous calls, including operating system scheduling, compositor-only stalls and several shorter calls that together delay a frame, receive no credit.
+
+| Controlled Chrome check | Before correction | After correction |
+| --- | --- | --- |
+| 100 ms renderer task with movement held | 102.5 ms charged | 102.7 ms charged |
+| 600 ms renderer task with time remaining | 602.4 ms charged, 250 ms movement step | 51.2 ms charged, 50.4 ms movement step |
+| 600 ms renderer task with 250 ms left | Timed out before movement | 51.3 ms charged, continued with about 199 ms left |
+| 600 ms streamed build with 400 ms left | Timed out before movement | 54.8 ms charged, continued after the area activated |
+| 2.5 s delayed model response, HTTP 503 and retry | Position and elapsed time held at the guard | Position and exact elapsed time of 1,210.9 ms held at the guard through loading, error and ready states |
+
+**136 Node and 107 shared Chrome tests passed.** Deterministic checks exercise sustained ordinary low frame rates, repeated 600 ms work through allowance exhaustion, movement and the exact adjusted deadline, pause, focus interruption, and restart. The Chrome retry harness repeated six late outcomes, then walked Mathematics via West Cloister in 15.49 s, direct Latin in 28.43 s, and Mathematics via Scholars’ Passage in 19.12 s in the same world.
+
+**Matched traversal measurements.** Both builds used headless Chrome 158, Apple M5 Pro with ANGLE Metal, 1920 × 1080 at DPR 1, and a fresh profile with HTTP cache disabled. Cold startup used 25 Mbit/s and 40 ms latency. Each timed sample then walked the same 13.7 s approach from West Cloister to the Library Court south fork. The warm sample followed a restart in the same live world. The test harness drove `Player` input on the measured path to avoid desktop pointer-lock interruptions. The separate full challenge runs used normal input.
+
+| Measure | Before | After |
+| --- | ---: | ---: |
+| Start enabled in this cold run | 3.08 s | 3.08 s |
+| Cold startup body bytes including HTML | 8,338,717 B | 8,340,046 B |
+| Animation-frame interval p95, cold / warm | 16.7 / 16.7 ms | 16.7 / 16.7 ms |
+| Maximum animation-frame interval, cold / warm | 16.8 / 16.8 ms | 16.8 / 16.8 ms |
+| Longest presentation gap, cold / warm | 40.67 / 18.54 ms | 43.16 / 19.26 ms |
+| Longest presentation gap within 1 s of attachment, cold / warm | 40.67 / 18.30 ms | 43.16 / 17.84 ms |
+
+The cold presentation maximum was 2.49 ms higher in this pair and stayed inside the 50 ms activation target. Both runs peaked at five active areas and finished with 19 cached models, 580 renderer geometries and 141 renderer textures. Neither warm run requested a GLB. Both had zero ordinary loading holds. The added startup transfer was 1,329 B, leaving 48,562 B below the 8 MiB target.
+
+The correction leaves the 30-second Latin trial in place for experienced players. Unfamiliar-player timing and the milestone closure decision remain open.

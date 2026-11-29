@@ -783,7 +783,10 @@ function registerFirstCourtTests(test, manifest, levelsUrl) {
                 [[48.79, 1.6, 35.95], [46.5, 1.72, 36.5], /Soft limewash/],
                 [[47.6, 1.6, 35.05], [45.5, .5, 36.32], /Scholars recessed oak/],
                 [[72, 1.6, 72.15], [79.12, 1.75, 71.8], /Dressed limestone/],
-                [[44.3, 1.6, 82.55], [46, 1.65, 81.78], /Old passage lime render/]
+                [[44.3, 1.6, 82.55], [46, 1.65, 81.78], /Old passage lime render/],
+                [[48, 1.6, 49.66], [49.884, 1.6, 48.88], /Soft limewash/],
+                [[40, .45, 56.185], [40.884, .45, 58.32], /Dressed limestone/],
+                [[53.685, .45, 82.4], [55.858, .45, 83.3], /Dressed limestone/]
             ]) {
                 const surface = firstSurface(from, to);
                 check(finish.test(surface?.material.name), 'Unfinished face at ' + to + ': ' + surface?.name);
@@ -801,6 +804,68 @@ function registerFirstCourtTests(test, manifest, levelsUrl) {
                         check(firstSurface(from, [x, y, z + offset]) === sign,
                             'Book Office caption obscured with door swing ' + swing);
                     }
+                }
+            }
+        }));
+
+    test('Every school sign has a clear face, continuous backing and clearance through the door sweep', () =>
+        withSchool((world, scene) => {
+            scene.updateMatrixWorld(true);
+            const meshes = [];
+            scene.traverseVisible(object => {
+                if (object.isMesh && object.material.visible && object.material.opacity !== 0) {
+                    meshes.push(object);
+                }
+            });
+            const signs = [];
+            const sweeps = [];
+            for (const level of world.active.values()) {
+                for (const room of level.rooms.filter(room => room.sign)) {
+                    signs.push(scene.getObjectByName('Room ' + room.number));
+                }
+                for (const sign of level.definition.signs) {
+                    signs.push(scene.getObjectByName(sign.name));
+                }
+                for (const { definition: door, panel } of level.doors) {
+                    const bounds = new THREE.Box3().setFromObject(panel);
+                    const alongZ = door.axis === 'x';
+                    const hinge = alongZ ? door.z + door.width / 2 : door.x - door.width / 2;
+                    const depthAxis = alongZ ? 'x' : 'z';
+                    const halfDepth = Math.max(door[depthAxis] - bounds.min[depthAxis],
+                        bounds.max[depthAxis] - door[depthAxis]);
+                    const tip = alongZ ? hinge - bounds.min.z : bounds.max.x - hinge;
+                    sweeps.push({ door, bounds, alongZ, hinge, halfDepth, radius: Math.hypot(tip, halfDepth) });
+                }
+            }
+            const signsByMesh = new Set(signs);
+            for (const sign of signs) {
+                const { width, height } = sign.geometry.parameters;
+                const normal = sign.getWorldDirection(new THREE.Vector3());
+                const tangent = new THREE.Vector3(normal.z, 0, -normal.x);
+                const ray = new THREE.Raycaster();
+                ray.far = .48;
+                for (const u of [-.499, -.25, 0, .25, .499]) {
+                    for (const v of [-.499, 0, .499]) {
+                        const eye = sign.position.clone().addScaledVector(tangent, width * u).addScaledVector(normal, .4);
+                        eye.y += height * v;
+                        ray.set(eye, normal.clone().negate());
+                        const hits = ray.intersectObjects(meshes);
+                        const backing = hits.find(hit => hit.object !== sign);
+                        check(hits[0]?.object === sign && backing && !signsByMesh.has(backing.object) &&
+                            backing.distance > .4001, sign.name + ' has an obstructed or unsupported face at ' + [u, v]);
+                    }
+                }
+                const board = new THREE.Box3().setFromObject(sign);
+                for (const { door, bounds, alongZ, hinge, halfDepth, radius } of sweeps) {
+                    if (board.min.y > bounds.max.y || board.max.y < bounds.min.y) {
+                        continue;
+                    }
+                    // From -90 to +90 degrees the whole leaf stays within this half-disc,
+                    // extended behind the hinge by the thickness of the leaf and its fittings.
+                    const far = alongZ ? hinge - board.min.z : board.max.x - hinge;
+                    const pivot = new THREE.Vector3(alongZ ? door.x : hinge, sign.position.y, alongZ ? hinge : door.z);
+                    check(far < -halfDepth || board.distanceToPoint(pivot) > radius,
+                        sign.name + ' enters the swing envelope of ' + door.name);
                 }
             }
         }));

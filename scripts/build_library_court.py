@@ -34,6 +34,7 @@ class Finish:
 
     def __init__(self, definition, materials):
         self.walls = definition['platforms']
+        self.signs = definition.get('signs', [])
         self.materials = materials
         self.meshes = {}
 
@@ -47,6 +48,25 @@ class Finish:
 
     def box(self, finish, x0, x1, y0, y1, z0, z1, repeat=1.2):
         passage_box(self.mesh(finish), (x0, y0, z0), (x1, y1, z1), repeat)
+
+    def hanging_board(self, name, ceiling_name):
+        """Support the authored text plane from its own walk's ceiling."""
+        sign = finish_source(self.signs, name)
+        top = self.wall(ceiling_name)['y']
+        x, y, z = (sign[key] for key in ('x', 'y', 'z'))
+        half, height = sign['width'] / 2, sign['height'] / 2
+        nx, nz = {0: (0, 1), 90: (1, 0), 180: (0, -1), -90: (-1, 0)}[sign['rotationY']]
+        x -= nx * .022
+        z -= nz * .022
+
+        def timber(offset, width, depth, low, high):
+            cx, cz = x + nz * offset, z - nx * offset
+            dx, dz = (depth, width) if nx else (width, depth)
+            self.box('trim', cx - dx, cx + dx, low, high, cz - dz, cz + dz)
+
+        timber(0, half + .009, .019, y - height - .009, y + height + .009)
+        for offset in (-half * .69, half * .69):
+            timber(offset, .019, .016, y + height + .009, top + .002)
 
     def coat(self, path, finish, low, high):
         """Continue painted or stone dados around the same mitres as the wall finish."""
@@ -224,7 +244,12 @@ def library(f):
     wall_end = platform_edge(west_walk, 'z', -1)
     walk_face = platform_edge(west_walk, 'x', 1)
     entry_inner = [(walk_face, 43), (walk_face, wall_end), (nib, wall_end), (nib, reveal), (42.18, reveal)]
-    entry_outer = [(42.18, 33.68), (49.32, 33.68), (49.32, 48.52), (54, 48.52)]
+    crossing = f.wall('Junction south wall')
+    walk_end = platform_edge(f.wall('West walk east wall'), 'z', 1)
+    corner = platform_edge(crossing, 'x', -1)
+    crossing_face = platform_edge(crossing, 'z', 1)
+    entry_outer = [(42.18, 33.68), (49.32, 33.68), (49.32, walk_end), (corner, walk_end),
+                   (corner, crossing_face), (54, crossing_face)]
     f.wall_path(entry_inner, 3.55, cap=.93)
     f.wall_path(entry_outer, 3.55, cap=.93)
     for path in ([(walk_face, 47), *entry_inner[1:]], entry_outer):
@@ -243,6 +268,7 @@ def library(f):
     for name in ('Book Office passage wall', 'Catalogue Room passage wall', 'Old Library doorway'):
         f.opening(name, 'trim')
     f.opening('West wall 47', 'cut')
+    f.face('Old Library south wall', 'z', -1, 'cut', limits=(39.05, 40.95), top=2.65)
     f.opening('Old Library south wall', 'cut', sides=(-1,))
     f.opening('Old Library south wall', 'trim', sides=(1,))
     f.opening('Library east wall 64.25', 'trim')
@@ -283,6 +309,13 @@ def library(f):
         for x, inward in ((38.68, 1), (46.32, -1)):
             near, far = sorted((x, x + .27 * inward))
             f.box('trim', near, far, 5.23, 5.48, z - .084, z + .084)
+    f.face('West walk high ceiling rise', 'z', 1, 'plaster', limits=(46.68, 49.32))
+    f.face('West walk high ceiling end', 'z', -1, 'plaster', limits=(46.68, 49.32))
+    for path, ceiling in [
+        ([(46.68, 58.5), (46.68, 47)], 3.55), ([(49.32, 51.3), (49.32, 58.5)], 3.55),
+        ([(46.68, 67.82), (46.68, 58.68), (49.32, 58.68), (49.32, 67.82)], 5.8),
+    ]:
+        oak_wall_plates(f.mesh('trim'), path, ceiling)
     for z in (52, 56.65):
         f.box('trim', 46.675, 49.325, 3.34, 3.56, z - .09, z + .09)
     oak_ties(f.mesh('trim'), 'z', walk_face, 49.32, 3.55, (37.9, 41.7, 46.5))
@@ -331,6 +364,7 @@ def library(f):
     f.mesh('rug').quad([(41.19, -62.87, .008), (41.19, -65.2, .008),
                         (44, -65.2, .008), (44, -62.87, .008)],
                        [(0, 0), (0, 1), (1, 1), (1, 0)])
+    f.hanging_board('Book Office fork board', 'West walk low ceiling south')
     f.group('LibraryGallery')
 
 
@@ -382,11 +416,14 @@ def teaching(f):
     # Older examination route. Cut stone below a limewashed brick-toned upper wall.
     for name, axis, side in [
         ('Candidates south wall', 'z', 1), ('Candidates outer west wall', 'x', 1),
-        ('Candidates outer north wall', 'z', -1),
-        ('Candidates landing back wall', 'z', -1), ('Candidates return end', 'x', -1),
-        ('Candidates landing cheek', 'x', 1)
+        ('Candidates return end', 'x', -1)
     ]:
         f.face(name, axis, side, 'rough', top=2.8)
+    cheek_x = platform_edge(f.wall('Candidates landing cheek'), 'x', 1)
+    back_z = platform_edge(f.wall('Candidates landing back wall'), 'z', -1)
+    return_z = platform_edge(f.wall('Candidates outer north wall'), 'z', -1)
+    f.coat([(59.55, back_z), (cheek_x, back_z), (cheek_x, return_z), (43.45, return_z)],
+           'rough', 0, 2.8)
     inner = f.wall('Candidates inner west return')
     bend = f.wall('Candidates side passage stop')
     corner_x = platform_edge(inner, 'x', -1)
@@ -406,6 +443,8 @@ def teaching(f):
 
     # Low slate silhouette over the later classroom block, with stone eaves.
     roof(f, 46.42, 72.15, 73.5, 81.62, 3.86, 5.35)
+    for name in ('Languages west approach', 'Languages east approach'):
+        f.hanging_board(name, 'North range ceiling')
     f.group('NorthTeaching')
 
 
@@ -450,6 +489,10 @@ def book_passage(f):
     for x0, x1, z0, z1 in ((49.50, 50.28, 51.3, 70.5), (75.92, 76.70, 51.3, 70.5),
                             (50.28, 75.92, 51.3, 52.03), (50.28, 75.92, 69.77, 70.5)):
         f.box('cut', x0, x1, -.133, -.119, z0, z1, 1.8)
+    f.face('Binding Room south wall', 'z', -1, 'masonry')
+    for name in ('Book Passage north sign', 'Book Passage south sign'):
+        f.hanging_board(name, 'East covered walk ceiling')
+    f.hanging_board('Book Passage west return sign', 'South covered walk ceiling')
     f.group('BookPassage')
 
 

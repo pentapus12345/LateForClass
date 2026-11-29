@@ -90,6 +90,39 @@ function registerMovementTests(test, levels, models) {
         }
     });
 
+    test('only exceptional engine work earns a bounded clock credit on slow hardware', () => {
+        const clock = new SchoolClock({ startTime: '09:30' }, '10:00');
+        clock.setRunning(true, 0);
+        for (let frame = 0; frame < 10; frame++) {
+            equal(clock.creditEngineStall(100), 0);
+        }
+        equal(clock.formatTime(1000), '09:31');
+        equal(clock.creditEngineStall(250), 0);
+        equal(clock.creditEngineStall(600), 550);
+        equal(clock.getElapsedMs(1850), 1300);
+        equal(clock.creditEngineStall(600), 450);
+        equal(clock.creditEngineStall(600), 0);
+        equal(clock.getElapsedMs(3050), 2050);
+        equal(clock.hasReachedDeadline(30999), false);
+        equal(clock.hasReachedDeadline(31000), true);
+    });
+
+    test('stall credit survives pause without growing and is restored on restart', () => {
+        const clock = new SchoolClock({ startTime: '09:30' }, '10:00');
+        clock.setRunning(true, 0);
+        equal(clock.creditEngineStall(600), 550);
+        clock.setRunning(false, 600);
+        equal(clock.creditEngineStall(600), 0);
+        equal(clock.getElapsedMs(10000), 50);
+        clock.setRunning(true, 10000);
+        equal(clock.creditEngineStall(600), 450);
+        equal(clock.getElapsedMs(10600), 200);
+        clock.reset();
+        clock.setRunning(true, 10600);
+        equal(clock.creditEngineStall(600), 550);
+        equal(clock.getElapsedMs(11200), 50);
+    });
+
     test('a session owns the selected room, pause accounting, and the immutable result', () => {
         const schedule = { className: 'Art', roomId: '102', startTime: '09:00' };
         const session = new GameSession({ schedule, clock: { startTime: '08:00' }, destinationRoomId: '101' });

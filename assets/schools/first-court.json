@@ -275,12 +275,12 @@
                     {"name": "Porter on duty", "x": -25.37, "y": 1.7, "z": -6.795, "rotationY": 0, "width": 1.21, "height": 0.38, "style": "oak", "lines": ["PLEASE WAIT HERE"]},
                     {"name": "Copywork and recitation", "x": -12.1, "y": 1.76, "z": 19.794, "rotationY": 180, "width": 1.13, "height": 0.57, "notices": [["Copywork", "Fair copy by Friday"], ["Recitation", "Read from the lectern"]]},
                     {"name": "Collection hours", "x": -23.26, "y": 1.85, "z": 0.79, "rotationY": 180, "width": 1.5, "height": 0.64, "style": "oak", "lines": ["COLLECTIONS", "Parcels before morning class"]},
-                    {"name": "Reception directions", "x": -14, "y": 2.57, "z": 3.77, "rotationY": 180, "width": 3.8, "height": 0.95, "style": "oak", "lines": ["SCHOLARS’ PASSAGE  →", "←  WEST CLOISTER", "LIBRARY COURT VIA EAST RANGE"]},
+                    {"name": "Reception directions", "x": -14.15, "y": 2.57, "z": 3.77, "rotationY": 180, "width": 3.8, "height": 0.95, "style": "oak", "lines": ["SCHOLARS’ PASSAGE  →", "←  WEST CLOISTER", "LIBRARY COURT VIA EAST RANGE"]},
                     {"name": "West cloister fingerboard", "x": -7.7, "y": 1.95, "z": 3.77, "rotationY": 180, "width": 2.7, "height": 0.76, "style": "oak", "lines": ["←  WEST CLOISTER"], "roomRange": ["cloakroom", "map-store"]},
                     {"name": "Scholars passage head", "x": -19.8, "y": 3.56, "z": 3.78, "rotationY": 180, "width": 2.1, "height": 0.45, "style": "oak", "lines": ["SCHOLARS’ PASSAGE"]},
                     {"name": "Lodge name", "x": -21.79, "y": 2.14, "z": -1.2, "rotationY": 90, "width": 1.45, "height": 0.35, "style": "oak", "lines": ["PORTER’S LODGE"]},
                     {"name": "Bursar hours", "x": -21.06, "y": 2.17, "z": 11.77, "rotationY": 90, "width": 1.38, "height": 0.42, "style": "oak", "lines": ["BURSAR", "By appointment"]},
-                    {"name": "Schoolroom notices", "x": -21.095, "y": 1.64, "z": 16.3, "rotationY": 90, "width": 1.2, "height": 0.72,
+                    {"name": "Schoolroom notices", "x": -21.095, "y": 1.64, "z": 15.15, "rotationY": 90, "width": 1.2, "height": 0.72,
                         "notices": [["Michaelmas term", "Exercises due Friday"], ["Reading room", "Return books by Evensong"]]},
                     {"name": "Cross passage directions", "x": -13, "y": 1.9, "z": 43.27, "rotationY": 180, "width": 2.25, "height": 0.76, "style": "oak", "lines": ["←  EAST RANGE"], "roomRange": ["ER-G-01", "map-store"]},
                     {"name": "Reading room title", "x": -14.26, "y": 2.17, "z": 33.85, "rotationY": 90, "width": 1.5, "height": 0.38, "style": "oak", "lines": ["READING ROOM"]}
@@ -444,8 +444,8 @@
                     {"name": "Cloakroom bench", "type": "bench", "x": -2.35, "y": 0, "z": 25.25, "rotationY": 0}
                 ],
                 "signs": [
-                    {"name": "Courtyard gate date plaque", "x": 24.661, "y": 3.065, "z": 17, "rotationY": -90, "width": 0.59, "height": 0.27, "style": "brass", "lines": ["1674"]},
-                    {"name": "Cloakroom house pegs", "x": -4.302, "y": 2.2, "z": 23.0, "rotationY": 90, "width": 1.48, "height": 0.39, "style": "oak", "lines": ["HOUSE PEGS", "Leave wet coats here"]},
+                    {"name": "Courtyard gate date plaque", "x": 24.771, "y": 3.065, "z": 17, "rotationY": -90, "width": 0.59, "height": 0.27, "style": "brass", "lines": ["1674"]},
+                    {"name": "Cloakroom house pegs", "x": -4.302, "y": 2.62, "z": 23.0, "rotationY": 90, "width": 1.48, "height": 0.39, "style": "oak", "lines": ["HOUSE PEGS", "Leave wet coats here"]},
                     {"name": "Cloister foundation plaque", "x": 0.202, "y": 1.72, "z": 27.5, "rotationY": 90, "width": 0.92, "height": 0.31, "style": "brass", "lines": ["FOUNDATION WALK"]},
                     {"name": "Cloister turn", "x": 2.45, "y": 2.4, "z": 35.78, "rotationY": 180, "width": 2.5, "height": 0.52, "style": "oak", "lines": ["←   EAST RANGE"]},
                     {"name": "Return to lodge", "x": 4.79, "y": 2.15, "z": 1.85, "rotationY": -90, "width": 1.55, "height": 0.55, "style": "oak", "lines": ["CLOISTER  →", "←  RECEPTION"]},
@@ -495,15 +495,15 @@
                     {"name": "Teaching room west side", "x": 22.0, "y": 0, "z": 42.0, "width": 0.36, "height": 4.1, "depth": 8, "surfaceColor": "#c9b9a1"},
                     {"name": "Teaching room east side", "x": 30.0, "y": 0, "z": 42.0, "width": 0.36, "height": 4.1, "depth": 8, "surfaceColor": "#c9b9a1"},
                     {"name": "Teaching room ceiling", "x": 26.0, "y": 4.1, "z": 42.0, "width": 8, "height": 0.22, "depth": 8, "surfaceColor": "#eadfc8"},
-                    {"name": "Gallery stair tread 1", "x": 35.5, "y": -0.25, "z": 38.16, "width": 3, "height": 0.43, "depth": 0.32, "surfaceColor": "#c9b9a1"},
-                    {"name": "Gallery stair tread 2", "x": 35.5, "y": -0.25, "z": 38.48, "width": 3, "height": 0.61, "depth": 0.32, "surfaceColor": "#c9b9a1"},
-                    {"name": "Gallery stair tread 3", "x": 35.5, "y": -0.25, "z": 38.8, "width": 3, "height": 0.79, "depth": 0.32, "surfaceColor": "#c9b9a1"},
-                    {"name": "Gallery stair tread 4", "x": 35.5, "y": -0.25, "z": 39.12, "width": 3, "height": 0.97, "depth": 0.32, "surfaceColor": "#c9b9a1"},
-                    {"name": "Gallery stair tread 5", "x": 35.5, "y": -0.25, "z": 39.44, "width": 3, "height": 1.15, "depth": 0.32, "surfaceColor": "#c9b9a1"},
-                    {"name": "Gallery stair tread 6", "x": 35.5, "y": -0.25, "z": 39.76, "width": 3, "height": 1.33, "depth": 0.32, "surfaceColor": "#c9b9a1"},
-                    {"name": "Gallery stair tread 7", "x": 35.5, "y": -0.25, "z": 40.08, "width": 3, "height": 1.51, "depth": 0.32, "surfaceColor": "#c9b9a1"},
-                    {"name": "Gallery stair tread 8", "x": 35.5, "y": -0.25, "z": 40.4, "width": 3, "height": 1.69, "depth": 0.32, "surfaceColor": "#c9b9a1"},
-                    {"name": "Gallery lookout landing", "x": 35.5, "y": -0.25, "z": 41.655, "width": 3, "height": 1.69, "depth": 2.19, "surfaceColor": "#c9b9a1"},
+                    {"name": "Gallery stair tread 1", "x": 35.5, "y": -0.25, "z": 38.16, "width": 3, "height": 0.43, "depth": 0.32, "surfaceColor": "#c9b9a1", "surfaceFinish": "flags"},
+                    {"name": "Gallery stair tread 2", "x": 35.5, "y": -0.25, "z": 38.48, "width": 3, "height": 0.61, "depth": 0.32, "surfaceColor": "#c9b9a1", "surfaceFinish": "flags"},
+                    {"name": "Gallery stair tread 3", "x": 35.5, "y": -0.25, "z": 38.8, "width": 3, "height": 0.79, "depth": 0.32, "surfaceColor": "#c9b9a1", "surfaceFinish": "flags"},
+                    {"name": "Gallery stair tread 4", "x": 35.5, "y": -0.25, "z": 39.12, "width": 3, "height": 0.97, "depth": 0.32, "surfaceColor": "#c9b9a1", "surfaceFinish": "flags"},
+                    {"name": "Gallery stair tread 5", "x": 35.5, "y": -0.25, "z": 39.44, "width": 3, "height": 1.15, "depth": 0.32, "surfaceColor": "#c9b9a1", "surfaceFinish": "flags"},
+                    {"name": "Gallery stair tread 6", "x": 35.5, "y": -0.25, "z": 39.76, "width": 3, "height": 1.33, "depth": 0.32, "surfaceColor": "#c9b9a1", "surfaceFinish": "flags"},
+                    {"name": "Gallery stair tread 7", "x": 35.5, "y": -0.25, "z": 40.08, "width": 3, "height": 1.51, "depth": 0.32, "surfaceColor": "#c9b9a1", "surfaceFinish": "flags"},
+                    {"name": "Gallery stair tread 8", "x": 35.5, "y": -0.25, "z": 40.4, "width": 3, "height": 1.69, "depth": 0.32, "surfaceColor": "#c9b9a1", "surfaceFinish": "flags"},
+                    {"name": "Gallery lookout landing", "x": 35.5, "y": -0.25, "z": 41.655, "width": 3, "height": 1.69, "depth": 2.19, "surfaceColor": "#c9b9a1", "surfaceFinish": "flags"},
                     {"name": "Stair east wall", "x": 37.0, "y": 0, "z": 40.375, "width": 0.36, "height": 7.6, "depth": 4.75, "surfaceColor": "#eadfc8"},
                     {"name": "Stair north wall", "x": 35.5, "y": 0, "z": 42.75, "width": 3, "height": 7.6, "depth": 0.36, "surfaceColor": "#eadfc8"},
                     {"name": "Lookout sill", "x": 33.955, "y": 0, "z": 40.375, "width": 0.21, "height": 2.4, "depth": 4.75, "surfaceColor": "#c9b9a1"},
@@ -572,10 +572,10 @@
                 "signs": [
                     {"name": "East Range lessons", "x": 31.28, "y": 1.91, "z": 37.794, "rotationY": 180, "width": 1.46, "height": 0.77, "notices": [["Mathematics", "Sets of problems"], ["Drawing", "Bring ruled paper"]]},
                     {"name": "Geometry exercises", "x": 28.45, "y": 1.72, "z": 45.775, "rotationY": 180, "width": 1.25, "height": 0.61, "notices": [["Book I", "Propositions 1–5"], ["For Thursday", "Set out the construction"]]},
-                    {"name": "Teaching range directions", "x": 10.7, "y": 2.1, "z": 37.78, "rotationY": 180, "width": 1.24, "height": 0.54, "style": "oak", "lines": ["EAST RANGE", "←  Teaching rooms"]},
+                    {"name": "Teaching range directions", "x": 12.2, "y": 2.1, "z": 37.795, "rotationY": 180, "width": 1.24, "height": 0.54, "style": "oak", "lines": ["EAST RANGE", "←  Teaching rooms"]},
                     {"name": "Teaching board", "x": 26, "y": 3.05, "z": 45.785, "rotationY": 180, "width": 2.44, "height": 0.60, "style": "oak", "lines": ["MATHEMATICS"]},
                     {"name": "Map store notice", "x": 41.2, "y": 2.13, "z": 37.78, "rotationY": 180, "width": 1.18, "height": 0.4, "style": "oak", "lines": ["MAP STORE", "Staff only"]},
-                    {"name": "Library Court fingerboard", "x": 38.05, "y": 2.58, "z": 37.79, "rotationY": 180, "width": 2.15, "height": 0.63, "style": "oak", "lines": ["← LIBRARY COURT", "Rooms 31–45"]},
+                    {"name": "Library Court fingerboard", "x": 37.78, "y": 2.58, "z": 37.79, "rotationY": 180, "width": 1.19, "height": 0.46, "style": "oak", "lines": ["← LIBRARY COURT", "Rooms 31–45"]},
                     {"name": "Vestibule directions", "x": 18, "y": 2.18, "z": 32.21, "rotationY": 0, "width": 2.8, "height": 0.55, "style": "oak", "lines": ["←  CLOISTER     EAST RANGE  →"]},
                     {"name": "Scholars return", "x": 18, "y": 3.75, "z": 37.79, "rotationY": 180, "width": 2.2, "height": 0.38, "style": "oak", "lines": ["SCHOLARS’ PASSAGE"]}
                 ],
@@ -597,7 +597,7 @@
                         "roomId": "ER-G-01"
                     }
                 ],
-                "surfaceFinishes": {"boards": {"asset": "wornOak", "tileWidth": 1.45, "tileHeight": 3.8}},
+                "surfaceFinishes": {"boards": {"asset": "wornOak", "tileWidth": 1.45, "tileHeight": 3.8}, "flags": {"asset": "flagstoneThreshold", "tileWidth": 3.15, "tileHeight": 3.15}},
                 "rooms": [
                     {
                         "id": "ER-G-01",
@@ -736,28 +736,28 @@
                 ],
                 "surfaceFinishes": {"flags": {"asset": "flagstoneThreshold", "tileWidth": 3.15, "tileHeight": 3.15}, "boards": {"asset": "wornOak", "tileWidth": 1.45, "tileHeight": 3.8}, "ashlar": {"asset": "libraryCourtLibraryGallery", "materialName": "Dressed limestone", "tileWidth": 1.64, "tileHeight": 1.13}, "stone": {"asset": "libraryCourtLibraryGallery", "materialName": "Reused court limestone", "tileWidth": 1.8, "tileHeight": 1.36}},
                 "rooms": [
-                    {"id": "book-office", "number": "31", "kind": "office", "sign": {"x": 46.705, "y": 1.53, "z": 46.42, "rotationY": 90, "width": 1, "height": 0.34, "style": "brass"}, "bounds": {"x": 44.05, "y": 0, "z": 45.0, "width": 4.5, "depth": 3.4000000000000057, "height": 3.45}},
-                    {"id": "catalogue-room", "number": "32", "kind": "reading", "sign": {"x": 46.705, "y": 1.53, "z": 55.92, "rotationY": 90, "width": 1, "height": 0.34, "style": "brass"}, "bounds": {"x": 44.05, "y": 0, "z": 54.5, "width": 4.5, "depth": 5.400000000000006, "height": 3.45}},
+                    {"id": "book-office", "number": "31", "kind": "office", "sign": {"x": 46.705, "y": 1.53, "z": 46.94, "rotationY": 90, "width": 1, "height": 0.34, "style": "brass"}, "bounds": {"x": 44.05, "y": 0, "z": 45.0, "width": 4.5, "depth": 3.4000000000000057, "height": 3.45}},
+                    {"id": "catalogue-room", "number": "32", "kind": "reading", "sign": {"x": 46.705, "y": 1.53, "z": 52.56, "rotationY": 90, "width": 1, "height": 0.34, "style": "brass"}, "bounds": {"x": 44.05, "y": 0, "z": 54.5, "width": 4.5, "depth": 5.400000000000006, "height": 3.45}},
                     {"id": "old-library", "number": "33", "kind": "reading", "sign": {"x": 46.705, "y": 1.53, "z": 60.58, "rotationY": 90, "width": 1, "height": 0.34, "style": "brass"}, "bounds": {"x": 42.55, "y": 0, "z": 63.5, "width": 7.5, "depth": 9.400000000000006, "height": 5.7}}
                 ],
                 "signs": [
-                    {"name": "Library lending notice", "x": 38.731, "y": 1.46, "z": 64.4, "rotationY": 90, "width": 1.48, "height": 0.69, "notices": [["Reading hours", "Books to remain in the room"], ["Catalogue slips", "Write shelf and press number"]]},
+                    {"name": "Library lending notice", "x": 42.7, "y": 1.73, "z": 58.706, "rotationY": 0, "width": 1.48, "height": 0.69, "notices": [["Reading hours", "Books to remain in the room"], ["Catalogue slips", "Write shelf and press number"]]},
                     {"name": "Gallery accession record", "x": 45.47, "y": 3.92, "z": 58.745, "rotationY": 0, "width": 1.24, "height": 0.51, "notices": [["Benefactors’ press", "Reference volumes"], ["Bound catalogues", "Consult at the gallery desk"]]},
                     {"name": "Library portrait plaque", "x": 38.74, "y": 2.13, "z": 64.4, "rotationY": 90, "width": 1.02, "height": 0.25, "style": "brass", "lines": ["JOHN LOCKE"]},
                     {"name": "Carriers’ return schedule", "x": 39.069, "y": 1.53, "z": 53.05, "rotationY": 90, "width": 0.79, "height": 0.43, "style": "brass", "lines": ["RETURNS", "BEFORE EVENSONG"]},
-                    {"name": "Book Office", "x": 46.705, "y": 3.11, "z": 45, "rotationY": 90, "width": 1.28, "height": 0.36, "style": "oak", "lines": ["BOOK OFFICE"]},
-                    {"name": "Catalogue Room", "x": 46.705, "y": 3.11, "z": 54.5, "rotationY": 90, "width": 1.45, "height": 0.36, "style": "oak", "lines": ["CATALOGUE ROOM"]},
+                    {"name": "Book Office", "x": 46.705, "y": 3.02, "z": 46.94, "rotationY": 90, "width": 1.28, "height": 0.36, "style": "oak", "lines": ["BOOK OFFICE"]},
+                    {"name": "Catalogue Room", "x": 46.705, "y": 2.14, "z": 52.56, "rotationY": 90, "width": 1.45, "height": 0.36, "style": "oak", "lines": ["CATALOGUE ROOM"]},
                     {"name": "Old Library", "x": 46.705, "y": 2.31, "z": 59.88, "rotationY": 90, "width": 1.28, "height": 0.32, "style": "oak", "lines": ["OLD LIBRARY"]},
                     {"name": "Library Court entry turn sign", "x": 49.29, "y": 2.3, "z": 35, "rotationY": -90, "width": 2.2, "height": 0.49, "style": "oak", "lines": ["LIBRARY COURT →"]},
-                    {"name": "Book-carriers’ direction", "x": 46.708, "y": 2.98, "z": 49.25, "rotationY": 90, "width": 2.8, "height": 0.56, "style": "oak", "lines": ["NORTH SCHOOLS", "VIA BOOK-CARRIERS’ ENTRANCE ↑"]},
-                    {"name": "Carriers’ library entrance", "x": 40, "y": 2.44, "z": 58.283, "rotationY": 180, "width": 1.81, "height": 0.33, "style": "oak", "lines": ["OLD LIBRARY · 33"]},
+                    {"name": "Book-carriers’ direction", "x": 46.708, "y": 3.04, "z": 49.4, "rotationY": 90, "width": 2.1, "height": 0.43, "style": "oak", "lines": ["NORTH SCHOOLS", "VIA BOOK-CARRIERS’ ENTRANCE ↑"]},
+                    {"name": "Carriers’ library entrance", "x": 40.929, "y": 1.98, "z": 56.25, "rotationY": -90, "width": 1.48, "height": 0.34, "style": "oak", "lines": ["OLD LIBRARY · 33"]},
                     {"name": "Old Library exit to schools", "x": 46.294, "y": 1.72, "z": 60.15, "rotationY": -90, "width": 1.64, "height": 0.55, "style": "oak", "lines": ["NORTH SCHOOLS", "VIA COURT DOOR →"]},
                     {"name": "Carriers’ return direction", "x": 40.45, "y": 3.36, "z": 58.706, "rotationY": 0, "width": 2.6, "height": 0.58, "style": "oak", "lines": ["BOOK OFFICE & RETURNS", "VIA CATALOGUE PASSAGE ↑"]},
-                    {"name": "Book Office fork board", "x": 48, "y": 2.83, "z": 49.15, "rotationY": 180, "width": 2.55, "height": 0.95, "style": "oak", "lines": ["↑ NORTH SCHOOLS · 41–43", "↑ OLD LIBRARY · COURT DOOR", "CARRIERS’ ENTRANCE →", "← BOOK PASSAGE · 44–45"]},
-                    {"name": "Book Passage confirmation", "x": 53.48, "y": 2.25, "z": 48.91, "rotationY": 0, "width": 1.85, "height": 0.58, "style": "oak", "lines": ["BOOK PASSAGE · 44–45"]},
-                    {"name": "Library Court return", "x": 48, "y": 2.85, "z": 48.95, "rotationY": 0, "width": 2.1, "height": 0.49, "style": "oak", "lines": ["↑ FIRST COURT"]},
-                    {"name": "Gallery landmark", "x": 43.08, "y": 3.95, "z": 58.71, "rotationY": 0, "width": 2.8, "height": 0.49, "style": "oak", "lines": ["OLD LIBRARY GALLERY"]},
-                    {"name": "Library gallery stair sign", "x": 40.8, "y": 1.7, "z": 68.3, "rotationY": 180, "width": 2.3, "height": 0.49, "style": "oak", "lines": ["PUBLIC GALLERY →"]}
+                    {"name": "Book Office fork board", "x": 48, "y": 2.83, "z": 47.95, "rotationY": 180, "width": 2.3, "height": 0.95, "style": "oak", "lines": ["↑ NORTH SCHOOLS · 41–43", "↑ OLD LIBRARY · COURT DOOR", "CARRIERS’ ENTRANCE →", "← BOOK PASSAGE · 44–45"]},
+                    {"name": "Book Passage confirmation", "x": 52.66, "y": 2.25, "z": 48.91, "rotationY": 0, "width": 1.85, "height": 0.58, "style": "oak", "lines": ["BOOK PASSAGE · 44–45"]},
+                    {"name": "Library Court return", "x": 48, "y": 2.83, "z": 47.994, "rotationY": 0, "width": 2.1, "height": 0.49, "style": "oak", "lines": ["↑ FIRST COURT"]},
+                    {"name": "Gallery landmark", "x": 42.14, "y": 4.42, "z": 58.71, "rotationY": 0, "width": 2.32, "height": 0.49, "style": "oak", "lines": ["OLD LIBRARY GALLERY"]},
+                    {"name": "Library gallery stair sign", "x": 39.95, "y": 2.16, "z": 68.3, "rotationY": 180, "width": 1.95, "height": 0.49, "style": "oak", "lines": ["PUBLIC GALLERY →"]}
                 ]
             }
         },
@@ -857,24 +857,24 @@
                 ],
                 "surfaceFinishes": {"flags": {"asset": "flagstoneThreshold", "tileWidth": 3.15, "tileHeight": 3.15}, "boards": {"asset": "wornOak", "tileWidth": 1.45, "tileHeight": 3.8}, "ashlar": {"asset": "libraryCourtNorthTeaching", "materialName": "Dressed limestone", "tileWidth": 1.64, "tileHeight": 1.13}, "stone": {"asset": "libraryCourtNorthTeaching", "materialName": "Reused court limestone", "tileWidth": 1.8, "tileHeight": 1.36}, "teachingFlags": {"asset": "libraryCourtNorthTeaching", "materialName": "Dressed limestone", "tileWidth": 1.34, "tileHeight": 1.3}},
                 "rooms": [
-                    {"id": "north-history", "number": "41", "kind": "classroom", "sign": {"x": 51.42, "y": 1.53, "z": 73.295, "rotationY": 180, "width": 1, "height": 0.34, "style": "brass"}, "bounds": {"x": 50.0, "y": 0, "z": 77.5, "width": 6.459999999999994, "depth": 7.460000000000008, "height": 3.45}},
-                    {"id": "north-latin", "number": "42", "kind": "classroom", "sign": {"x": 61.205, "y": 1.53, "z": 78.42, "rotationY": 90, "width": 1, "height": 0.34, "style": "brass"}, "bounds": {"x": 57.5, "y": 0, "z": 77.5, "width": 6.459999999999994, "depth": 7.460000000000008, "height": 3.45}},
-                    {"id": "north-greek", "number": "43", "kind": "classroom", "sign": {"x": 64.795, "y": 1.53, "z": 78.42, "rotationY": -90, "width": 1, "height": 0.34, "style": "brass"}, "bounds": {"x": 68.5, "y": 0, "z": 77.5, "width": 6.460000000000008, "depth": 7.460000000000008, "height": 3.45}}
+                    {"id": "north-history", "number": "41", "kind": "classroom", "sign": {"x": 51.9, "y": 1.53, "z": 73.295, "rotationY": 180, "width": 1, "height": 0.34, "style": "brass"}, "bounds": {"x": 50.0, "y": 0, "z": 77.5, "width": 6.459999999999994, "depth": 7.460000000000008, "height": 3.45}},
+                    {"id": "north-latin", "number": "42", "kind": "classroom", "sign": {"x": 61.205, "y": 1.53, "z": 75.15, "rotationY": 90, "width": 1, "height": 0.34, "style": "brass"}, "bounds": {"x": 57.5, "y": 0, "z": 77.5, "width": 6.459999999999994, "depth": 7.460000000000008, "height": 3.45}},
+                    {"id": "north-greek", "number": "43", "kind": "classroom", "sign": {"x": 64.795, "y": 1.53, "z": 75.15, "rotationY": -90, "width": 1, "height": 0.34, "style": "brass"}, "bounds": {"x": 68.5, "y": 0, "z": 77.5, "width": 6.460000000000008, "depth": 7.460000000000008, "height": 3.45}}
                 ],
                 "signs": [
                     {"name": "Latin lesson heading", "x": 54.193, "y": 2.03, "z": 76.58, "rotationY": 90, "width": 1.72, "height": 0.64, "notices": [["Latin prose", "De amicitia"], ["Recitation", "Cicero · Chapter VI"]]},
-                    {"name": "North Schools teaching notice", "x": 64.775, "y": 1.78, "z": 75.1, "rotationY": -90, "width": 1.32, "height": 0.67, "notices": [["Latin & Greek", "Exercises before dinner"], ["Room 42", "Ordinary entrance"]]},
+                    {"name": "North Schools teaching notice", "x": 64.775, "y": 1.78, "z": 79.35, "rotationY": -90, "width": 1.32, "height": 0.67, "notices": [["Latin & Greek", "Exercises before dinner"], ["Room 42", "Ordinary entrance"]]},
                     {"name": "Candidates’ register", "x": 51.1, "y": 1.68, "z": 83.276, "rotationY": 180, "width": 1.52, "height": 0.54, "notices": [["Examination entry", "Candidates’ entrance only"], ["Time of assembly", "As posted by the Master"]]},
-                    {"name": "History", "x": 50, "y": 2.98, "z": 73.295, "rotationY": 180, "width": 1.45, "height": 0.36, "style": "oak", "lines": ["HISTORY"]},
-                    {"name": "Latin", "x": 61.205, "y": 3.18, "z": 77, "rotationY": 90, "width": 1.18, "height": 0.36, "style": "oak", "lines": ["LATIN"]},
-                    {"name": "Greek", "x": 64.795, "y": 3.18, "z": 77, "rotationY": -90, "width": 1.18, "height": 0.36, "style": "oak", "lines": ["GREEK"]},
+                    {"name": "History", "x": 51.9, "y": 2.14, "z": 73.295, "rotationY": 180, "width": 1.45, "height": 0.36, "style": "oak", "lines": ["HISTORY"]},
+                    {"name": "Latin", "x": 61.205, "y": 2.14, "z": 75.15, "rotationY": 90, "width": 1.18, "height": 0.36, "style": "oak", "lines": ["LATIN"]},
+                    {"name": "Greek", "x": 64.795, "y": 2.14, "z": 75.15, "rotationY": -90, "width": 1.18, "height": 0.36, "style": "oak", "lines": ["GREEK"]},
                     {"name": "Languages west approach", "x": 61.05, "y": 2.52, "z": 72.71, "rotationY": -90, "width": 1.18, "height": 0.44, "style": "oak", "lines": ["↗ LANGUAGES", "42–43"]},
                     {"name": "Languages east approach", "x": 64.95, "y": 2.52, "z": 72.71, "rotationY": 90, "width": 1.18, "height": 0.44, "style": "oak", "lines": ["↖ LANGUAGES", "42–43"]},
-                    {"name": "Language lobby lintel sign", "x": 63, "y": 3.34, "z": 73.28, "rotationY": 180, "width": 3.5, "height": 0.45, "style": "oak", "lines": ["LANGUAGE SCHOOLS · 42–43"]},
-                    {"name": "Candidates’ approach direction", "x": 48, "y": 2.13, "z": 73.294, "rotationY": 180, "width": 2.4, "height": 0.53, "style": "oak", "lines": ["LATIN · CANDIDATES →", "BY THE FORMER ENTRANCE"]},
-                    {"name": "Candidates’ entrance", "x": 58.5, "y": 2.52, "z": 81.706, "rotationY": 0, "width": 1.95, "height": 0.4, "style": "oak", "lines": ["42 · LATIN", "CANDIDATES’ ENTRANCE"]},
-                    {"name": "Candidates’ exit direction", "x": 58.5, "y": 2.6, "z": 81.294, "rotationY": 180, "width": 2.42, "height": 0.56, "style": "oak", "lines": ["WEST WALK", "BY CANDIDATES’ PASSAGE ↑"]},
-                    {"name": "Northwest route board", "x": 48, "y": 2.73, "z": 73.29, "rotationY": 180, "width": 2.2, "height": 0.49, "style": "oak", "lines": ["← NORTH SCHOOLS"]},
+                    {"name": "Language lobby lintel sign", "x": 63, "y": 3.29, "z": 73.3, "rotationY": 180, "width": 3.5, "height": 0.38, "style": "oak", "lines": ["LANGUAGE SCHOOLS · 42–43"]},
+                    {"name": "Candidates’ approach direction", "x": 47.89, "y": 2.68, "z": 73.294, "rotationY": 180, "width": 1.96, "height": 0.46, "style": "oak", "lines": ["LATIN · CANDIDATES →", "BY THE FORMER ENTRANCE"]},
+                    {"name": "Candidates’ entrance", "x": 56.02, "y": 2.12, "z": 81.723, "rotationY": 0, "width": 1.72, "height": 0.44, "style": "oak", "lines": ["42 · LATIN", "CANDIDATES’ ENTRANCE"]},
+                    {"name": "Candidates’ exit direction", "x": 59.94, "y": 2.65, "z": 81.294, "rotationY": 180, "width": 1.52, "height": 0.46, "style": "oak", "lines": ["WEST WALK", "BY CANDIDATES’ PASSAGE ↑"]},
+                    {"name": "Northwest route board", "x": 47.89, "y": 3.24, "z": 73.29, "rotationY": 180, "width": 2.2, "height": 0.44, "style": "oak", "lines": ["← NORTH SCHOOLS"]},
                     {"name": "Northeast route board", "x": 78, "y": 2.73, "z": 73.29, "rotationY": 180, "width": 2.2, "height": 0.49, "style": "oak", "lines": ["NORTH SCHOOLS →"]}
                 ]
             }
@@ -939,15 +939,15 @@
                 "surfaceFinishes": {"flags": {"asset": "flagstoneThreshold", "tileWidth": 3.15, "tileHeight": 3.15}, "boards": {"asset": "wornOak", "tileWidth": 1.45, "tileHeight": 3.8}, "ashlar": {"asset": "libraryCourtBookPassage", "materialName": "Dressed limestone", "tileWidth": 1.64, "tileHeight": 1.13}, "stone": {"asset": "libraryCourtBookPassage", "materialName": "Reused court limestone", "tileWidth": 1.8, "tileHeight": 1.36}, "lawn": {"asset": "courtRanges", "materialName": "Mown First Court lawn", "tileWidth": 12, "tileHeight": 9}},
                 "rooms": [
                     {"id": "binding-room", "number": "45", "kind": "store", "sign": {"x": 79.095, "y": 1.53, "z": 56.42, "rotationY": -90, "width": 1, "height": 0.34, "style": "brass"}},
-                    {"id": "map-room", "number": "44", "kind": "collection", "sign": {"x": 79.095, "y": 1.53, "z": 63.92, "rotationY": -90, "width": 1, "height": 0.34, "style": "brass"}, "bounds": {"x": 82.28999999999999, "y": 0, "z": 62.5, "width": 5.420000000000002, "depth": 6.400000000000006, "height": 3.45}}
+                    {"id": "map-room", "number": "44", "kind": "collection", "sign": {"x": 79.095, "y": 1.53, "z": 60.62, "rotationY": -90, "width": 1, "height": 0.34, "style": "brass"}, "bounds": {"x": 82.28999999999999, "y": 0, "z": 62.5, "width": 5.420000000000002, "depth": 6.400000000000006, "height": 3.45}}
                 ],
                 "signs": [
-                    {"name": "Map collection notice", "x": 85.094, "y": 1.56, "z": 61.35, "rotationY": -90, "width": 1.34, "height": 0.59, "notices": [["County surveys", "Keep maps flat"], ["Estate plans", "Enquire at the Book Office"]]},
+                    {"name": "Map collection notice", "x": 85.094, "y": 1.73, "z": 64.95, "rotationY": -90, "width": 1.34, "height": 0.59, "notices": [["County surveys", "Keep maps flat"], ["Estate plans", "Enquire at the Book Office"]]},
                     {"name": "Binding Room", "x": 79.095, "y": 2.98, "z": 55, "rotationY": -90, "width": 1.45, "height": 0.48, "style": "oak", "lines": ["BINDING ROOM", "STAFF ONLY"]},
-                    {"name": "Map Room", "x": 79.095, "y": 3.14, "z": 62.5, "rotationY": -90, "width": 1.45, "height": 0.36, "style": "oak", "lines": ["MAP ROOM"]},
-                    {"name": "Book Passage north sign", "x": 78, "y": 2.76, "z": 64.25, "rotationY": 180, "width": 2.25, "height": 0.61, "style": "oak", "lines": ["↑ NORTH SCHOOLS", "41–43"]},
-                    {"name": "Book Passage south sign", "x": 78, "y": 2.76, "z": 53, "rotationY": 0, "width": 2.35, "height": 0.49, "style": "oak", "lines": ["↑ FIRST COURT VIA BOOK PASSAGE"]},
-                    {"name": "Book Passage west return sign", "x": 55.5, "y": 2.82, "z": 50, "rotationY": 90, "width": 2, "height": 0.49, "style": "oak", "lines": ["↑ FIRST COURT"]}
+                    {"name": "Map Room", "x": 79.095, "y": 2.14, "z": 60.62, "rotationY": -90, "width": 1.45, "height": 0.36, "style": "oak", "lines": ["MAP ROOM"]},
+                    {"name": "Book Passage north sign", "x": 78, "y": 2.76, "z": 65.68, "rotationY": 180, "width": 1.9, "height": 0.61, "style": "oak", "lines": ["↑ NORTH SCHOOLS", "41–43"]},
+                    {"name": "Book Passage south sign", "x": 78, "y": 2.76, "z": 53, "rotationY": 0, "width": 1.9, "height": 0.49, "style": "oak", "lines": ["↑ FIRST COURT VIA BOOK PASSAGE"]},
+                    {"name": "Book Passage west return sign", "x": 55.5, "y": 2.82, "z": 50, "rotationY": 90, "width": 1.88, "height": 0.49, "style": "oak", "lines": ["↑ FIRST COURT"]}
                 ]
             }
         }

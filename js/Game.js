@@ -2,13 +2,11 @@ const STARTING_LEVEL_ID = 1;
 const LEVELS_URL = 'assets/levels.json';
 const LEVEL_LOAD_TIMEOUT_MS = 10000;
 const HALLWAY_OBJECTIVE = 'Reach the far end of the hallway';
-const MAX_FRAME_DELTA = 0.25;
 
 class Game {
     constructor(config, ui) {
         this.config = config;
         this.ui = ui;
-        this.frameClock = new THREE.Clock();
         this.pointerLockFailed = false;
     }
 
@@ -59,7 +57,7 @@ class Game {
         }
         this.session = new GameSession(levelDefinition);
         this.definition = levelDefinition;
-        this.world = new World(school, this.config, LEVELS_URL);
+        this.world = new World(school, this.config, LEVELS_URL, work => this.runEngineWork(work));
         const { schedule, destinationRoomId } = this.session;
         this.destinationNumber = this.world.roomNumbers.get(destinationRoomId) ?? destinationRoomId;
         await Promise.all(this.world.initialAreaIds.map(id => this.world.loadArea(id)));
@@ -175,7 +173,7 @@ class Game {
 
     syncPlayState(now = performance.now()) {
         const finished = this.session.setPlayAccess(this.hasPlayAccess(), now);
-        this.frameClock.getDelta();
+        this.lastMovementAt = now;
         if (finished) {
             this.presentResult(now);
         } else {
@@ -319,14 +317,27 @@ class Game {
     }
 
     render() {
-        this.renderer.render(this.scene, this.player.camera);
+        this.runEngineWork(() => this.renderer.render(this.scene, this.player.camera));
+    }
+
+    runEngineWork(work) {
+        if (!this.session.hasClock || !this.isPlaying()) {
+            return work();
+        }
+        const startedAt = performance.now();
+        try {
+            return work();
+        } finally {
+            // Drop the same interval from the next movement step and the class clock.
+            this.lastMovementAt += this.session.creditEngineStall(performance.now() - startedAt);
+        }
     }
 
     animate() {
         requestAnimationFrame(() => this.animate());
-        const deltaTime = Math.min(this.frameClock.getDelta(), MAX_FRAME_DELTA);
-
         const now = performance.now();
+        const deltaTime = Math.min(now - this.lastMovementAt, MAX_MOVEMENT_FRAME_MS) / 1000;
+        this.lastMovementAt = now;
         if (!this.isPlaying()) {
             if (this.blockedArea && this.passageState !== this.world.passageState(this.blockedArea)) {
                 this.updateInterface(now);

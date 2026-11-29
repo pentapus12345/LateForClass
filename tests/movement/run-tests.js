@@ -495,7 +495,6 @@ async function loadGame(response, search = '', storage = new Map(), loadModel = 
         console: { error: (...args) => errors.push(args) },
         THREE: {
             ...THREE,
-            Clock: class { getDelta() { return 0.1; } },
             Color: class {},
             Fog: class {},
             WebGLRenderer: Renderer
@@ -709,6 +708,101 @@ test('losing pointer lock at the deadline still records a timeout before the nex
     document.exitPointerLock();
     assert.equal(elements.get('screen-title').textContent, 'You’re Late!');
     assert.equal(elements.get('school-time').textContent, '09:00');
+    assert.equal(start.textContent, 'Retry');
+});
+
+test('a 600 ms render stall with 250 ms left preserves movement and the exact adjusted deadline', async () => {
+    const { document, elements, frames, renderers, advanceTime } =
+        await loadGame({ ok: true, json: async () => ({ levels }) }, '?level=4&challenge=latin');
+    const start = elements.get('start-button');
+    const screen = elements.get('start-screen');
+    const renderer = renderers[0];
+    const render = renderer.render.bind(renderer);
+    const tick = milliseconds => frames.shift()(milliseconds);
+    const press = code => document.dispatchEvent(Object.assign(new Event('keydown'), { code }));
+    const distanceFrom = ({ x, y, z }) => {
+        const position = renderer.camera.position;
+        return Math.hypot(position.x - x, position.y - y, position.z - z);
+    };
+    const stallOnNextRender = () => {
+        renderer.render = (...args) => {
+            renderer.render = render;
+            render(...args);
+            advanceTime(600);
+        };
+    };
+    start.dispatchEvent(new Event('click'));
+    tick(29750);
+    const before = renderer.camera.position.clone();
+    press('KeyW');
+    stallOnNextRender();
+    tick(0);
+    assert.equal(distanceFrom(before), 0);
+    tick(0);
+    assert.equal(screen.hidden, true);
+    assert.ok(Math.abs(distanceFrom(before) - .3) < 1e-9);
+
+    tick(199);
+    assert.equal(screen.hidden, true);
+    const atDeadline = renderer.camera.position.clone();
+    tick(1);
+    assert.equal(start.textContent, 'Retry');
+    assert.equal(distanceFrom(atDeadline), 0);
+    start.dispatchEvent(new Event('click'));
+    assert.equal(elements.get('school-time').textContent, '09:30');
+    assert.equal(distanceFrom(before), 0);
+
+    tick(29750);
+    stallOnNextRender();
+    tick(0);
+    document.exitPointerLock();
+    tick(6000);
+    assert.equal(start.textContent, 'Resume');
+    start.dispatchEvent(new Event('click'));
+    tick(199);
+    assert.equal(screen.hidden, true);
+    tick(1);
+    assert.equal(start.textContent, 'Retry');
+});
+
+test('synchronous streaming work credits time before a focus loss can check the deadline', async () => {
+    let world;
+    const { document, window, elements, frames, advanceTime } =
+        await loadGame({ ok: true, json: async () => ({ levels }) }, '?level=4&challenge=latin',
+            new Map(), localModelResponse, page => {
+                page.observeWorld = value => { world = value; };
+                page.stallAreaBuild = () => advanceTime(600);
+                vm.runInContext(`
+                    const attach = World.prototype.attach;
+                    World.prototype.attach = function (...args) {
+                        observeWorld(this);
+                        return attach.apply(this, args);
+                    };
+                    const build = Level.prototype.build;
+                    Level.prototype.build = function (...args) {
+                        if (this.areaId === 'east-range') {
+                            stallAreaBuild();
+                        }
+                        return build.apply(this, args);
+                    };
+                `, page);
+            });
+    const start = elements.get('start-button');
+    const tick = milliseconds => frames.shift()(milliseconds);
+    start.dispatchEvent(new Event('click'));
+    tick(29750);
+    await world.streamArea('east-range');
+    assert.ok(world.active.has('east-range'));
+    window.dispatchEvent(new Event('blur'));
+    assert.equal(start.textContent, 'Resume');
+    assert.equal(elements.get('school-time').textContent, '09:59');
+    tick(6000);
+    assert.equal(elements.get('school-time').textContent, '09:59');
+    assert.notEqual(document.pointerLockElement, null);
+    window.dispatchEvent(new Event('focus'));
+    tick(199);
+    assert.equal(elements.get('start-screen').hidden, true);
+    tick(1);
     assert.equal(start.textContent, 'Retry');
 });
 

@@ -1,7 +1,12 @@
 const SCHOOL_MINUTE_MS = 60000;
 const DEFAULT_SCHOOL_TIME_SCALE = 60;
+const MAX_MOVEMENT_FRAME_MS = 250;
+const STALL_CHARGE_MS = 50;
+const STALL_CREDIT_PER_RUN_MS = 1000;
 
 class SchoolClock {
+    #stallCreditRemainingMs;
+
     constructor({ startTime, timeScale = DEFAULT_SCHOOL_TIME_SCALE }, deadline) {
         this.startMs = SchoolClock.parseTime(startTime);
         this.deadlineMs = SchoolClock.parseTime(deadline);
@@ -24,6 +29,7 @@ class SchoolClock {
     reset() {
         this.elapsedMs = 0;
         this.runningSince = null;
+        this.#stallCreditRemainingMs = STALL_CREDIT_PER_RUN_MS;
     }
 
     get isRunning() {
@@ -36,6 +42,17 @@ class SchoolClock {
         }
         this.elapsedMs = this.getElapsedMs(now);
         this.runningSince = running ? now : null;
+    }
+
+    creditEngineStall(durationMs) {
+        if (!this.isRunning || durationMs <= MAX_MOVEMENT_FRAME_MS) {
+            return 0;
+        }
+        // Retain one short frame's charge. A single run can recover at most one second.
+        const creditMs = Math.min(durationMs - STALL_CHARGE_MS, this.#stallCreditRemainingMs);
+        this.#stallCreditRemainingMs -= creditMs;
+        this.runningSince += creditMs;
+        return creditMs;
     }
 
     getElapsedMs(now) {

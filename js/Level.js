@@ -403,10 +403,10 @@ class Level {
 
         const cell = (width - 66) / notices.length;
         const paperWidth = cell - 17;
-        const paperHeight = Math.min(height - 145, 146);
+        const paperHeight = Math.min(height - 120, 146);
         for (const [index, [heading, caption]] of notices.entries()) {
             const x = 41 + index * cell;
-            const y = 96 + (index % 2) * 16;
+            const y = 79 + (index % 2) * 10;
             context.fillStyle = '#253129';
             context.fillRect(x + 3, y + 5, paperWidth, paperHeight);
             context.fillStyle = index % 2 ? '#dcc9a2' : '#ebddc0';
@@ -414,12 +414,12 @@ class Level {
             context.fillStyle = '#423322';
             context.fillRect(x + paperWidth / 2 - 2, y + 8, 4, 4);
             context.font = 'bold 17px Georgia';
-            context.fillText(heading, x + paperWidth / 2, y + 35, paperWidth - 13);
+            context.fillText(heading, x + paperWidth / 2, y + paperHeight * 0.30, paperWidth - 13);
             context.font = '15px Georgia';
-            context.fillText(caption, x + paperWidth / 2, y + 59, paperWidth - 13);
+            context.fillText(caption, x + paperWidth / 2, y + paperHeight * 0.54, paperWidth - 13);
             context.fillStyle = '#a79574';
-            context.fillRect(x + 18, y + 84, paperWidth - 36, 1);
-            context.fillRect(x + 26, y + 96, paperWidth - 52, 1);
+            context.fillRect(x + 18, y + paperHeight * 0.76, paperWidth - 36, 1);
+            context.fillRect(x + 26, y + paperHeight * 0.87, paperWidth - 52, 1);
         }
     }
 

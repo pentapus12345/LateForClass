@@ -8,6 +8,19 @@ file paths and test status from the time of the change.
 
 ## [Unreleased]
 
+### 2026-11-29 — Keep the class clock fair during exceptional engine stalls
+
+- Credit measured renderer and streamed construction stalls beyond the movement cap. The clock and next physics step use the same adjustment, limited to one second per attempt.
+- Passed 136 Node and 107 Chrome tests, both Mathematics routes, direct Latin, six retries and delayed passage recovery. A 600 ms render stall with 250 ms left charged about 51 ms and the run continued.
+- The correction awaits review. The 30-second experienced-player Latin trial and unfamiliar-player validation remain recorded in the [Stage 3 implementation record](docs/milestone-21-library-court.md#bounded-clock-correction).
+
+### 2026-11-29 — Audit signage and architectural junctions across the connected school
+
+- Checked all 79 signs against their surrounds, backing and door sweeps. Fitted the overhead boards, corrected notice layout, and moved obstructed titles, numbers and directions to readable wall bays.
+- Finished exposed returns at the porch, teaching vestibule, Library crossing, carriers’ doorway and Candidates’ landing. Seated the west walk ceiling ties and finished the lookout stair and the visible Binding Room elevation.
+- Passed 132 Node and 105 Chrome tests. All 783 collider bounds matched, both timed challenges passed and the streaming survey found zero missing areas at 1,117 positions. Cold startup peaked at 8,338,717 B. The desktop trace recorded a maximum animation-frame interval of 9.5 ms and a maximum presentation gap of 25.0 ms.
+- Stage 2 awaits owner review. [Complete inventory and photographs](docs/references/school-sign-junction-audit/README.md) · [Implementation and measurements](docs/milestone-21-library-court.md#stage-2-whole-school-sign-and-junction-audit)
+
 ### 2026-11-27 — Fit Library Court thresholds, junctions and room signs
 
 - Finished the square East Range threshold with a fitted masonry return and flush sill. Wrapped oak and seated the ceiling ties at the Library Court entry.

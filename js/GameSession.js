@@ -60,6 +60,10 @@ class GameSession {
         return true;
     }
 
+    creditEngineStall(durationMs) {
+        return this.#schoolClock?.creditEngineStall(durationMs) ?? 0;
+    }
+
     enterRoom(roomId, now) {
         if (this.checkDeadline(now)) {
             return true;

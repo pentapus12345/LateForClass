@@ -3,10 +3,11 @@ const AREA_KEEP_MS = 500;
 const AREA_APPROACH_MARGIN = 2;
 
 class World {
-    constructor(school, config, levelsUrl) {
+    constructor(school, config, levelsUrl, runAreaWork = work => work()) {
         this.school = school;
         this.initialAreaIds = school.initialActiveAreaIds ?? [school.initialAreaId];
         this.config = config;
+        this.runAreaWork = runAreaWork;
         this.cache = new ModelCache(levelsUrl);
         const registry = registerSchoolAreas(school);
         this.areas = registry.areas;
@@ -38,7 +39,7 @@ class World {
             if (area.pending !== pending) {
                 throw new Error(`Area load cancelled: ${id}`);
             }
-            return this.#buildArea(id);
+            return this.runAreaWork(() => this.#buildArea(id));
         }).finally(() => {
             if (area.pending === pending) {
                 area.pending = null;
@@ -160,7 +161,7 @@ class World {
         }
         const pending = this.loadArea(id).then(() => {
             if (area.streaming === pending) {
-                this.activateArea(id);
+                this.runAreaWork(() => this.activateArea(id));
             }
         }).catch(error => {
             if (area.streaming === pending) {
