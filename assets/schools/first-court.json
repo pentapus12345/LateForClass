@@ -7,6 +7,29 @@
     "explorationInstructions": "Inspect First Court at your own pace.",
     "challenge": {"schedule": {"className": "Mathematics", "roomId": "ER-G-01", "startTime": "09:00"}, "clock": {"startTime": "08:15", "timeScale": 60}},
     "challenges": {"latin": {"schedule": {"className": "Latin", "roomId": "north-latin", "startTime": "10:00"}, "clock": {"startTime": "09:30", "timeScale": 60}}},
+    "daySchedule": {
+        "startTime": "08:15",
+        "timeScale": 60,
+        "lessons": [
+            {
+                "id": "mathematics", "className": "Mathematics", "roomId": "ER-G-01", "startTime": "09:00", "endTime": "09:45",
+                "departure": {
+                    "position": {"x": 26, "y": 0, "z": 39.45},
+                    "lookAt": {"x": 26, "y": 1.6, "z": 35},
+                    "doorId": "ER-G-01", "swing": -1
+                }
+            },
+            {
+                "id": "latin", "className": "Latin", "roomId": "north-latin", "startTime": "10:15", "endTime": "11:00",
+                "departure": {
+                    "position": {"x": 59.35, "y": 0, "z": 77},
+                    "lookAt": {"x": 61, "y": 1.6, "z": 77},
+                    "doorId": "north-latin", "swing": 1
+                }
+            },
+            {"id": "english-composition", "className": "English Composition", "roomId": "GH-G-02", "startTime": "11:45"}
+        ]
+    },
     "globalLighting": {"lights": [
         {"type": "hemisphere", "intensity": 0.74, "color": "#fff3df", "groundColor": "#a49c94"},
         {"type": "directional", "intensity": 0.48, "color": "#ffefd5", "position": {"x": -10, "y": 15, "z": -8}},

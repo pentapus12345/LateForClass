@@ -6,6 +6,61 @@ function registerFirstCourtTests(test, manifest, levelsUrl) {
         }
     }
 
+    test('the school-day sequence validates destination IDs, chronology and departure data', () => {
+        const world = registerSchoolAreas(schoolFromManifest(manifest));
+        const data = manifest.daySchedule;
+        const day = new SchoolDay(data, world);
+        check(day.createSession().destinationRoomId === 'ER-G-01', 'Wrong first scheduled classroom');
+        check(day.advance() && day.checkpoint.roomId === 'ER-G-01', 'Missing departure from the previous classroom');
+        const latin = day.createSession();
+        check(latin.getSchoolTime(0) === '09:45' && latin.snapshot(0).remainingMs === 30000,
+            'The Latin clock must start from the preceding lesson end');
+        check(day.advance() && day.checkpoint.roomId === 'north-latin', 'Missing departure from Latin');
+        check(!day.advance(), 'The trial must end after English Composition');
+        day.restart();
+        check(!day.checkpoint && day.createSession().getSchoolTime(0) === '08:15', 'Day reset failed');
+        const twoClassDay = new SchoolDay({ ...data, lessons: data.lessons.slice(0, 2) }, world);
+        check(twoClassDay.advance() && !twoClassDay.advance(), 'Two-lesson schedules must still finish after Latin');
+        for (const modify of [
+            lessons => { lessons[1].id = lessons[0].id; },
+            lessons => { lessons[1].roomId = 'map-store'; },
+            lessons => { lessons[1].startTime = '09:45'; },
+            lessons => { lessons[0].departure.position.x = -16; },
+            lessons => { lessons[0].departure.doorId = 'north-latin'; },
+            lessons => { lessons[1].endTime = '10:15'; },
+            lessons => { delete lessons[1].departure; },
+            lessons => { lessons[1].departure.position.z = 72; },
+            lessons => { lessons[2].startTime = '11:00'; }
+        ]) {
+            const invalid = JSON.parse(JSON.stringify(data));
+            modify(invalid.lessons);
+            let rejected = false;
+            try {
+                new SchoolDay(invalid, world);
+            } catch {
+                rejected = true;
+            }
+            check(rejected, 'Invalid school-day data was accepted');
+        }
+    });
+
+    test('English Composition requires entry to Room 14 strictly before the bell', () => {
+        const day = new SchoolDay(manifest.daySchedule, registerSchoolAreas(schoolFromManifest(manifest)));
+        day.advance();
+        day.advance();
+        for (const [arrivalAt, phase] of [[44999, 'arrived'], [45000, 'late']]) {
+            const session = day.createSession();
+            check(session.getSchoolTime(0) === '11:00' && session.snapshot(0).remainingMs === 45000,
+                'The return leg must start at 11:00 with 45 seconds');
+            session.start();
+            session.setPlayAccess(true, 0);
+            check(!session.enterRoom(day.checkpoint.roomId, 100), 'Staying in Latin must never satisfy the return leg');
+            check(session.enterRoom('GH-G-02', arrivalAt) && session.phase === phase, 'Incorrect bell boundary result');
+            check(session.snapshot(arrivalAt).arrivedRoomId === (phase === 'arrived' ? 'GH-G-02' : null),
+                'The deadline must win over attempted room entry');
+        }
+    });
+
     async function withSchool(run) {
         const world = new World(schoolFromManifest(manifest), GAME_CONFIG, levelsUrl);
         const scene = new THREE.Scene();

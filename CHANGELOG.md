@@ -8,6 +8,23 @@ file paths and test status from the time of the change.
 
 ## [Unreleased]
 
+### 2026-11-29 — Return to the Schoolroom for English Composition
+
+- Added English Composition in Room 14 to the optional school day. The 11:00 departure and retries start inside Latin with the ordinary exit open. English retries retain both earlier attendances, and Restart Day returns to reception.
+- The measured return routes took 27.89–35.08 active seconds, supporting the 11:45 deadline. Passed 139 Node and 109 Chrome regressions and completed the three-class day in one persistent world. The return journey awaits gameplay review. [Route measurements and verification](docs/milestone-22-gate-c-third-class.md#implementation-and-verification)
+
+### 2026-11-29 — Show the school clock and announce each timed journey
+
+- Added an analog school clock, secondary digital time, and a precise countdown with amber warning and red critical states. Reduced-motion mode keeps the warning text and contrast while disabling the pulse.
+- Replaced the persistent centered objective with an immediately dismissible class announcement. The existing session still controls when its clock can advance.
+- Passed 138 Node and 108 Chrome regressions, plus a live two-class run with retries, interruption checks and standalone URL checks. The presentation awaits visual review. [Verification and captures](docs/milestone-22-hud-and-objective-presentation.md#implementation-verification)
+
+### 2026-11-29 — Play Mathematics and Latin in one school day
+
+- Added the optional school-day mode with a live timetable, authoritative countdown, explicit class transition, Latin-only retry and Restart Day.
+- Surveyed the Room 25 departure checkpoint and door swing. The measured direct, wrong-turn and east-walk routes reached Latin in 14.27, 15.27 and 19.24 active seconds against the provisional 30-second leg.
+- Passed 138 Node tests, 108 Chrome regressions and the live two-class trial. Gate B awaits owner gameplay review. [Verification and captures](docs/milestone-22-school-day-trial.md#gate-b-implementation-and-verification)
+
 ### 2026-11-29 — Keep the class clock fair during exceptional engine stalls
 
 - Credit measured renderer and streamed construction stalls beyond the movement cap. The clock and next physics step use the same adjustment, limited to one second per attempt.

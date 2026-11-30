@@ -30,6 +30,7 @@ class Game {
             throw new Error(`Level ${STARTING_LEVEL_ID} is missing`);
         }
         let school;
+        let daySchedule;
         if (levelDefinition.schoolFile) {
             const url = new URL(levelDefinition.schoolFile, new URL(LEVELS_URL, document.baseURI));
             const response = await fetch(url.href, {
@@ -40,7 +41,9 @@ class Game {
             }
             const manifest = await response.json();
             school = schoolFromManifest(manifest);
-            const explore = params.get('mode') === 'explore';
+            const mode = params.get('mode');
+            const explore = mode === 'explore';
+            daySchedule = mode === 'day' ? manifest.daySchedule : null;
             const challengeId = params.get('challenge');
             const challenge = manifest.challenges && Object.hasOwn(manifest.challenges, challengeId)
                 ? manifest.challenges[challengeId] : manifest.challenge;
@@ -55,9 +58,10 @@ class Game {
         } else {
             school = schoolFromLevel(levelDefinition);
         }
-        this.session = new GameSession(levelDefinition);
         this.definition = levelDefinition;
         this.world = new World(school, this.config, LEVELS_URL, work => this.runEngineWork(work));
+        this.day = daySchedule ? new SchoolDay(daySchedule, this.world) : null;
+        this.session = this.day?.createSession() ?? new GameSession(levelDefinition);
         const { schedule, destinationRoomId } = this.session;
         this.destinationNumber = this.world.roomNumbers.get(destinationRoomId) ?? destinationRoomId;
         await Promise.all(this.world.initialAreaIds.map(id => this.world.loadArea(id)));
@@ -82,6 +86,7 @@ class Game {
             destinationNumber: this.destinationNumber,
             schedule: this.session.schedule,
             hasClock: this.session.hasClock,
+            dayMode: Boolean(this.day),
             hasInteraction: school.areas.some(({ definition }) => Boolean(definition.doors?.length || definition.door || definition.classroom)),
             supportsViewToggle: levelDefinition.solidRendering
         });
@@ -93,6 +98,7 @@ class Game {
 
         this.ui.bindActions({
             start: () => this.start(),
+            restartDay: () => this.restartDay(),
             toggleView: () => this.toggleView(),
             setOptionsOpen: open => this.setOptionsOpen(open),
             applyControls: settings => this.applyControlSettings(settings)
@@ -136,6 +142,9 @@ class Game {
     }
 
     start() {
+        if (this.dayCheckpointError) {
+            return;
+        }
         if (this.blockedArea) {
             const state = this.world.passageState(this.blockedArea);
             if (state === 'failed') {
@@ -145,10 +154,29 @@ class Game {
             if (state !== 'ready') {
                 return;
             }
-            this.blockedArea = null;
+            if (this.pendingDayCheckpoint) {
+                this.prepareDayCheckpoint();
+                if (this.pendingDayCheckpoint || this.dayCheckpointError) {
+                    return;
+                }
+            } else {
+                this.blockedArea = null;
+            }
         }
         if (this.session.isFinished) {
-            this.restart();
+            if (!this.day) {
+                this.restart();
+            } else if (this.session.phase === 'late') {
+                this.resetDayLeg();
+            } else if (this.day.advance()) {
+                this.resetDayLeg();
+            } else {
+                this.restartDay();
+                return;
+            }
+            if (this.pendingDayCheckpoint || this.dayCheckpointError) {
+                return;
+            }
         }
         this.session.start();
         this.pointerLockFailed = false;
@@ -192,9 +220,57 @@ class Game {
         this.resetRun();
     }
 
-    resetRun() {
+    restartDay() {
+        if (this.day) {
+            this.day.restart();
+            this.resetDayLeg();
+            this.ui.setEnabled(true);
+        }
+    }
+
+    resetDayLeg() {
+        this.pendingDayCheckpoint = this.day.checkpoint;
+        this.dayCheckpointError = null;
+        this.session = this.day.createSession();
+        this.destinationNumber = this.world.roomNumbers.get(this.session.destinationRoomId);
+        this.ui.renderSchedule(this.session.schedule, this.destinationNumber);
+        if (this.pendingDayCheckpoint) {
+            this.prepareDayCheckpoint();
+        } else {
+            this.restart();
+        }
+    }
+
+    prepareDayCheckpoint() {
+        const checkpoint = this.pendingDayCheckpoint;
+        const { position, lookAt, areaId, roomId } = checkpoint;
+        const { playerRadius, playerHeight } = this.config;
+        const required = [areaId, ...this.world.requiredAreasAt(position, playerRadius)];
+        this.blockedArea = required.find(id => !this.world.active.has(id)) ?? null;
+        if (this.blockedArea) {
+            this.world.streamArea(this.blockedArea);
+            this.syncPlayState();
+            if (document.pointerLockElement === this.renderer.domElement) {
+                document.exitPointerLock();
+            }
+            return;
+        }
+        this.world.resetDoors(checkpoint);
+        this.pendingDayCheckpoint = null;
+        if (this.world.getEnteredRoomId(position) !== roomId ||
+            this.world.isBlocked(position, playerRadius, playerHeight) ||
+            this.world.getVerticalCollision(position, position.y, playerRadius, playerHeight) !== position.y) {
+            this.dayCheckpointError = 'The departure checkpoint is inaccessible.';
+            console.error(this.dayCheckpointError, checkpoint);
+            this.updateInterface();
+            return;
+        }
+        this.resetRun(position, lookAt);
+    }
+
+    resetRun(position = this.definition.playerStart, lookAt = this.definition.playerLookAt) {
         this.blockedArea = null;
-        this.player.resetPosition(this.definition.playerStart, this.definition.playerLookAt, this.world);
+        this.player.resetPosition(position, lookAt, this.world);
         this.session.reset();
         this.pointerLockFailed = false;
         this.syncPlayState();
@@ -221,7 +297,13 @@ class Game {
         }
 
         if (action === 'restart') {
-            if (this.session.phase !== 'ready') {
+            if (this.day && ['running', 'paused', 'late'].includes(this.session.phase)) {
+                this.resetDayLeg();
+                if (isPlaying && !this.pendingDayCheckpoint && !this.dayCheckpointError) {
+                    this.session.start();
+                    this.syncPlayState();
+                }
+            } else if (!this.day && this.session.phase !== 'ready') {
                 this.restart();
             }
             return;
@@ -265,7 +347,11 @@ class Game {
     updateInterface(now = performance.now()) {
         const running = this.session.isRunning;
         this.passageState = this.blockedArea ? this.world.passageState(this.blockedArea) : null;
-        this.ui.renderSession(this.session.snapshot(now), this.pointerLockFailed, this.passageState);
+        this.ui.renderSession(this.session.snapshot(now), this.pointerLockFailed, this.passageState,
+            this.day?.snapshot(this.session.phase));
+        if (this.dayCheckpointError) {
+            this.ui.showLoadError(this.dayCheckpointError);
+        }
         this.ui.renderView(this.world.debugView, running);
         if (running) {
             this.updateObjective();
@@ -300,12 +386,8 @@ class Game {
         let instruction = '';
         if (this.world.canOpenDoor(position)) {
             instruction = 'Press E to open the door';
-        } else if (destinationRoomId) {
-            instruction = `Find Room ${this.destinationNumber}`;
-        } else if (classroom) {
-            instruction = this.world.canConfirmArrival(position)
-                ? 'Press E to enter the classroom'
-                : HALLWAY_OBJECTIVE;
+        } else if (classroom && !destinationRoomId && this.world.canConfirmArrival(position)) {
+            instruction = 'Press E to enter the classroom';
         }
         this.ui.renderObjective(instruction);
     }
@@ -339,6 +421,10 @@ class Game {
         const deltaTime = Math.min(now - this.lastMovementAt, MAX_MOVEMENT_FRAME_MS) / 1000;
         this.lastMovementAt = now;
         if (!this.isPlaying()) {
+            if (this.pendingDayCheckpoint && this.world.passageState(this.blockedArea) === 'ready') {
+                this.prepareDayCheckpoint();
+                return;
+            }
             if (this.blockedArea && this.passageState !== this.world.passageState(this.blockedArea)) {
                 this.updateInterface(now);
             }
@@ -361,7 +447,7 @@ class Game {
         if (this.session.enterRoom(roomId, now)) {
             this.presentResult(now);
         } else {
-            this.ui.renderSchoolTime(this.session.getSchoolTime(now));
+            this.ui.renderTiming(this.session.snapshot(now));
             this.updateObjective();
         }
         this.render();

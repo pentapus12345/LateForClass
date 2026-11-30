@@ -59,6 +59,10 @@ class SchoolClock {
         return this.elapsedMs + (this.isRunning ? now - this.runningSince : 0);
     }
 
+    getRemainingMs(now) {
+        return Math.max(0, this.durationMs - this.getElapsedMs(now));
+    }
+
     hasReachedDeadline(now) {
         return this.getElapsedMs(now) >= this.durationMs;
     }

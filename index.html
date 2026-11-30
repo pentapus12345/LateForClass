@@ -78,7 +78,7 @@
         }
         #schedule-panel #school-clock {
             display: flex;
-            align-items: baseline;
+            align-items: center;
             gap: 0.75rem;
             margin-bottom: 0.35rem;
             padding-bottom: 0.35rem;
@@ -97,11 +97,173 @@
         #schedule-class-name {
             font-weight: bold;
         }
+        #schedule-panel.day-timetable {
+            position: fixed;
+            inset: 1rem 1rem auto auto;
+            z-index: 1;
+            width: min(16rem, calc(100vw - 2rem));
+            box-sizing: border-box;
+            padding: 0.8rem 0.95rem;
+            color: #2d251b;
+            background: #f2e7cf;
+            border: 1px solid #ad9365;
+            border-radius: 0.2rem;
+            font-family: Georgia, serif;
+        }
+        .day-timetable #schedule-heading {
+            color: #504531;
+        }
+        #schedule-panel.day-timetable #school-clock {
+            border-color: #ad9365;
+        }
+        .day-timetable #school-time {
+            font-size: 1rem;
+            line-height: 1;
+        }
+        #clock-face {
+            display: block;
+            width: 6.75rem;
+            height: auto;
+            flex-shrink: 0;
+            overflow: visible;
+            color: #392d1d;
+        }
+        #clock-face text {
+            fill: currentColor;
+            text-anchor: middle;
+            dominant-baseline: central;
+            font: 8px Georgia, serif;
+        }
+        #clock-ring {
+            fill: none;
+            stroke: #7f6845;
+            stroke-width: 2;
+            transform-origin: 50% 50%;
+        }
+        #clock-hour, #clock-minute {
+            transform-origin: 60px 60px;
+        }
+        [data-urgency="urgent"] #clock-ring {
+            stroke: #a75813;
+            stroke-width: 4;
+        }
+        [data-urgency="critical"] #clock-ring {
+            stroke: #a32229;
+            stroke-width: 6;
+        }
+        [data-running="true"][data-urgency="urgent"] #clock-ring {
+            animation: rim-pulse 1.7s ease-in-out infinite alternate;
+        }
+        [data-running="true"][data-urgency="critical"] #clock-ring {
+            animation: rim-pulse 0.95s ease-in-out infinite alternate;
+        }
+        @keyframes rim-pulse {
+            from { transform: scale(1); opacity: 1; }
+            to { transform: scale(1.045); opacity: 0.72; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            #schedule-panel #clock-ring {
+                animation: none;
+            }
+        }
+        #day-countdown {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.35rem 0.75rem;
+            margin-bottom: 0.65rem;
+            font-weight: bold;
+            font-variant-numeric: tabular-nums;
+        }
+        #day-countdown.urgent {
+            color: #75420d;
+        }
+        #day-countdown.critical {
+            color: #8f2524;
+        }
+        #day-lessons {
+            margin: 0.65rem 0 0;
+            padding: 0.45rem 0 0;
+            border-top: 1px solid #ad9365;
+            list-style: none;
+            font-size: 0.8rem;
+        }
+        #day-lessons .active {
+            font-weight: bold;
+        }
+        #day-lessons .attended {
+            color: #485036;
+        }
+        @media (max-width: 680px), (max-height: 500px) {
+            #schedule-panel.day-timetable {
+                inset: auto 0.75rem 0.75rem auto;
+                padding: 0.45rem 0.7rem;
+                font-size: 0.85rem;
+            }
+            #clock-face {
+                width: 3.5rem;
+            }
+            .day-timetable #day-countdown {
+                margin-bottom: 0.15rem;
+            }
+            .day-timetable #schedule-heading,
+            .day-timetable #day-lessons,
+            #lower-hud:has(.day-timetable) #view-status {
+                display: none;
+            }
+        }
         #view-status {
             margin-left: auto;
         }
         #start-screen h1 {
             margin: 0;
+        }
+        #start-screen.lesson-summons {
+            color: #f4ebd6;
+            background: #1f1916e8;
+            overflow: auto;
+        }
+        #start-screen.lesson-summons > h1 {
+            font: 600 1.15rem Georgia, serif;
+        }
+        #lesson-announcement {
+            box-sizing: border-box;
+            width: min(36rem, 100%);
+            padding: clamp(1rem, 3.4vw, 2.75rem);
+            margin-block: 0.75rem 0.25rem;
+            color: #35291d;
+            background: #f2e7cf;
+            border: 1px solid #ae9061;
+            border-top: 4px solid #882e2c;
+            box-shadow: 0 0.65rem 2rem #18130f80;
+            font-family: Georgia, serif;
+        }
+        #lesson-announcement p {
+            margin: 0.4rem 0;
+        }
+        #announcement-class {
+            margin: 0.4rem 0;
+            font-size: clamp(1.8rem, 5.2vw, 3.5rem);
+            font-weight: 600;
+            text-transform: uppercase;
+            overflow-wrap: break-word;
+        }
+        #announcement-room {
+            font-size: 1.2rem;
+        }
+        #announcement-bell {
+            color: #812b28;
+            font-weight: bold;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+        .lesson-summons #instructions {
+            font-size: 0.82rem;
+            max-width: 34rem;
+        }
+        @media (max-width: 860px), (max-height: 560px) {
+            #game-container:has(#start-screen.lesson-summons:not([hidden])) #schedule-panel {
+                visibility: hidden;
+            }
         }
         #screen-message {
             margin-bottom: 0;
@@ -225,18 +387,51 @@
         <p id="objective" role="status" hidden></p>
         <div id="lower-hud">
             <section id="schedule-panel" aria-labelledby="schedule-heading" hidden>
-                <p id="school-clock" hidden>School time <time id="school-time"></time></p>
+                <div id="school-clock" hidden>
+                    <svg id="clock-face" viewBox="0 0 120 120" aria-hidden="true">
+                        <circle cx="60" cy="60" r="55" fill="#faf0da"/>
+                        <circle id="clock-ring" cx="60" cy="60" r="55"/>
+                        <circle cx="60" cy="60" r="50" fill="none" stroke="#ab9472" stroke-width="0.75"/>
+                        <text x="60.0" y="20.0">XII</text>
+                        <text x="80.0" y="25.4">I</text>
+                        <text x="94.6" y="40.0">II</text>
+                        <text x="100.0" y="60.0">III</text>
+                        <text x="94.6" y="80.0">IV</text>
+                        <text x="80.0" y="94.6">V</text>
+                        <text x="60.0" y="100.0">VI</text>
+                        <text x="40.0" y="94.6">VII</text>
+                        <text x="25.4" y="80.0">VIII</text>
+                        <text x="20.0" y="60.0">IX</text>
+                        <text x="25.4" y="40.0">X</text>
+                        <text x="40.0" y="25.4">XI</text>
+                        <path id="clock-hour" d="M60 65V37" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+                        <path id="clock-minute" d="M60 66V21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+                        <circle cx="60" cy="60" r="3.5" fill="currentColor"/>
+                    </svg>
+                    <time id="school-time" aria-label="School time"></time>
+                </div>
+                <div id="day-countdown" hidden>
+                    <span id="day-remaining"></span><span id="day-urgency"></span>
+                </div>
                 <h2 id="schedule-heading">Next class</h2>
                 <p id="schedule-class-name"></p>
                 <p><span id="schedule-room"></span> · Starts <time id="schedule-start-time"></time></p>
+                <ol id="day-lessons" aria-label="Day timetable" hidden></ol>
             </section>
             <p id="view-status" role="status" hidden></p>
         </div>
         <section id="start-screen" aria-labelledby="screen-title">
             <h1 id="screen-title">Late For Class</h1>
             <p id="screen-message" role="status">Loading the hallway…</p>
+            <div id="lesson-announcement" hidden>
+                <p>The school requires your presence</p>
+                <h2 id="announcement-class"></h2>
+                <p id="announcement-room"></p>
+                <p id="announcement-bell"></p>
+            </div>
             <p id="instructions"></p>
             <button id="start-button" type="button" disabled>Start Game</button>
+            <button id="restart-day-button" class="secondary-button" type="button" hidden>Restart Day</button>
             <button id="options-button" class="secondary-button" type="button" aria-controls="options-screen" disabled>Options</button>
             <button id="view-toggle" class="secondary-button" type="button" hidden></button>
             <a class="level-picker-link" href="levels/">Choose a level</a>
@@ -298,6 +493,7 @@
     <script src="js/Player.js"></script>
     <script src="js/SchoolClock.js"></script>
     <script src="js/GameSession.js?v=20261123-2"></script>
+    <script src="js/SchoolDay.js"></script>
     <script src="js/GameUI.js?v=20261124-207"></script>
     <script src="js/Game.js?v=20261124-207"></script>
     <script src="js/main.js?v=20261124-195"></script>

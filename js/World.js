@@ -187,6 +187,25 @@ class World {
         return this.streamArea(id);
     }
 
+    requiredAreasAt(position, movementReach) {
+        return [...this.areas].filter(([, area]) =>
+            area.required?.some(region => withinRegion(position, region, movementReach))).map(([id]) => id);
+    }
+
+    resetDoors(departure) {
+        for (const [areaId, area] of this.areas) {
+            area.doors.clear();
+            for (const door of area.level?.doors ?? []) {
+                if (areaId === departure.areaId && areaObjectKey('door', door.definition) === departure.doorId) {
+                    area.level.swingDoor(door, departure.swing);
+                    area.doors.set(door.id, departure.swing);
+                } else if (door.isOpen) {
+                    area.level.closeDoor(door);
+                }
+            }
+        }
+    }
+
     reset() {
         if (this.disposed) {
             throw new Error('World is disposed');

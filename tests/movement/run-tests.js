@@ -321,7 +321,8 @@ test('the game and test pages load dependencies in order with exact filename cas
     assert.equal(loader, GLTF_LOADER);
     assertExactPath('assets/vendor/three-r128/LICENSE');
     const dependencies = ['assets/gameConfig.js', 'js/controls.js', 'js/Wall.js', 'js/EnvironmentObjectFactory.js',
-        'js/ModelCache.js', 'js/LightingManager.js', 'js/SchoolDefinition.js', 'js/Level.js', 'js/World.js', 'js/Player.js', 'js/SchoolClock.js', 'js/GameSession.js'];
+        'js/ModelCache.js', 'js/LightingManager.js', 'js/SchoolDefinition.js', 'js/Level.js', 'js/World.js', 'js/Player.js', 'js/SchoolClock.js', 'js/GameSession.js',
+        'js/SchoolDay.js'];
     assert.deepEqual(gameFiles, [...dependencies, 'js/GameUI.js', 'js/Game.js', 'js/main.js']);
     assert.equal(path.posix.join(path.posix.dirname(BROWSER_TEST_PAGE), browserTestScripts[0]), library);
     assert.equal(path.posix.join(path.posix.dirname(BROWSER_TEST_PAGE), browserTestScripts[1]), loader);
@@ -334,6 +335,8 @@ test('the game and test pages load dependencies in order with exact filename cas
 
 class Element extends EventTarget {
     children = [];
+    style = {};
+    dataset = {};
     focus() {}
 
     get valueAsNumber() {
@@ -342,6 +345,10 @@ class Element extends EventTarget {
 
     appendChild(child) {
         this.children.push(child);
+    }
+
+    replaceChildren(...children) {
+        this.children = children;
     }
 }
 
@@ -415,7 +422,7 @@ async function loadGame(response, search = '', storage = new Map(), loadModel = 
     let hasFocus = true;
     const document = Object.assign(new EventTarget(), {
         getElementById: id => elements.get(id) ?? null,
-        createElement: createCanvas,
+        createElement: tag => tag === 'canvas' ? createCanvas() : new Element(),
         hasFocus: () => hasFocus,
         hidden: false,
         pointerLockElement: null,
@@ -512,7 +519,7 @@ async function loadGame(response, search = '', storage = new Map(), loadModel = 
 
 test('GameUI presents supplied session state and sends menu actions through callbacks', () => {
     const elements = createGameElements();
-    const page = vm.createContext({ document: { getElementById: id => elements.get(id) } });
+    const page = vm.createContext({ document: Object.assign(new EventTarget(), { getElementById: id => elements.get(id) }) });
     for (const file of ['js/controls.js', 'js/GameUI.js']) {
         vm.runInContext(read(file), page, { filename: file });
     }
@@ -521,16 +528,16 @@ test('GameUI presents supplied session state and sends menu actions through call
     ui.configure({ title: 'School', message: 'Find your room.', schedule, hasClock: true, supportsViewToggle: true });
     ui.renderSession({ phase: 'ready', schedule, schoolTime: '08:00' });
     assert.equal(elements.get('screen-title').textContent, 'School');
-    assert.equal(elements.get('schedule-panel').hidden, true);
+    assert.equal(elements.get('schedule-panel').hidden, false);
     assert.equal(elements.get('schedule-room').textContent, 'Room 102');
 
     ui.renderSession({ phase: 'running', schedule, schoolTime: '08:30' });
-    ui.renderObjective('Find Room 102');
+    ui.renderObjective('Press E to open the door');
     ui.renderView(true, true);
     assert.equal(elements.get('start-screen').hidden, true);
     assert.equal(elements.get('schedule-panel').hidden, false);
     assert.equal(elements.get('school-time').dateTime, '08:30');
-    assert.equal(elements.get('objective').textContent, 'Find Room 102');
+    assert.equal(elements.get('objective').textContent, 'Press E to open the door');
     assert.equal(elements.get('view-status').textContent, 'V · Return to solid view');
 
     ui.renderSession({ phase: 'paused', schedule, schoolTime: '08:30' }, true);
@@ -539,6 +546,21 @@ test('GameUI presents supplied session state and sends menu actions through call
     assert.equal(elements.get('start-button').textContent, 'Retry');
     assert.equal(elements.get('objective').hidden, true);
     assert.equal(elements.get('screen-message').textContent, 'Art started at 08:30 in Room 102.');
+
+    for (const [schoolTime, hourAngle, minuteAngle, remainingMs, urgency] of [
+        ['09:00', 270, 0, 10001, 'normal'],
+        ['09:45', 292.5, 270, 10000, 'urgent'],
+        ['09:45', 292.5, 270, 5001, 'urgent'],
+        ['10:15', 307.5, 90, 5000, 'critical'],
+        ['10:15', 307.5, 90, 0, 'deadline']
+    ]) {
+        ui.renderTiming({ schoolTime, remainingMs, phase: 'paused' });
+        assert.equal(elements.get('school-time').textContent, schoolTime);
+        assert.equal(elements.get('clock-hour').style.transform, `rotate(${hourAngle}deg)`);
+        assert.equal(elements.get('clock-minute').style.transform, `rotate(${minuteAngle}deg)`);
+        assert.equal(elements.get('schedule-panel').dataset.urgency, urgency);
+        assert.equal(elements.get('schedule-panel').dataset.running, 'false');
+    }
 
     const actions = [];
     ui.bindActions({
@@ -843,7 +865,7 @@ test('crossing the classroom before the exact deadline wins and crossing at it t
         assert.equal(camera.position.z, -6);
         assert.equal(panel().rotation.y, 0);
         assert.equal(elements.get('school-time').textContent, '08:00');
-        assert.equal(elements.get('objective').textContent, 'Find Room 003');
+        assert.equal(elements.get('objective').hidden, true);
     }
 });
 
@@ -924,7 +946,7 @@ test('Options saves the selected controls, reloads them, and restores all defaul
     click('options-back');
     assert.equal(elements.get('options-screen').hidden, true);
     assert.equal(elements.get('start-screen').hidden, false);
-    assert.equal(elements.get('start-button').textContent, 'Start Game');
+    assert.equal(elements.get('start-button').textContent, 'Begin Journey');
     assert.equal(document.pointerLockElement, null);
     assert.match(elements.get('instructions').textContent, /Arrow keys to move · Space or left click to jump/);
 
@@ -1050,7 +1072,7 @@ test('First Court starts timed by default and its development entry remains play
         assert.equal(elements.get('schedule-panel').hidden, explore);
         if (!explore) {
             assert.equal(elements.get('school-time').textContent, '08:15');
-            assert.equal(elements.get('objective').textContent, 'Find Room 25');
+            assert.equal(elements.get('objective').hidden, true);
         }
         frames.shift()(45000);
         assert.equal(elements.get('start-screen').hidden, explore);
@@ -1082,6 +1104,164 @@ test('Library Court Latin uses the shared school, exact deadline and normal retr
     assert.equal(fallback.elements.get('schedule-room').textContent, 'Room 25');
     const explore = await loadGame(response, '?level=4&mode=explore&challenge=latin');
     assert.equal(explore.elements.get('schedule-panel').hidden, true);
+});
+
+test('day mode keeps one world and restores the Mathematics and Latin departures on retries', async () => {
+    let game;
+    const { document, elements, frames, errors, renderers } =
+        await loadGame({ ok: true, json: async () => ({ levels }) }, '?level=4&mode=day',
+            new Map(), localModelResponse, page => {
+                page.observeGame = value => { game = value; };
+                vm.runInContext(`
+                    const init = Game.prototype.init;
+                    Game.prototype.init = function () { observeGame(this); return init.call(this); };
+                `, page);
+            });
+    const { world, player, renderer } = game;
+    const cache = world.cache;
+    const tick = milliseconds => frames.shift()(milliseconds);
+    const advance = milliseconds => {
+        for (let remaining = milliseconds; remaining > 0; remaining -= 100) {
+            tick(Math.min(remaining, 100));
+        }
+    };
+    const start = elements.get('start-button');
+    const restart = elements.get('restart-day-button');
+    const clock = () => elements.get('school-time').textContent;
+    const countdown = () => elements.get('day-remaining').textContent;
+    const sameWorld = () => {
+        assert.equal(game.world, world);
+        assert.equal(game.renderer, renderer);
+        assert.equal(world.cache, cache);
+        assert.equal(renderers.length, 1);
+    };
+    const click = button => button.dispatchEvent(new Event('click'));
+    const tally = () => elements.get('day-lessons').children.map(item => item.className);
+    const arriveAtMath = async () => {
+        assert.equal(clock(), '08:15');
+        assert.equal(countdown(), 'Bell in 00:45');
+        assert.equal(player.position.z, -13);
+        assert.deepEqual([...tally()], ['active', 'upcoming', 'upcoming']);
+        click(start);
+        assert.equal(game.session.enterRoom('north-latin', game.lastMovementAt), false);
+        await world.streamArea('east-range');
+        assert.ok(world.openDoor({ x: 26, y: 0, z: 36.9 }));
+        player.position.set(26, 0, 39.45);
+        tick(100);
+        assert.equal(start.textContent, 'Go to next class');
+        assert.equal(elements.get('screen-title').textContent, 'Mathematics attended');
+        assert.deepEqual([...tally()], ['attended', 'upcoming', 'upcoming']);
+    };
+    const checkCheckpoint = () => {
+        sameWorld();
+        assert.equal(clock(), '09:45');
+        assert.equal(countdown(), 'Bell in 00:30');
+        assert.equal(player.position.x, 26);
+        assert.equal(player.position.y, 0);
+        assert.equal(player.position.z, 39.45);
+        assert.equal(Math.abs(player.yaw), 0);
+        assert.equal(player.pitch, 0);
+        const doors = [...world.areas.values()].flatMap(area => [...area.doors.values()]);
+        assert.deepEqual(doors, [-1]);
+        assert.deepEqual([...tally()], ['attended', 'active', 'upcoming']);
+    };
+    await arriveAtMath();
+    const requestLock = renderer.domElement.requestPointerLock;
+    renderer.domElement.requestPointerLock = () => {};
+    tick(60000);
+    assert.equal(clock(), '08:15');
+    click(start);
+    checkCheckpoint();
+    tick(60000);
+    checkCheckpoint();
+    renderer.domElement.requestPointerLock = requestLock;
+    click(start);
+    for (let attempt = 0; attempt < 3; attempt++) {
+        assert.equal(elements.get('day-countdown').className, 'normal');
+        advance(20000);
+        assert.equal(countdown(), 'Bell in 00:10');
+        assert.equal(elements.get('day-countdown').className, 'urgent');
+        advance(5000);
+        assert.equal(countdown(), 'Bell in 00:05');
+        assert.equal(elements.get('day-countdown').className, 'critical');
+        document.exitPointerLock();
+        tick(60000);
+        assert.equal(countdown(), 'Bell in 00:05');
+        click(start);
+        advance(5000);
+        assert.equal(start.textContent, 'Retry Latin');
+        assert.equal(clock(), '10:15');
+        if (attempt === 0) {
+            world.unloadArea('east-range');
+            click(start);
+            assert.equal(start.textContent, 'Loading…');
+            await world.area('east-range').streaming;
+            tick(0);
+        }
+        click(start);
+        checkCheckpoint();
+    }
+    advance(30000);
+    click(restart);
+    await arriveAtMath();
+    click(start);
+    checkCheckpoint();
+    const latinPosition = { x: 59.35, y: 0, z: 77 };
+    await Promise.all(world.requiredAreasAt(latinPosition, 1).map(id => world.streamArea(id)));
+    assert.ok(world.openDoor({ x: 62.05, y: 0, z: 77 }));
+    player.position.set(latinPosition.x, latinPosition.y, latinPosition.z);
+    tick(100);
+    assert.equal(elements.get('screen-title').textContent, 'Latin attended');
+    assert.equal(elements.get('announcement-class').textContent, 'English Composition');
+    assert.equal(elements.get('announcement-room').textContent, 'Room 14');
+    assert.deepEqual([...tally()], ['attended', 'attended', 'upcoming']);
+    const checkLatinDeparture = () => {
+        sameWorld();
+        assert.equal(clock(), '11:00');
+        assert.equal(countdown(), 'Bell in 00:45');
+        const { x, y, z } = player.position;
+        assert.deepEqual([x, y, z], [59.35, 0, 77]);
+        assert.equal(player.yaw, -Math.PI / 2);
+        assert.equal(player.pitch, 0);
+        const doors = [...world.areas.values()].flatMap(area =>
+            (area.level?.doors ?? []).filter(door => door.isOpen).map(door => door.definition.id));
+        assert.deepEqual(doors, ['north-latin']);
+        assert.deepEqual([...tally()], ['attended', 'attended', 'active']);
+    };
+    renderer.domElement.requestPointerLock = () => {};
+    click(start);
+    tick(60000);
+    checkLatinDeparture();
+    renderer.domElement.requestPointerLock = requestLock;
+    click(start);
+    for (let attempt = 0; attempt < 3; attempt++) {
+        assert.equal(game.session.enterRoom('north-latin', game.lastMovementAt), false);
+        advance(44999);
+        assert.equal(game.session.phase, 'running');
+        tick(1);
+        assert.equal(clock(), '11:45');
+        assert.equal(start.textContent, 'Retry English Composition');
+        assert.deepEqual([...tally()], ['attended', 'attended', 'active']);
+        click(start);
+        checkLatinDeparture();
+    }
+    const schoolroomPosition = { x: -16.75, y: 0, z: 16 };
+    await Promise.all(world.requiredAreasAt(schoolroomPosition, 1).map(id => world.streamArea(id)));
+    assert.ok(world.openDoor({ x: -19.4, y: 0, z: 16 }));
+    player.position.set(schoolroomPosition.x, schoolroomPosition.y, schoolroomPosition.z);
+    tick(100);
+    sameWorld();
+    assert.equal(elements.get('screen-title').textContent, 'Day Complete');
+    assert.equal(elements.get('schedule-heading').textContent, 'Last class');
+    assert.equal(game.session.snapshot(game.lastMovementAt).arrivedRoomId, 'GH-G-02');
+    assert.deepEqual([...tally()], ['attended', 'attended', 'attended']);
+    click(start);
+    sameWorld();
+    assert.equal(clock(), '08:15');
+    assert.equal(player.position.z, -13);
+    assert.equal(elements.get('schedule-heading').textContent, 'Next class');
+    assert.deepEqual([...tally()], ['active', 'upcoming', 'upcoming']);
+    assert.deepEqual(errors, []);
 });
 
 test('First Court consistently presents a renumbered classroom and can schedule either teaching room', async () => {
@@ -1117,7 +1297,7 @@ test('First Court consistently presents a renumbered classroom and can schedule 
         assert.ok(elements.get('screen-message').textContent.includes(label));
         const start = elements.get('start-button');
         start.dispatchEvent(new Event('click'));
-        assert.equal(elements.get('objective').textContent, 'Find ' + label);
+        assert.equal(elements.get('objective').hidden, true);
         frames.shift()(45000);
         assert.ok(elements.get('screen-message').textContent.includes(label));
         start.dispatchEvent(new Event('click'));
@@ -1225,7 +1405,7 @@ test('a live game keeps play access, objective and clock through area activation
     world.activateArea(id);
     world.unloadArea('annex');
     frames.shift()(3000);
-    assert.equal(elements.get('objective').textContent, 'Find Room 102');
+    assert.equal(elements.get('objective').hidden, true);
     assert.equal(elements.get('school-time').textContent, '08:05');
     assert.equal(elements.get('start-screen').hidden, true);
 });
@@ -1293,8 +1473,7 @@ test('the classroom prompts for E in range and R restores its closed door, spawn
 
     elements.get('start-button').dispatchEvent(new Event('click'));
     const objective = elements.get('objective');
-    assert.equal(objective.hidden, false);
-    assert.equal(objective.textContent, `Find Room ${roomId}`);
+    assert.equal(objective.hidden, true);
     dispatch('keydown', { code: 'KeyE' });
     assert.equal(initialPanel.rotation.y, 0);
     dispatch('keydown', { code: 'KeyW' });
@@ -1305,7 +1484,7 @@ test('the classroom prompts for E in range and R restores its closed door, spawn
     assert.equal(objective.hidden, false);
     assert.equal(objective.textContent, 'Press E to open the door');
     dispatch('keydown', { code: 'KeyE' });
-    assert.equal(objective.textContent, `Find Room ${roomId}`);
+    assert.equal(objective.hidden, true);
     assert.equal(initialPanel.rotation.y, -Math.PI / 2);
     dispatch('mousemove', { movementX: 400, movementY: 200 });
     assert.notDeepEqual(camera.getWorldDirection(new Vector3()), startingDirection);
@@ -1336,18 +1515,19 @@ test('a configured schedule supplies the displayed class, room, start time, and 
     const panel = elements.get('schedule-panel');
     const startButton = elements.get('start-button');
     const time = elements.get('schedule-start-time');
-    assert.equal(panel.hidden, true);
+    assert.equal(panel.hidden, false);
+    assert.equal(elements.get('announcement-class').textContent, schedule.className);
     startButton.dispatchEvent(new Event('click'));
     assert.equal(panel.hidden, false);
     assert.equal(elements.get('schedule-class-name').textContent, schedule.className);
     assert.equal(elements.get('schedule-room').textContent, 'Room A1');
     assert.equal(time.textContent, schedule.startTime);
     assert.equal(time.dateTime, schedule.startTime);
-    assert.equal(elements.get('objective').textContent, 'Find Room A1');
+    assert.equal(elements.get('objective').hidden, true);
     const sign = renderers[0].scene.children.find(object => object.name === 'Room A1');
     assert.equal(sign.material.map.image.text, 'Room A1');
     document.exitPointerLock();
-    assert.equal(panel.hidden, true);
+    assert.equal(panel.hidden, false);
     startButton.dispatchEvent(new Event('click'));
     assert.equal(panel.hidden, false);
     assert.equal(time.textContent, schedule.startTime);
@@ -1432,14 +1612,14 @@ test('walking fully into the scheduled room completes the level and R resets the
     assert.ok(camera.position.z > door.z && camera.position.z < 0.425);
     input('keydown', 'KeyE');
     assert.equal(elements.get('start-screen').hidden, true);
-    assert.equal(objective.textContent, `Find Room ${roomId}`);
+    assert.equal(objective.hidden, true);
     assert.equal(schedule.hidden, false);
 
     advanceFrames(1);
     input('keyup', 'KeyW');
     assert.ok(camera.position.z >= 0.425);
     assert.equal(elements.get('screen-message').textContent, `You arrived at Room ${roomId}.`);
-    assert.equal(schedule.hidden, true);
+    assert.equal(schedule.hidden, false);
     assert.equal(startButton.textContent, 'Play Again');
     assert.equal(document.pointerLockElement, null);
 
@@ -1448,7 +1628,7 @@ test('walking fully into the scheduled room completes the level and R resets the
     assert.equal(scene.children.find(object => object.name === door.name).rotation.y, 0);
     startButton.dispatchEvent(new Event('click'));
     assert.equal(elements.get('start-screen').hidden, true);
-    assert.equal(objective.textContent, `Find Room ${roomId}`);
+    assert.equal(objective.hidden, true);
     assert.equal(schedule.hidden, false);
 });
 
@@ -1481,7 +1661,7 @@ test('wrong classrooms leave the clock running and the schedule selects which ro
         press(towardWrongRoom, 'keyup');
         assert.ok(Math.abs(camera.position.x) > 2.55);
         assert.equal(elements.get('start-screen').hidden, true);
-        assert.equal(elements.get('objective').textContent, `Find Room ${roomId}`);
+        assert.equal(elements.get('objective').hidden, true);
         const beforeWait = clock.textContent;
         frames.shift()(1000);
         assert.notEqual(clock.textContent, beforeWait);
@@ -1524,7 +1704,7 @@ test('the default challenge allows a visit to Rooms 003 and 101 before winning i
     press('KeyE');
     walkUntil('KeyW', () => camera.position.z > 1);
     assert.equal(elements.get('start-screen').hidden, true);
-    assert.equal(elements.get('objective').textContent, 'Find Room 102');
+    assert.equal(elements.get('objective').hidden, true);
     const time = elements.get('school-time').textContent;
     frames.shift()(1000);
     assert.notEqual(elements.get('school-time').textContent, time);
@@ -1539,7 +1719,7 @@ test('the default challenge allows a visit to Rooms 003 and 101 before winning i
     press('KeyE');
     walkUntil('KeyA', () => camera.position.x > 3);
     assert.equal(elements.get('start-screen').hidden, true);
-    assert.equal(elements.get('objective').textContent, 'Find Room 102');
+    assert.equal(elements.get('objective').hidden, true);
     const roomVisitTime = elements.get('school-time').textContent;
     frames.shift()(1000);
     assert.notEqual(elements.get('school-time').textContent, roomVisitTime);

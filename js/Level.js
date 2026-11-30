@@ -467,7 +467,7 @@ class Level {
         const id = this.objectId('door', definition, 'panel');
         const door = { id, definition, panel, parts, wireframe: parts[0].wireframe, solidIndex: this.solids.length, isOpen: false };
         this.doors.push(door);
-        this.setDoorPose(door, x, z, definition.axis === 'x' ? Math.PI / 2 : 0);
+        this.closeDoor(door);
     }
 
     getNearbyDoor(position) {
@@ -516,6 +516,12 @@ class Level {
         const openZ = normalIsX ? z + halfWidth : z + swing * halfWidth;
         this.setDoorPose(door, openX, openZ, ((normalIsX ? 1 : 0) - swing) * Math.PI / 2);
         door.isOpen = true;
+    }
+
+    closeDoor(door) {
+        const { x, z, axis } = door.definition;
+        this.setDoorPose(door, x, z, axis === 'x' ? Math.PI / 2 : 0);
+        door.isOpen = false;
     }
 
     setDoorPose(door, x, z, angle) {

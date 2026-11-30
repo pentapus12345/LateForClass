@@ -1098,7 +1098,7 @@ Record relevant startup, loading, frame-time and memory measurements using the e
 
 ### 22. Repeated timed journeys — route knowledge as progression
 
-**Status:** Proposed; depends on the approved, functioning milestone 21 expansion.
+**Status** — Gate C three-class return journey implemented and awaiting owner gameplay review. [Gate B trial](docs/milestone-22-school-day-trial.md#gate-b-implementation-and-verification) · [Gate C implementation and return routes](docs/milestone-22-gate-c-third-class.md#implementation-and-verification)
 
 **Complexity:** Medium.
 

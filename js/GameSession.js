@@ -101,7 +101,8 @@ class GameSession {
             phase: this.#phase,
             schedule: this.schedule,
             arrivedRoomId: this.#arrivedRoomId,
-            schoolTime: this.getSchoolTime(now)
+            schoolTime: this.getSchoolTime(now),
+            remainingMs: this.#schoolClock?.getRemainingMs(now) ?? null
         };
     }
 }
