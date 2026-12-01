@@ -8,6 +8,20 @@ file paths and test status from the time of the change.
 
 ## [Unreleased]
 
+### 2026-11-30 — Fit the Upper Schools stair and threshold surfaces
+
+- Removed competing plaster, masonry and floor surfaces at the Servants’ Stair and Lower Stores openings. Closed the stair enclosure return and retained the existing walkable envelope.
+- Added runtime mesh checks and captured matched views from both stairs, both gallery directions and the annex thresholds. [Diagnosis and before/after views](docs/milestone-23-vertical-navigation.md#gate-a-rendering-correction)
+
+### 2026-11-30 — Prevent a stale Library Court model from blocking the annex
+
+- Versioned the shared Library Court GLB URL so the new school definition cannot reuse a cached pre-annex model. Added a streaming regression that starts at reception, walks into Upper Schools, retreats until the annex unloads, and enters it again. [Failure reproduction and verification](docs/milestone-23-vertical-navigation.md#gate-a-streaming-correction)
+
+### 2026-11-30 — Open the Upper Schools for exploration
+
+- Added the Great Stair, the enclosed Servants’ Stair, three annex rooms, and a guarded upper gallery. The North Teaching vestibule and the Lower Stores route from Book-carriers’ Passage form a continuous return loop.
+- Verified the stairs and connections in both directions, gallery jump protection, and all 94 sign mountings. The Chrome visibility survey found no uncovered area ownership at 1,050 sampled positions. Passed 140 Node and 110 shared Chrome regressions. Gate A awaits gameplay review. [Geometry, walkthrough and screenshots](docs/milestone-23-vertical-navigation.md#gate-a-implementation-record)
+
 ### 2026-11-29 — Return to the Schoolroom for English Composition
 
 - Added English Composition in Room 14 to the optional school day. The 11:00 departure and retries start inside Latin with the ordinary exit open. English retries retain both earlier attendances, and Restart Day returns to reception.

@@ -648,10 +648,11 @@ function registerFirstCourtTests(test, manifest, levelsUrl) {
             check(player.position.x < 4.75 && player.isGrounded, 'Player jumped through the courtyard parapet');
         }));
 
-    test('All fifteen school rooms have unique public labels and only the five classrooms are schedulable', () =>
+    test('All school rooms have unique public labels and only classrooms are schedulable', () =>
         withSchool((world, scene) => {
             const numbers = [...world.roomNumbers.values()].sort().join(',');
-            check(numbers === '12,13,14,15,24,25,26,31,32,33,41,42,43,44,45', 'Unexpected room schedule: ' + numbers);
+            check(numbers === '12,13,14,15,24,25,26,31,32,33,41,42,43,44,45,G1,U1,U2',
+                'Unexpected room schedule: ' + numbers);
             for (const [id, number] of world.roomNumbers) {
                 check(scene.getObjectByName('Room ' + number), 'Missing public plaque for ' + id);
             }
@@ -681,7 +682,8 @@ function registerFirstCourtTests(test, manifest, levelsUrl) {
                     }
                     valid = false;
                 }
-                check(valid === ['GH-G-02', 'ER-G-01', 'north-history', 'north-latin', 'north-greek'].includes(roomId),
+                check(valid === ['GH-G-02', 'ER-G-01', 'north-history', 'north-latin', 'north-greek',
+                    'upper-writing', 'upper-cartography'].includes(roomId),
                     'Wrong schedule eligibility for ' + roomId);
             }
             const invalid = JSON.parse(JSON.stringify(manifest));
@@ -794,7 +796,7 @@ function registerFirstCourtTests(test, manifest, levelsUrl) {
         withSchool((world, scene) => {
             const [gallery, teaching, books] = ['library-gallery', 'north-teaching', 'book-passage'].map(id =>
                 world.area(id).level);
-            const finishModel = [...gallery.models.keys()].find(path => path.endsWith('/library_court.glb'));
+            const finishModel = [...gallery.models.keys()].find(path => path.split('?')[0].endsWith('/library_court.glb'));
             check(finishModel && teaching.models.get(finishModel) === gallery.models.get(finishModel) &&
                 books.models.get(finishModel) === gallery.models.get(finishModel), 'District copied the finish template');
             scene.updateMatrixWorld(true);
@@ -969,6 +971,122 @@ function registerFirstCourtTests(test, manifest, levelsUrl) {
             }
         }));
     }
+
+    test('Upper Schools streams from reception and reloads with an older model cached at the original URL', async () => {
+        const school = schoolFromManifest(manifest);
+        const world = new World(school, GAME_CONFIG, levelsUrl);
+        const scene = new THREE.Scene();
+        world.attach(scene, new LightingManager(scene, { shadowMap: {} }));
+        const player = new Player(GAME_CONFIG);
+        const readTemplate = world.cache.readTemplate.bind(world.cache);
+        world.cache.readTemplate = async url => {
+            const template = await readTemplate(url);
+            if (url.endsWith('/library_court.glb')) {
+                // A pre-annex cached GLB has the original district meshes only.
+                const getObjectByName = template.getObjectByName.bind(template);
+                template.getObjectByName = name =>
+                    ['UpperSchools', 'LowerStores'].includes(name) ? undefined : getObjectByName(name);
+            }
+            return template;
+        };
+        let now = 0;
+        const route = [[-15.8, 1.98], [2.45, 2], [2.45, 33.98], [14, 34], [18, 35],
+            [48, 35], [48, 72], [63, 72], [63, 87.8], [60, 88.45], [60, 97.6]];
+        async function walk(points) {
+            for (const [x, z] of points) {
+                const dx = x - player.position.x;
+                const dz = z - player.position.z;
+                player.turnCamera(Math.atan2(-dx, -dz) - player.yaw, 0);
+                player.pressAction('moveForward');
+                for (let remaining = Math.hypot(dx, dz) / GAME_CONFIG.moveSpeed; remaining > 1e-8;) {
+                    const delta = Math.min(.05, remaining);
+                    now += delta * 1000;
+                    world.updateResidency(player.position, now,
+                        GAME_CONFIG.moveSpeed * delta + GAME_CONFIG.playerRadius);
+                    await Promise.all([...world.areas.values()].map(area => area.streaming));
+                    for (const [id, area] of world.areas) {
+                        check(!area.loadError, id + ' failed: ' + area.loadError);
+                    }
+                    player.update(delta, world);
+                    remaining -= delta;
+                }
+                check(Math.hypot(player.position.x - x, player.position.z - z) < .025, 'Blocked at ' + [x, z]);
+            }
+        }
+        try {
+            await Promise.all(world.initialAreaIds.map(id => world.streamArea(id)));
+            check(!world.active.has('upper-schools') && !world.active.has('lower-stores'), 'Annex resident at startup');
+            player.resetPosition(manifest.playerStart, manifest.playerLookAt, world);
+            await walk(route);
+            const firstLevel = world.active.get('upper-schools');
+            check(firstLevel && Math.abs(player.position.y - 3.24) < .01, 'First ascent failed');
+            await walk(route.slice(4, -1).reverse());
+            check(world.area('upper-schools').status === 'unloaded', 'Annex did not unload after retreat');
+            const templates = world.cache.templates.size;
+            await walk(route.slice(5));
+            check(world.active.get('upper-schools') && world.active.get('upper-schools') !== firstLevel &&
+                world.cache.templates.size === templates && Math.abs(player.position.y - 3.24) < .01,
+            'Re-entry did not rebuild the level from its cached templates');
+        } finally {
+            world.dispose();
+        }
+    });
+
+    test('Annex wall and threshold junctions present a single front-facing surface', () => withSchool((world, scene) => {
+        scene.updateMatrixWorld(true);
+        const meshes = [];
+        for (const id of ['upper-schools', 'lower-stores', 'library-gallery']) {
+            for (const object of world.active.get(id).objects) {
+                object.traverseVisible(mesh => {
+                    if (mesh.isMesh && mesh.material.visible && mesh.material.opacity > 0) {
+                        meshes.push(mesh);
+                    }
+                });
+            }
+        }
+        for (const [label, eye, direction, distance] of [
+            ['service side of stair wall', [39.3, 1.41, 87.12], [1, 0, 0], .55],
+            ['public side of stair wall', [40.7, 1.41, 87.12], [-1, 0, 0], .55],
+            ['gallery planks above stair footing', [39.94, 4.24, 98.23], [0, -1, 0], 1],
+            ['recess sill', [35.29, .1, 64.08], [0, -1, 0], 1],
+            ['lower tower sill', [38.92, .1, 84.94], [0, -1, 0], 1],
+            ['Book-carriers’ threshold', [38.96, 1, 54.28], [0, -1, 0], 1]
+        ]) {
+            const ray = new THREE.Raycaster(new THREE.Vector3(...eye), new THREE.Vector3(...direction), 0, distance + .001);
+            const hits = ray.intersectObjects(meshes);
+            check(hits.length === 1 && Math.abs(hits[0].distance - distance) < .001,
+                label + ' expected one surface at ' + distance + ', found ' +
+                hits.map(hit => hit.object.name + ' at ' + hit.distance).join(', '));
+        }
+    }));
+
+    test('The Upper Schools stairs and threshold loop work both ways on the original movement controller', () =>
+        withSchool(world => {
+            const route = [
+                [63, 79.8, 0], [63, 87.8, 0], [60, 88.45, 0], [60, 97.6, 3.24],
+                [38.9, 97.6, 3.24], [38.9, 88.9, 0], [45, 88.9, 0], [38.9, 88.9, 0],
+                [38.9, 84.05, -.9], [36.42, 84.05, -.9], [35.86, 54.4, -.9], [40, 54.4, 0]
+            ];
+            const player = new Player(GAME_CONFIG);
+            const [startX, startZ, startY] = route[0];
+            player.resetPosition({ x: startX, y: startY, z: startZ }, null, world);
+            player.pressAction('moveForward');
+            for (const [x, z, y] of [...route.slice(1), ...route.slice(0, -1).reverse()]) {
+                const dx = x - player.position.x;
+                const dz = z - player.position.z;
+                player.turnCamera(Math.atan2(-dx, -dz) - player.yaw, 0);
+                player.update(Math.hypot(dx, dz) / GAME_CONFIG.moveSpeed, world);
+                check(Math.hypot(player.position.x - x, player.position.z - z) < .001 &&
+                    Math.abs(player.position.y - y) < .001 && player.isGrounded,
+                'Broken annex traversal at ' + [x, y, z] + ' from ' + [player.position.x, player.position.y, player.position.z]);
+            }
+            player.resetPosition({ x: 54, y: 3.24, z: 97.45 }, { x: 54, y: 4.84, z: 95 }, world);
+            player.pressAction('moveForward');
+            player.pressAction('jump');
+            player.update(1.1, world);
+            check(player.position.z >= 96.9 && player.position.y === 3.24 && player.isGrounded,
+                'Gallery guard let the player cross the edge');
+        }));
 
     test('The entire First Court loop is walkable in both directions with all room doors closed', () =>
         withSchool(world => {

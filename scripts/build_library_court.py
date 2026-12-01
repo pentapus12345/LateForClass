@@ -1,7 +1,7 @@
 """Build Library Court's fitted, area-owned finish meshes with Blender."""
 
 import json
-from math import pi, sin
+from math import cos, pi, sin
 from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
@@ -275,8 +275,12 @@ def library(f):
     f.opening('Library projecting window', 'trim', mullions=1)
 
     # The service run has rough lime render above a continuous stone plinth.
+    service_opening = f.wall('Carriers west wall')['windowOpening']
+    first_jamb = service_opening['center'] - service_opening['width'] / 2
+    second_jamb = service_opening['center'] + service_opening['width'] / 2
     paths = [
-        [(39.05, 58.32), (39.05, 48.3), (46.32, 48.3)],
+        [(39.05, first_jamb), (39.05, 48.3), (46.32, 48.3)],
+        [(39.05, 58.32), (39.05, second_jamb)],
         [(46.32, 50.2), (40.95, 50.2), (40.95, 58.32)],
     ]
     for path in paths:
@@ -284,6 +288,9 @@ def library(f):
         wall_faces(f.mesh('masonry'), path, 0, .51, .012, 1.55)
         wall_faces(f.mesh('cut'), path, .495, .54, .026, 1.55)
         oak_wall_plates(f.mesh('trim'), path, 2.65)
+    wall_faces(f.mesh('rough'), [(39.05, second_jamb), (39.05, first_jamb)],
+               service_opening['height'], 2.65)
+    f.opening('Carriers west wall', 'cut')
     oak_ties(f.mesh('trim'), 'x', 48.3, 50.2, 2.65, (42.5, 44.7))
     oak_ties(f.mesh('trim'), 'z', 39.05, 40.95, 2.65, (52.4, 55.7))
 
@@ -396,7 +403,7 @@ def teaching(f):
         f.face(f'{name} entrance wall', 'x', side, 'chalk', limits=(jamb, 81.32))
     f.opening('Latin north wall', 'cut')
     f.opening('North west end', 'cut')
-    f.opening('North extension bay', 'cut', mullions=1)
+    f.opening('North extension bay', 'cut')
     f.box('cut', 60.82, 65.18, 2.86, 3.0, 73.31, 73.66)
     f.box('painted', 46.68, 79.12, 3.55, 3.71, 73.2, 73.33)
     f.box('painted', 46.68, 79.12, 3.58, 3.71, 70.64, 70.76)
@@ -510,6 +517,82 @@ def door_leaf(f, name, frame, field):
     f.group(name)
 
 
+def upper_schools(f):
+    stair_wall = f.wall('Public hall west and servants stair wall')
+    foundation = f.wall('Servants’ lower landing east foundation')
+    portal = stair_wall['windowOpening']
+    left, right = (platform_edge(stair_wall, 'x', edge) for edge in (-1, 1))
+    start, end = (platform_edge(stair_wall, 'z', edge) for edge in (-1, 1))
+    near, far = (portal['center'] + direction * portal['width'] / 2 for direction in (-1, 1))
+    lintel = portal['bottom'] + portal['height']
+    return_start = platform_edge(foundation, 'z', -1)
+    # Use one masonry skin at the overlap of the two collision solids.
+    f.box('masonry', left, right, foundation['y'], lintel, return_start, start)
+    f.box('masonry', left, right, foundation['y'], stair_wall['y'], start, platform_edge(foundation, 'z', 1))
+    for a, b in ((start, near), (far, end)):
+        f.box('masonry', left, right, stair_wall['y'], lintel, a, b)
+    # Close the return above the short foundation through to the tower soffit.
+    f.box('plaster', left, right, lintel, stair_wall['y'] + stair_wall['height'], return_start, end)
+    deck = f.wall('Upper Gallery oak deck')
+    for name in ('Stair tower footing return', 'Gallery ground support'):
+        support = f.wall(name)
+        x0, x1 = (platform_edge(support, 'x', edge) for edge in (-1, 1))
+        z0, z1 = (platform_edge(support, 'z', edge) for edge in (-1, 1))
+        f.box('cut', x0, x1, support['y'], deck['y'], z0, z1)
+    support = f.wall('Gallery ground support')
+    rear = platform_edge(deck, 'z', 1)
+    for x0, x1 in ((37.8, 41), (48, 60)):
+        f.box('cut', x0, x1, deck['y'], deck['y'] + deck['height'],
+              rear, platform_edge(support, 'z', 1))
+    for name in ('Public hall south front', 'Public hall west and servants stair wall'):
+        f.opening(name, 'cut')
+    for name in ('Writing Room', 'Cartography Room', 'Record Room'):
+        f.opening(name + ' passage wall', 'painted')
+    roof(f, 37.65, 68.15, 85.85, 99.85, 6.83, 8.25)
+    for left, right in ((40.85, 48.15), (59.85, 68.15)):
+        roof(f, left, right, 99.7, 106.15, 6.81, 7.67)
+    f.group('UpperSchools')
+
+
+def lower_stores(f):
+    for name, sides in (('Lower Stores end wall', (-1, 1)), ('Lower Stores west foundation', (1,))):
+        wall = f.wall(name)
+        opening = wall['windowOpening']
+        axis = opening['axis']
+        run = 'x' if axis == 'z' else 'z'
+        start, end = (platform_edge(wall, run, edge) for edge in (-1, 1))
+        lo, hi = (platform_edge(wall, axis, edge) for edge in (-1, 1))
+        near, far = (opening['center'] + direction * opening['width'] / 2 for direction in (-1, 1))
+        top = wall['y'] + wall['height']
+        for a, b, low, high in ((start, near, wall['y'], top), (far, end, wall['y'], top),
+                                (near, far, opening['bottom'] + opening['height'], top),
+                                (near, far, wall['y'], opening['bottom'] - .002)):
+            if high - low > .001:
+                x0, x1, z0, z1 = (lo, hi, a, b) if axis == 'x' else (a, b, lo, hi)
+                f.box('masonry', x0, x1, low, high, z0, z1)
+        f.opening(name, 'cut', sides=sides)
+    # The exposed barrel spans the original wall faces. Its flat collision
+    # shoulders sit immediately behind the dressed springing courses.
+    crown = f.wall('Lower Stores vault crown')
+    near, far = (platform_edge(crown, 'z', side) for side in (-1, 1))
+    center = crown['x']
+    radius = crown['width'] / 2 - .15
+    crossing_roof = f.wall('Lower Stores cross roof')
+    far_head = crossing_roof['y'] + crossing_roof['height']
+    points = [(center - radius * cos(pi * step / 16), 1.36 + .33 * sin(pi * step / 16))
+              for step in range(17)]
+    for (left, low), (right, high) in zip(points, points[1:]):
+        f.mesh('masonry').quad([(left, -near, low), (right, -near, high),
+                                (right, -far, high), (left, -far, low)],
+                               [(left, near), (right, near), (right, far), (left, far)])
+        f.mesh('cut').quad([(left, -near, 2.44), (right, -near, 2.44),
+                            (right, -near, high), (left, -near, low)],
+                           [(left, 2.44), (right, 2.44), (right, high), (left, low)])
+        f.mesh('cut').quad([(left, -far, low), (right, -far, high),
+                            (right, -far, far_head), (left, -far, far_head)],
+                           [(left, low), (right, high), (right, far_head), (left, far_head)])
+    f.group('LowerStores')
+
 def build(temporary):
     bpy.ops.object.select_all(action='SELECT')
     bpy.ops.object.delete(use_global=False)
@@ -533,7 +616,9 @@ def build(temporary):
         materials[key] = solid_material(title, color, metal)
 
     manifest = json.loads(FIRST_COURT_MANIFEST.read_text())
-    for name, finish in [('library-gallery', library), ('north-teaching', teaching), ('book-passage', book_passage)]:
+    for name, finish in [('library-gallery', library), ('north-teaching', teaching),
+                         ('book-passage', book_passage), ('upper-schools', upper_schools),
+                         ('lower-stores', lower_stores)]:
         finish(Finish(finish_source(manifest['areas'], name, key='id')['definition'], materials))
     door_leaf(Finish({'platforms': []}, materials), 'OakLeaf', 'trim', 'oak')
     door_leaf(Finish({'platforms': []}, materials), 'PaintedLeaf', 'painted', 'oak')
