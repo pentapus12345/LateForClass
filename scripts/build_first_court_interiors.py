@@ -185,6 +185,22 @@ def build(temporary):
     cloister = finish_source(manifest['areas'], 'west-cloister', key='id')['definition']
     casing = PORTAL_CASING_WIDTH
 
+    def court_lining(label, wall, panel, trim, base, top, dado):
+        """Fit the interior face to the same openings that define the structural wall."""
+        windows = [part['windowOpening'] for part in range_platforms
+                   if part['name'].startswith(f'{label} court bay ')]
+        face = platform_edge(finish_source(range_platforms, f'{label} court stair wall'), 'z', 1)
+        previous = 10.18 if label == 'Ground' else 17.18
+        for opening in windows:
+            left = opening['center'] - opening['width'] / 2
+            right = opening['center'] + opening['width'] / 2
+            bottom = opening['bottom'] - base
+            panelled_walls(wall, panel, trim, [(previous, face), (left, face)], top, dado)
+            panelled_walls(wall, panel, trim, [(left, face), (right, face)], bottom, dado)
+            wall_faces(wall, [(left, face), (right, face)], bottom + opening['height'], top)
+            previous = right
+        panelled_walls(wall, panel, trim, [(previous, face), (41.82, face)], top, dado)
+
     def room_finish(name, paths, top, wall_material=plaster, height=1, extra_plaster=(), portal=None):
         wall, panel, trim = Mesh(), Mesh(), Mesh()
         for path in paths:
@@ -253,7 +269,8 @@ def build(temporary):
     exit_half_width = profiles['pointedOak']['width'] / 2 + casing
     exit_south, exit_north = exit_center - exit_half_width, exit_center + exit_half_width
     for path in [
-        [(10.18, 32.85), (10.18, 32.18), (41.82, 32.18), (41.82, exit_south)],
+        [(10.18, 32.85), (10.18, 32.18)],
+        [(41.82, 32.18), (41.82, exit_south)],
         [(41.82, exit_north), (41.82, 37.82), (40.4 + casing, 37.82)],
         [(38.6 - casing, 37.82), (37.08, 37.82)],
         [(33.92, 37.82), (26.9 + casing, 37.82)],
@@ -261,6 +278,11 @@ def build(temporary):
         [(16.48, 37.82), (10.18, 37.82), (10.18, 35.15)],
     ]:
         panelled_walls(range_wall, range_panel, range_trim, path, 4.5)
+    court_lining('Ground', range_wall, range_panel, range_trim, 0, 4.5, 1)
+    partition = finish_source(range_platforms, 'Public stair passage partition ground')
+    panelled_walls(range_wall, range_panel, range_trim,
+                   [(platform_edge(partition, 'x', -1), platform_edge(partition, 'z', 1)),
+                    (platform_edge(partition, 'x', 1), platform_edge(partition, 'z', 1))], 4.5)
     for head in ['Mathematics door arched head', 'Map store masonry head']:
         portal_wall(range_wall, east_range, profiles, head, -1, 4.5)
     portal_wall(range_wall, east_range, profiles, exit_head, -1, 4.5)
@@ -268,9 +290,46 @@ def build(temporary):
     wall_faces(range_wall, [(10.18, 35.15), (10.18, 32.85)], 3.61, 4.5)
     oak_wall_plates(range_trim, [(10.18, 32.18), (41.82, 32.18), (41.82, 37.82), (37, 37.82),
                                  (37, 38), (34, 38), (34, 37.82), (10.18, 37.82), (10.18, 32.18)], 4.5)
-    oak_ties(range_trim, 'x', 32.18, 37.82, 4.5, (13.5, 19.5, 25.5, 31.5, 37.5))
+    oak_ties(range_trim, 'x', 32.18, 37.82, 4.5, (13.5, 19.5, 25.5, 31.5))
+    oak_ties(range_trim, 'x', platform_edge(partition, 'z', 1), 37.82, 4.5, (37.5,))
+    oak_wall_plates(range_trim, [(32.2, 34.62), (40.55, 34.62)], 4.5)
     group('EastRangeFinish', [('Range limewash', range_wall, plaster), ('Range panels', range_panel, dark),
                               ('Range mouldings and ceiling', range_trim, oak)])
+
+    upper_parts = []
+    for label, room_id, ceiling, dado, frame_material in [
+        ('First', 'ER-F-01', 8.35, 0.9, green),
+        ('Second', 'ER-S-01', 11.53, 0.68, oak),
+    ]:
+        door = finish_source(east_range['doors'], room_id, key='id')
+        base = door['y']
+        height = ceiling - base
+        wall, panel, trim, frame = Mesh(), Mesh(), Mesh(), Mesh()
+        court_lining(label, wall, panel, trim, base, height, dado)
+        left, right = door['x'] - door['width'] / 2, door['x'] + door['width'] / 2
+        head = door['height']
+        for path in [
+            [(17.18, 32.18), (17.18, 37.82), (left - 0.095, 37.82)],
+            [(right + 0.095, 37.82), (41.82, 37.82), (41.82, 32.18)],
+            [(left - 0.095, 38.18), (22.36, 38.18), (22.36, 45.82),
+             (29.29, 45.82), (29.29, 38.18), (right + 0.095, 38.18)],
+        ]:
+            panelled_walls(wall, panel, trim, path, height, dado)
+        for a, b in [(left - 0.095, left), (right, right + 0.095)]:
+            passage_box(frame, (a, 0, 37.765), (b, head, 38.235), 1.2)
+        passage_box(frame, (left - 0.095, head, 37.765), (right + 0.095, head + 0.095, 38.235), 1.2)
+        if label == 'Second':
+            oak_wall_plates(trim, [(17.18, 32.18), (41.82, 32.18), (41.82, 37.82),
+                                   (17.18, 37.82), (17.18, 32.18)], height)
+            oak_ties(trim, 'x', 32.18, 37.82, height, (19, 23, 27, 31, 35, 39))
+            oak_wall_plates(trim, [(22.36, 38.18), (29.29, 38.18), (29.29, 45.82),
+                                   (22.36, 45.82), (22.36, 38.18)], height)
+            oak_ties(trim, 'z', 22.36, 29.29, height, (39.2, 42, 44.8))
+        for kind, mesh, material in [('limewash', wall, plaster), ('panels', panel, dark),
+                                     ('trim', trim, oak), ('door casing', frame, frame_material)]:
+            mesh.vertices = [(x, y, z + base) for x, y, z in mesh.vertices]
+            upper_parts.append((f'{label} teaching floor {kind}', mesh, material))
+    group('EastRangeStackFinish', upper_parts)
 
     maths_plaster = reuse_wall_material('Aged lime plaster', 'Pale sage limewash', temporary, (0.71, 0.735, 0.64), 0.24)
     room_finish('MathematicsFinish', [

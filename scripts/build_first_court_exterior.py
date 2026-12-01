@@ -247,6 +247,12 @@ def lookout(meshes):
         passage_box(ashlar, (33.813, 2.40, a), (33.852, 6.35, b), 2.45)
 
 
+def east_range_stack_roof(meshes):
+    # The classroom roof meets the main north eave at z=38.31.
+    roof(Facade(17, 0, 32, 0, meshes), 0, 25.31, 11.68, 13.48, 6.31, hip=2.2)
+    roof(Facade(22, 0, 38.74, 0, meshes), -0.14, 7.83, 11.68, 13.5, 7.67, hip=1.4)
+
+
 def finishes(temporary):
     row, col = np.indices((192, 256)) / np.array([192, 256])[:, None, None]
     rng = np.random.default_rng(20)
@@ -298,7 +304,9 @@ def build(temporary):
 
     def court_ranges(meshes):
         range_front(Facade(25, -0.18, 17, -90, meshes), [-12, -8, -4, 0, 4, 8, 12], 'lancet', gate=0)
-        range_front(Facade(15, -0.18, 31, 180, meshes), [-8, -4, 0, 4, 8], 'hall')
+        # The retained west bays end where the new structural East Range begins.
+        range_front(Facade(15, -0.18, 31, 180, meshes), [0, 4, 8], 'hall')
+        passage_box(meshes['ashlar'], (16.82, -0.18, 30.78), (17, 6.17, 31.83), 2.45)
         range_front(Facade(15, -0.18, 3, 0, meshes), [-8, -4, 0, 4, 8], 'mullioned')
         court_ground(meshes)
 
@@ -307,6 +315,7 @@ def build(temporary):
     export_group('CloisterFacing', cloister)
     export_group('ArrivalYard', lambda meshes: range_front(Facade(-40, 0, -3, 90, meshes), [-4, 0, 4], 'mullioned'))
     export_group('LookoutFacing', lookout)
+    export_group('EastRangeStackRoof', east_range_stack_roof)
     bpy.ops.export_scene.gltf(filepath=str(OUTPUT / 'first_court_exterior.glb'), export_format='GLB')
 
 

@@ -23,13 +23,40 @@
     <script src="../../js/Player.js"></script>
     <script src="../../js/SchoolClock.js"></script>
     <script src="../../js/GameSession.js?v=20261123-2"></script>
-    <script src="../../js/SchoolDay.js"></script>
+    <script src="../../js/SchoolDay.js?v=20261201-1"></script>
     <script src="test-movement.js?v=20261124-195"></script>
     <script src="test-world.js"></script>
     <script src="test-first-court.js?v=20261124-207"></script>
     <script>
         const button = document.getElementById('run');
         const results = document.getElementById('results');
+
+        async function verifySchoolDayBootstrap() {
+            const page = document.createElement('iframe');
+            page.title = 'Four-class day startup test';
+            page.style.cssText = 'position: absolute; left: -900px; width: 800px; height: 600px';
+            page.src = '/?level=4&mode=day';
+            document.body.append(page);
+            try {
+                const deadline = performance.now() + 15000;
+                while (performance.now() < deadline) {
+                    const game = page.contentDocument;
+                    if (game?.querySelector('#screen-message')?.textContent.startsWith('Could not load the game.')) {
+                        throw new Error(game.querySelector('#screen-message').textContent);
+                    }
+                    if (game?.querySelector('#start-button')?.disabled === false &&
+                        game.querySelector('#lesson-announcement')?.hidden === false &&
+                        game.querySelector('#announcement-class')?.textContent === 'Mathematics' &&
+                        game.querySelector('#day-lessons')?.children.length === 4) {
+                        return;
+                    }
+                    await new Promise(resolve => setTimeout(resolve, 50));
+                }
+                throw new Error('The normal game page did not show the four-class opening announcement');
+            } finally {
+                page.remove();
+            }
+        }
 
         button.addEventListener('click', async () => {
             button.disabled = true;
@@ -52,6 +79,7 @@
                 }, levels, cache.modelsFor(levels[2]));
                 cache.dispose();
                 const cases = [];
+                cases.push({ name: 'The four-class day opens through the normal game page', run: verifySchoolDayBootstrap });
                 registerWorldTests((name, run) => cases.push({ name, run }), levels, '../../assets/levels.json');
                 const schoolUrl = new URL(levels.find(level => level.id === 4).schoolFile, response.url);
                 const schoolResponse = await fetch(schoolUrl);

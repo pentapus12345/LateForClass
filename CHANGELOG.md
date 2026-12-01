@@ -8,6 +8,10 @@ file paths and test status from the time of the change.
 
 ## [Unreleased]
 
+### 2026-12-01 — Check the four-class day startup in Chrome
+
+- Matched the browser test page's SchoolDay script revision to the game page and added a regression that opens the normal four-class URL and checks the Mathematics announcement. The existing game-page revision loaded the current script on both fresh and cached Chrome visits.
+
 ### 2026-12-01 — Add Cartography to the school day for Gate C review
 
 - English Composition finishes at 12:30, and the next journey starts inside Room 14 with 42 active seconds to reach Upper Schools U2. Fourth-leg retries preserve the three attended classes, and Restart Day returns to reception.
