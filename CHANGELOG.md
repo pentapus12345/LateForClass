@@ -8,6 +8,12 @@ file paths and test status from the time of the change.
 
 ## [Unreleased]
 
+### 2026-12-01 — Add Cartography to the school day for Gate C review
+
+- English Composition finishes at 12:30, and the next journey starts inside Room 14 with 42 active seconds to reach Upper Schools U2. Fourth-leg retries preserve the three attended classes, and Restart Day returns to reception.
+- Remounted the Great Stair board on the public vestibule wall with its arrow directed into the stair hall.
+- Verified the exact deadline and upstairs arrival in Node and Chrome. The cold startup transfer remains above its existing budget. [Gate C implementation and review evidence](docs/milestone-23-gate-c-cartography.md#9-implementation-and-verification)
+
 ### 2026-11-30 — Fit the Upper Schools stair and threshold surfaces
 
 - Removed competing plaster, masonry and floor surfaces at the Servants’ Stair and Lower Stores openings. Closed the stair enclosure return and retained the existing walkable envelope.

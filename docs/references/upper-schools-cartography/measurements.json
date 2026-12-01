@@ -1,0 +1,686 @@
+{
+  "environment": "Chrome 158, Apple M5 Pro with ANGLE Metal, 1920 \u00d7 1080",
+  "fullDayViaGreatStair": {
+    "Mathematics": {
+      "activeMs": 15466.099999964237,
+      "distance": 92.70300000000074,
+      "holdSamples": 0,
+      "activations": [
+        {
+          "id": "east-range",
+          "time": 6887.100000023842,
+          "ms": 9.900000035762787
+        },
+        {
+          "id": "library-gallery",
+          "time": 9567.800000011921,
+          "ms": 24.100000023841858
+        },
+        {
+          "id": "gatehouse",
+          "time": 12481.300000011921,
+          "ms": 4.699999988079071
+        }
+      ],
+      "max": 16.80000000000109,
+      "p95": 16.700000000000728,
+      "active": [
+        "west-cloister",
+        "east-range",
+        "library-gallery"
+      ],
+      "peakAreas": 4,
+      "cached": 19,
+      "renderer": {
+        "geometries": 413,
+        "textures": 116
+      },
+      "position": [
+        26.000015404690753,
+        0,
+        38.802394432005585
+      ],
+      "arrived": "ER-G-01"
+    },
+    "Latin": {
+      "activeMs": 14381.699999988079,
+      "distance": 86.17679999971384,
+      "holdSamples": 0,
+      "activations": [
+        {
+          "id": "north-teaching",
+          "time": 18267.600000023842,
+          "ms": 7.800000011920929
+        },
+        {
+          "id": "book-passage",
+          "time": 18765.30000001192,
+          "ms": 5.5
+        },
+        {
+          "id": "upper-schools",
+          "time": 20937.30000001192,
+          "ms": 10.600000023841858
+        },
+        {
+          "id": "lower-stores",
+          "time": 23764,
+          "ms": 4.399999976158142
+        },
+        {
+          "id": "upper-schools",
+          "time": 27285.399999976158,
+          "ms": 9.599999964237213
+        }
+      ],
+      "max": 16.80000000000291,
+      "p95": 16.700000000000728,
+      "active": [
+        "west-cloister",
+        "east-range",
+        "library-gallery",
+        "north-teaching",
+        "book-passage",
+        "upper-schools"
+      ],
+      "peakAreas": 7,
+      "cached": 19,
+      "renderer": {
+        "geometries": 855,
+        "textures": 154
+      },
+      "position": [
+        60.408643836532036,
+        0,
+        77.00187130563609
+      ],
+      "arrived": "north-latin"
+    },
+    "English Composition": {
+      "activeMs": 27348.400000035763,
+      "distance": 163.98660000014007,
+      "holdSamples": 0,
+      "activations": [
+        {
+          "id": "lower-stores",
+          "time": 34446.89999997616,
+          "ms": 4.5
+        },
+        {
+          "id": "upper-schools",
+          "time": 34736,
+          "ms": 10.100000023841858
+        },
+        {
+          "id": "gatehouse",
+          "time": 44569.39999997616,
+          "ms": 10.599999964237213
+        }
+      ],
+      "max": 16.80000000000291,
+      "p95": 16.700000000004366,
+      "active": [
+        "gatehouse"
+      ],
+      "peakAreas": 7,
+      "cached": 19,
+      "renderer": {
+        "geometries": 303,
+        "textures": 96
+      },
+      "position": [
+        -17.596830671574345,
+        0,
+        15.999980821102293
+      ],
+      "arrived": "GH-G-02"
+    },
+    "Cartography public": {
+      "activeMs": 32282.80000001192,
+      "distance": 188.98320000063285,
+      "holdSamples": 0,
+      "activations": [
+        {
+          "id": "east-range",
+          "time": 62965.69999998808,
+          "ms": 7.599999964237213
+        },
+        {
+          "id": "west-cloister",
+          "time": 69313.39999997616,
+          "ms": 5.799999952316284
+        },
+        {
+          "id": "library-gallery",
+          "time": 70649.89999997616,
+          "ms": 9.399999976158142
+        },
+        {
+          "id": "north-teaching",
+          "time": 75498.89999997616,
+          "ms": 8.299999952316284
+        },
+        {
+          "id": "book-passage",
+          "time": 75996.5,
+          "ms": 5.5
+        },
+        {
+          "id": "upper-schools",
+          "time": 78165,
+          "ms": 8.399999976158142
+        },
+        {
+          "id": "lower-stores",
+          "time": 81009.69999998808,
+          "ms": 3.199999988079071
+        },
+        {
+          "id": "upper-schools",
+          "time": 84531.39999997616,
+          "ms": 7.399999976158142
+        }
+      ],
+      "max": 16.80000000000291,
+      "p95": 16.79999999998836,
+      "active": [
+        "north-teaching",
+        "book-passage",
+        "upper-schools"
+      ],
+      "peakAreas": 7,
+      "cached": 19,
+      "renderer": {
+        "geometries": 572,
+        "textures": 116
+      },
+      "position": [
+        62.992871878804806,
+        3.24,
+        100.24837516857487
+      ],
+      "arrived": "upper-cartography"
+    }
+  },
+  "fullDayViaServantsStair": {
+    "Mathematics": {
+      "activeMs": 15466.300000011921,
+      "distance": 92.58840000021516,
+      "holdSamples": 0,
+      "activations": [
+        {
+          "id": "east-range",
+          "time": 6861.199999988079,
+          "ms": 12
+        },
+        {
+          "id": "library-gallery",
+          "time": 9539.199999988079,
+          "ms": 23.899999976158142
+        },
+        {
+          "id": "gatehouse",
+          "time": 12452.600000023842,
+          "ms": 4.400000035762787
+        }
+      ],
+      "max": 16.80000000000109,
+      "p95": 16.700000000000728,
+      "active": [
+        "west-cloister",
+        "east-range",
+        "library-gallery"
+      ],
+      "peakAreas": 4,
+      "cached": 19,
+      "renderer": {
+        "geometries": 413,
+        "textures": 116
+      },
+      "position": [
+        25.999960981655516,
+        0,
+        38.80043014561928
+      ],
+      "arrived": "ER-G-01"
+    },
+    "Latin": {
+      "activeMs": 14382.5,
+      "distance": 86.04719999992903,
+      "holdSamples": 0,
+      "activations": [
+        {
+          "id": "north-teaching",
+          "time": 18226.400000035763,
+          "ms": 11.100000023841858
+        },
+        {
+          "id": "book-passage",
+          "time": 18737.400000035763,
+          "ms": 5.400000035762787
+        },
+        {
+          "id": "upper-schools",
+          "time": 20907.69999998808,
+          "ms": 9.899999976158142
+        },
+        {
+          "id": "lower-stores",
+          "time": 23738.19999998808,
+          "ms": 6.399999976158142
+        },
+        {
+          "id": "upper-schools",
+          "time": 27274.900000035763,
+          "ms": 9.900000035762787
+        }
+      ],
+      "max": 16.80000000000291,
+      "p95": 16.700000000000728,
+      "active": [
+        "west-cloister",
+        "east-range",
+        "library-gallery",
+        "north-teaching",
+        "book-passage",
+        "upper-schools"
+      ],
+      "peakAreas": 7,
+      "cached": 19,
+      "renderer": {
+        "geometries": 855,
+        "textures": 154
+      },
+      "position": [
+        60.418064630689315,
+        0,
+        76.99934242250355
+      ],
+      "arrived": "north-latin"
+    },
+    "English Composition": {
+      "activeMs": 27349.099999964237,
+      "distance": 163.8809999992781,
+      "holdSamples": 0,
+      "activations": [
+        {
+          "id": "lower-stores",
+          "time": 34434.80000001192,
+          "ms": 3.899999976158142
+        },
+        {
+          "id": "upper-schools",
+          "time": 34706,
+          "ms": 8.300000011920929
+        },
+        {
+          "id": "gatehouse",
+          "time": 44558.10000002384,
+          "ms": 10.400000035762787
+        }
+      ],
+      "max": 16.80000000000291,
+      "p95": 16.700000000004366,
+      "active": [
+        "gatehouse"
+      ],
+      "peakAreas": 7,
+      "cached": 19,
+      "renderer": {
+        "geometries": 303,
+        "textures": 96
+      },
+      "position": [
+        -17.599209069838885,
+        0,
+        15.999996173258115
+      ],
+      "arrived": "GH-G-02"
+    },
+    "Cartography service": {
+      "activeMs": 35214.60000002384,
+      "distance": 207.39720000063403,
+      "holdSamples": 0,
+      "activations": [
+        {
+          "id": "east-range",
+          "time": 60454.10000002384,
+          "ms": 7.900000035762787
+        },
+        {
+          "id": "west-cloister",
+          "time": 66788.60000002384,
+          "ms": 8.5
+        },
+        {
+          "id": "library-gallery",
+          "time": 68115.90000003576,
+          "ms": 2.800000011920929
+        },
+        {
+          "id": "north-teaching",
+          "time": 72970.60000002384,
+          "ms": 7.400000035762787
+        },
+        {
+          "id": "book-passage",
+          "time": 73467.5,
+          "ms": 4.599999964237213
+        },
+        {
+          "id": "upper-schools",
+          "time": 75638.69999998808,
+          "ms": 8.899999976158142
+        },
+        {
+          "id": "lower-stores",
+          "time": 78017.40000003576,
+          "ms": 4.400000035762787
+        },
+        {
+          "id": "north-teaching",
+          "time": 81219.30000001192,
+          "ms": 6.600000023841858
+        },
+        {
+          "id": "book-passage",
+          "time": 81219.30000001192,
+          "ms": 6.399999976158142
+        },
+        {
+          "id": "upper-schools",
+          "time": 83888.40000003576,
+          "ms": 9
+        },
+        {
+          "id": "north-teaching",
+          "time": 89752.30000001192,
+          "ms": 6.5
+        },
+        {
+          "id": "book-passage",
+          "time": 91250.69999998808,
+          "ms": 5
+        }
+      ],
+      "max": 16.80000000000291,
+      "p95": 16.79999999998836,
+      "active": [
+        "upper-schools",
+        "north-teaching",
+        "book-passage"
+      ],
+      "peakAreas": 7,
+      "cached": 19,
+      "renderer": {
+        "geometries": 463,
+        "textures": 94
+      },
+      "position": [
+        62.993319608599535,
+        3.24,
+        100.24712014221976
+      ],
+      "arrived": "upper-cartography"
+    }
+  },
+  "cartographyControlledRenderStall": {
+    "remaining": 199.5999999642372,
+    "phase": "running"
+  },
+  "standalone": {
+    "mathematics": {
+      "startup": {
+        "ready": 3117.199999988079,
+        "bytes": 8402369,
+        "models": 7351912,
+        "js": 116239,
+        "manifest": 192560,
+        "indexEntry": 41041,
+        "navBytes": 18108
+      },
+      "full": {
+        "ready": 3117.199999988079,
+        "bytes": 9366917,
+        "models": 7351912,
+        "js": 116239,
+        "manifest": 192560,
+        "indexEntry": 41041,
+        "navBytes": 18108
+      },
+      "assets": {
+        "geometryBytes": 3709274,
+        "textureBytes": 62943108,
+        "liveObjects": 1104,
+        "liveGeometry": 759,
+        "liveTextures": 110,
+        "templates": 19,
+        "colliders": 377,
+        "fixtures": 0,
+        "shadows": 0,
+        "renderer": {
+          "geometries": 413,
+          "textures": 116
+        },
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Pro, Unspecified Version)",
+        "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "canvas": [
+          1920,
+          1080
+        ]
+      },
+      "timing": {
+        "holds": 0,
+        "peakAreas": 4,
+        "walked": 92.79540000021497,
+        "max": 16.80000000000291,
+        "p95": 16.700000000000728,
+        "activation": [
+          {
+            "id": "east-range",
+            "time": 9758.899999976158,
+            "ms": 11.699999988079071,
+            "maxFrame": 16.80000000000109
+          },
+          {
+            "id": "library-gallery",
+            "time": 12420,
+            "ms": 23,
+            "maxFrame": 16.80000000000109
+          },
+          {
+            "id": "gatehouse",
+            "time": 15355.699999988079,
+            "ms": 8.600000023841858,
+            "maxFrame": 16.80000000000109
+          }
+        ],
+        "result": "08:30"
+      }
+    },
+    "math-scholars": {
+      "startup": {
+        "ready": 3099.900000035763,
+        "bytes": 8402034,
+        "models": 7351912,
+        "js": 116239,
+        "manifest": 192560,
+        "indexEntry": 41041,
+        "navBytes": 18108
+      },
+      "full": {
+        "ready": 3099.900000035763,
+        "bytes": 9366582,
+        "models": 7351912,
+        "js": 116239,
+        "manifest": 192560,
+        "indexEntry": 41041,
+        "navBytes": 18108
+      },
+      "assets": {
+        "geometryBytes": 3709274,
+        "textureBytes": 62943108,
+        "liveObjects": 1104,
+        "liveGeometry": 759,
+        "liveTextures": 110,
+        "templates": 19,
+        "colliders": 377,
+        "fixtures": 0,
+        "shadows": 0,
+        "renderer": {
+          "geometries": 409,
+          "textures": 115
+        },
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Pro, Unspecified Version)",
+        "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "canvas": [
+          1920,
+          1080
+        ]
+      },
+      "timing": {
+        "holds": 0,
+        "peakAreas": 4,
+        "walked": 114.88919999957213,
+        "max": 16.80000000000109,
+        "p95": 16.700000000000728,
+        "activation": [
+          {
+            "id": "east-range",
+            "time": 10780.699999988079,
+            "ms": 6.899999976158142,
+            "maxFrame": 16.799999999999272
+          },
+          {
+            "id": "west-cloister",
+            "time": 17110.600000023842,
+            "ms": 4.5,
+            "maxFrame": 16.799999999999272
+          },
+          {
+            "id": "library-gallery",
+            "time": 18477.5,
+            "ms": 21.19999998807907,
+            "maxFrame": 16.799999999999272
+          }
+        ],
+        "result": "08:34"
+      }
+    },
+    "latin-west": {
+      "startup": {
+        "ready": 3102,
+        "bytes": 8402034,
+        "models": 7351912,
+        "js": 116239,
+        "manifest": 192560,
+        "indexEntry": 41041,
+        "navBytes": 18108
+      },
+      "full": {
+        "ready": 3102,
+        "bytes": 9366582,
+        "models": 7351912,
+        "js": 116239,
+        "manifest": 192560,
+        "indexEntry": 41041,
+        "navBytes": 18108
+      },
+      "assets": {
+        "geometryBytes": 4169302,
+        "textureBytes": 78082208,
+        "liveObjects": 2157,
+        "liveGeometry": 1602,
+        "liveTextures": 148,
+        "templates": 19,
+        "colliders": 780,
+        "fixtures": 0,
+        "shadows": 0,
+        "renderer": {
+          "geometries": 855,
+          "textures": 154
+        },
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Pro, Unspecified Version)",
+        "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "canvas": [
+          1920,
+          1080
+        ]
+      },
+      "timing": {
+        "holds": 0,
+        "peakAreas": 7,
+        "walked": 170.57460000014396,
+        "max": 16.80000000000291,
+        "p95": 16.799999999999272,
+        "activation": [
+          {
+            "id": "east-range",
+            "time": 9736.600000023842,
+            "ms": 5.800000011920929,
+            "maxFrame": 16.80000000000109
+          },
+          {
+            "id": "library-gallery",
+            "time": 12759.800000011921,
+            "ms": 362,
+            "maxFrame": 16.80000000000109
+          },
+          {
+            "id": "gatehouse",
+            "time": 15318,
+            "ms": 4,
+            "maxFrame": 16.80000000000109
+          },
+          {
+            "id": "north-teaching",
+            "time": 19668.30000001192,
+            "ms": 4.199999988079071,
+            "maxFrame": 16.799999999999272
+          },
+          {
+            "id": "book-passage",
+            "time": 20165.80000001192,
+            "ms": 1.800000011920929,
+            "maxFrame": 16.80000000000291
+          },
+          {
+            "id": "upper-schools",
+            "time": 22368,
+            "ms": 4.800000011920929,
+            "maxFrame": 16.80000000000291
+          },
+          {
+            "id": "lower-stores",
+            "time": 25199.100000023842,
+            "ms": 1.9000000357627869,
+            "maxFrame": 16.80000000000291
+          },
+          {
+            "id": "upper-schools",
+            "time": 28717.30000001192,
+            "ms": 3.5,
+            "maxFrame": 16.80000000000291
+          }
+        ],
+        "result": "09:58"
+      }
+    }
+  },
+  "visibility": {
+    "setup": {
+      "ids": [
+        "gatehouse",
+        "west-cloister",
+        "east-range",
+        "library-gallery",
+        "north-teaching",
+        "book-passage",
+        "lower-stores",
+        "upper-schools"
+      ],
+      "n": 1050
+    },
+    "found": []
+  }
+}

@@ -16,7 +16,12 @@ function registerFirstCourtTests(test, manifest, levelsUrl) {
         check(latin.getSchoolTime(0) === '09:45' && latin.snapshot(0).remainingMs === 30000,
             'The Latin clock must start from the preceding lesson end');
         check(day.advance() && day.checkpoint.roomId === 'north-latin', 'Missing departure from Latin');
-        check(!day.advance(), 'The trial must end after English Composition');
+        check(day.advance() && day.checkpoint.roomId === 'GH-G-02', 'Missing departure from English Composition');
+        const cartography = day.createSession();
+        check(cartography.destinationRoomId === 'upper-cartography' &&
+            cartography.getSchoolTime(0) === '12:30' && cartography.snapshot(0).remainingMs === 42000,
+            'The Cartography clock must allow 42 seconds from 12:30');
+        check(!day.advance(), 'The trial must end after Cartography');
         day.restart();
         check(!day.checkpoint && day.createSession().getSchoolTime(0) === '08:15', 'Day reset failed');
         const twoClassDay = new SchoolDay({ ...data, lessons: data.lessons.slice(0, 2) }, world);
@@ -75,6 +80,40 @@ function registerFirstCourtTests(test, manifest, levelsUrl) {
             world.dispose();
         }
     }
+
+    test('Cartography requires upstairs room entry strictly before 13:12', () =>
+        withSchool(world => {
+            const day = new SchoolDay(manifest.daySchedule, world);
+            day.advance();
+            day.advance();
+            day.advance();
+            for (const approach of [
+                { x: 44, y: 3.24, z: 98.4 },
+                { x: 65.1, y: 0, z: 92.2 },
+                { x: 63, y: 3.24, z: 98.4 }
+            ]) {
+                check(world.openDoor(approach), 'Expected an accessible annex room');
+            }
+            const upstairs = { x: 63, y: 3.24, z: 102 };
+            const wrongDestinations = [
+                [{ ...upstairs, y: 0 }, null],
+                [{ x: 44, y: 3.24, z: 102 }, 'upper-writing'],
+                [{ x: 65, y: 0, z: 96 }, 'upper-records']
+            ];
+            for (const [arrivalAt, phase] of [[41999, 'arrived'], [42000, 'late']]) {
+                const session = day.createSession();
+                session.start();
+                session.setPlayAccess(true, 0);
+                for (const [position, roomId] of wrongDestinations) {
+                    check(world.getEnteredRoomId(position) === roomId, 'Unexpected room at wrong destination: ' + roomId);
+                    check(!session.enterRoom(roomId, 100), 'Wrong destination satisfied Cartography');
+                }
+                const destination = world.getEnteredRoomId(upstairs);
+                check(destination === 'upper-cartography', 'Cartography arrival was not recognized upstairs');
+                check(session.enterRoom(destination, arrivalAt) && session.phase === phase,
+                    'Cartography must enforce the exact 13:12 boundary');
+            }
+        }));
 
     test('First Court registers reciprocal links and rejects broken paths to the scheduled room', () => {
         const school = schoolFromManifest(manifest);
@@ -894,6 +933,19 @@ function registerFirstCourtTests(test, manifest, levelsUrl) {
                     sweeps.push({ door, bounds, alongZ, hinge, halfDepth, radius: Math.hypot(tip, halfDepth) });
                 }
             }
+            const stairBoardName = 'Great Stair public approach';
+            const stairBoard = scene.getObjectByName(stairBoardName);
+            const stairBoardData = world.active.get('upper-schools').definition.signs
+                .find(sign => sign.name === stairBoardName);
+            const normal = stairBoard.getWorldDirection(new THREE.Vector3());
+            const arrow = stairBoardData.lines[0].startsWith('←')
+                ? new THREE.Vector3(-normal.z, 0, normal.x)
+                : new THREE.Vector3(normal.z, 0, -normal.x);
+            const publicApproach = new THREE.Vector3(63, 1.6, 82.3);
+            const hallEntrance = new THREE.Vector3(63, 1.6, 86.6);
+            check(normal.dot(publicApproach.clone().sub(stairBoard.position)) > 0 &&
+                arrow.dot(hallEntrance.sub(publicApproach)) > 0,
+                'The public approach sign must face the vestibule and point into the stair hall');
             const signsByMesh = new Set(signs);
             for (const sign of signs) {
                 const { width, height } = sign.geometry.parameters;

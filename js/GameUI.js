@@ -154,7 +154,7 @@ class GameUI {
         if (lesson) {
             const { schedule, roomNumber } = lesson;
             this.document.getElementById('announcement-class').textContent = schedule.className;
-            this.document.getElementById('announcement-room').textContent = `Room ${roomNumber}`;
+            this.document.getElementById('announcement-room').textContent = schedule.announcementRoom ?? `Room ${roomNumber}`;
             this.document.getElementById('announcement-bell').textContent = `Be seated before ${schedule.startTime}`;
         }
     }

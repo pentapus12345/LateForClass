@@ -3,12 +3,12 @@ class SchoolDay {
     #lessons;
 
     constructor({ startTime, timeScale, lessons }, world) {
-        if (!Array.isArray(lessons) || lessons.length < 2 || lessons.length > 3) {
-            throw new Error('The school-day trial requires two or three lessons');
+        if (!Array.isArray(lessons) || lessons.length < 2 || lessons.length > 4) {
+            throw new Error('The school-day trial requires two to four lessons');
         }
         const ids = new Set();
         this.#lessons = lessons.map((lesson, index) => {
-            const { id, className, roomId, startTime: bell } = lesson;
+            const { id, className, roomId, startTime: bell, announcementRoom } = lesson;
             const areaId = world.rooms.get(roomId);
             const area = world.areas.get(areaId);
             const room = area?.definition.rooms?.find(item => item.id === roomId);
@@ -28,7 +28,7 @@ class SchoolDay {
             const departure = hasNextLesson ? this.checkDeparture(lesson.departure, room, areaId, area) : null;
             return {
                 id, endTime: lesson.endTime, roomNumber: world.roomNumbers.get(roomId), departure,
-                schedule: { className, roomId, startTime: bell }, clock: { startTime: entryTime, timeScale }
+                schedule: { className, roomId, startTime: bell, announcementRoom }, clock: { startTime: entryTime, timeScale }
             };
         });
     }

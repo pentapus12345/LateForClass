@@ -27,7 +27,18 @@
                     "doorId": "north-latin", "swing": 1
                 }
             },
-            {"id": "english-composition", "className": "English Composition", "roomId": "GH-G-02", "startTime": "11:45"}
+            {
+                "id": "english-composition", "className": "English Composition", "roomId": "GH-G-02", "startTime": "11:45", "endTime": "12:30",
+                "departure": {
+                    "position": {"x": -16.75, "y": 0, "z": 16},
+                    "lookAt": {"x": -19.8, "y": 1.6, "z": 16},
+                    "doorId": "GH-G-02", "swing": 1
+                }
+            },
+            {
+                "id": "cartography", "className": "Cartography", "roomId": "upper-cartography", "startTime": "13:12",
+                "announcementRoom": "Upper Schools U2"
+            }
         ]
     },
     "globalLighting": {"lights": [
@@ -1277,7 +1288,7 @@
                     {"name": "Writing Room", "x": 46.2, "y": 5.36, "z": 99.523, "rotationY": 180, "width": 1.62, "height": 0.34, "style": "oak", "lines": ["WRITING ROOM"]},
                     {"name": "Cartography Room", "x": 66, "y": 5.36, "z": 99.523, "rotationY": 180, "width": 1.62, "height": 0.34, "style": "oak", "lines": ["CARTOGRAPHY ROOM"]},
                     {"name": "Master’s Records", "x": 66.9, "y": 2.12, "z": 93.323, "rotationY": 180, "width": 1.62, "height": 0.34, "style": "oak", "lines": ["MASTER’S RECORDS"]},
-                    {"name": "Great Stair public approach", "x": 60, "y": 2.7, "z": 86.177, "rotationY": 0, "width": 2.56, "height": 0.47, "style": "oak", "lines": ["↑ GREAT STAIR · U1–U2"]},
+                    {"name": "Great Stair public approach", "x": 61.877, "y": 2.15, "z": 84.3, "rotationY": 90, "width": 2.56, "height": 0.47, "style": "oak", "lines": ["← GREAT STAIR · U1–U2"]},
                     {"name": "Ground link at stair tower", "x": 40.177, "y": 2.86, "z": 88.9, "rotationY": 90, "width": 1.95, "height": 0.35, "style": "oak", "lines": ["SERVANTS’ STAIR · G"]},
                     {"name": "Stair tower lower approach", "x": 37.977, "y": 0.66, "z": 85.55, "rotationY": 90, "width": 1.04, "height": 0.4, "style": "oak", "lines": ["STAIR TOWER", "UP TO G & U"]},
                     {"name": "Upper Gallery stair landing", "x": 54, "y": 3.84, "z": 99.522, "rotationY": 180, "width": 2.2, "height": 0.35, "style": "oak", "lines": ["UPPER GALLERY · U"]},
