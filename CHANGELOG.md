@@ -8,6 +8,10 @@ file paths and test status from the time of the change.
 
 ## [Unreleased]
 
+### 2026-12-04 — Give players an extra minute to reach Cartography
+
+- Moved the Cartography bell to 14:12, allowing 102 seconds of active play from 12:30. Shifted the Applied Maintenance journey to 14:45–15:19 so its 34-second allowance stays intact.
+
 ### 2026-12-04 — Add Applied Maintenance as the fifth class
 
 - Made the Great Hall Utility Closet the fifth timed destination. The journey begins in Cartography at 13:45 and uses a measured provisional 14:19 bell. Verified the complete day, fifth-leg timeout and retry, and Restart Day.

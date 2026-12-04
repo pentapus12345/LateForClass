@@ -2,7 +2,7 @@
 
 **Status:** Playable and awaiting owner gameplay review. The deadline is provisional.
 
-[Play the five-class day](http://localhost:8090/?level=4&mode=day). After Cartography, the player starts in U2 at **13:45** with the Cartography door open. The bell for **Applied Maintenance** is **14:19**, giving **34 seconds** of active gameplay. The destination in the timetable and announcement is **Great Hall Utility Closet**. The sign on the door reads **UTILITY CLOSET**. The destination uses the canonical room ID `utility-closet`. Retry restores the Cartography checkpoint and the first four attendance records. Restart Day returns to Mathematics.
+[Play the five-class day](http://localhost:8090/?level=4&mode=day). After Cartography, the player starts in U2 at **14:45** with the Cartography door open. The bell for **Applied Maintenance** is **15:19**, giving **34 seconds** of active gameplay. The destination in the timetable and announcement is **Great Hall Utility Closet**. The sign on the door reads **UTILITY CLOSET**. The destination uses the canonical room ID `utility-closet`. Retry restores the Cartography checkpoint and the first four attendance records. Restart Day returns to Mathematics.
 
 ## Layout and implementation
 

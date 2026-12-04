@@ -36,8 +36,8 @@
                 }
             },
             {
-                "id": "cartography", "className": "Cartography", "roomId": "upper-cartography", "startTime": "13:12",
-                "announcementRoom": "Upper Schools U2", "endTime": "13:45",
+                "id": "cartography", "className": "Cartography", "roomId": "upper-cartography", "startTime": "14:12",
+                "announcementRoom": "Upper Schools U2", "endTime": "14:45",
                 "departure": {
                     "position": {"x": 63, "y": 3.24, "z": 101.4},
                     "lookAt": {"x": 63, "y": 4.84, "z": 98.4},
@@ -46,7 +46,7 @@
             },
             {
                 "id": "applied-maintenance", "className": "Applied Maintenance", "roomId": "utility-closet",
-                "startTime": "14:19"
+                "startTime": "15:19"
             }
         ]
     },

@@ -19,11 +19,11 @@ function registerFirstCourtTests(test, manifest, levelsUrl) {
         check(day.advance() && day.checkpoint.roomId === 'GH-G-02', 'Missing departure from English Composition');
         const cartography = day.createSession();
         check(cartography.destinationRoomId === 'upper-cartography' &&
-            cartography.getSchoolTime(0) === '12:30' && cartography.snapshot(0).remainingMs === 42000,
-            'The Cartography clock must allow 42 seconds from 12:30');
+            cartography.getSchoolTime(0) === '12:30' && cartography.snapshot(0).remainingMs === 102000,
+            'The Cartography clock must allow 102 seconds from 12:30');
         check(day.advance() && day.checkpoint.roomId === 'upper-cartography', 'Missing departure from Cartography');
         const maintenance = day.createSession();
-        check(maintenance.getSchoolTime(0) === '13:45' && maintenance.destinationRoomId === 'utility-closet' &&
+        check(maintenance.getSchoolTime(0) === '14:45' && maintenance.destinationRoomId === 'utility-closet' &&
             maintenance.schedule.destinationLabel === 'Great Hall Utility Closet', 'Wrong fifth lesson');
         check(!day.advance(), 'The school day must end after Applied Maintenance');
         day.restart();
@@ -85,7 +85,7 @@ function registerFirstCourtTests(test, manifest, levelsUrl) {
         }
     }
 
-    test('Cartography requires upstairs room entry strictly before 13:12', () =>
+    test('Cartography requires upstairs room entry strictly before 14:12', () =>
         withSchool(world => {
             const day = new SchoolDay(manifest.daySchedule, world);
             day.advance();
@@ -104,7 +104,7 @@ function registerFirstCourtTests(test, manifest, levelsUrl) {
                 [{ x: 44, y: 3.24, z: 102 }, 'upper-writing'],
                 [{ x: 65, y: 0, z: 96 }, 'upper-records']
             ];
-            for (const [arrivalAt, phase] of [[41999, 'arrived'], [42000, 'late']]) {
+            for (const [arrivalAt, phase] of [[101999, 'arrived'], [102000, 'late']]) {
                 const session = day.createSession();
                 session.start();
                 session.setPlayAccess(true, 0);
@@ -115,7 +115,7 @@ function registerFirstCourtTests(test, manifest, levelsUrl) {
                 const destination = world.getEnteredRoomId(upstairs);
                 check(destination === 'upper-cartography', 'Cartography arrival was not recognized upstairs');
                 check(session.enterRoom(destination, arrivalAt) && session.phase === phase,
-                    'Cartography must enforce the exact 13:12 boundary');
+                    'Cartography must enforce the exact 14:12 boundary');
             }
         }));
 

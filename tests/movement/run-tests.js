@@ -1264,14 +1264,14 @@ test('day mode keeps one world and restores lesson departures on retries', async
     assert.equal(elements.get('screen-title').textContent, 'English Composition attended');
     assert.equal(elements.get('announcement-class').textContent, 'Cartography');
     assert.equal(elements.get('announcement-room').textContent, 'Upper Schools U2');
-    assert.equal(elements.get('announcement-bell').textContent, 'Be seated before 13:12');
+    assert.equal(elements.get('announcement-bell').textContent, 'Be seated before 14:12');
     assert.equal(game.session.snapshot(game.lastMovementAt).arrivedRoomId, 'GH-G-02');
     assert.deepEqual([...tally()], ['attended', 'attended', 'attended', 'upcoming', 'upcoming']);
 
     const checkCartographyDeparture = () => {
         sameWorld();
         assert.equal(clock(), '12:30');
-        assert.equal(countdown(), 'Bell in 00:42');
+        assert.equal(countdown(), 'Bell in 01:42');
         const { x, y, z } = player.position;
         assert.deepEqual([x, y, z], [-16.75, 0, 16]);
         assert.equal(player.yaw, Math.PI / 2);
@@ -1288,10 +1288,10 @@ test('day mode keeps one world and restores lesson departures on retries', async
     renderer.domElement.requestPointerLock = requestLock;
     click(start);
     for (let attempt = 0; attempt < 2; attempt++) {
-        advance(41999);
+        advance(101999);
         assert.equal(game.session.phase, 'running');
         tick(1);
-        assert.equal(clock(), '13:12');
+        assert.equal(clock(), '14:12');
         assert.equal(start.textContent, 'Retry Cartography');
         assert.equal(elements.get('announcement-room').textContent, 'Upper Schools U2');
         assert.deepEqual([...tally()], ['attended', 'attended', 'attended', 'active', 'upcoming']);
@@ -1312,7 +1312,7 @@ test('day mode keeps one world and restores lesson departures on retries', async
     assert.equal(fifthWindow, 34000);
     const checkMaintenanceDeparture = () => {
         sameWorld();
-        assert.equal(clock(), '13:45');
+        assert.equal(clock(), '14:45');
         assert.deepEqual([player.position.x, player.position.y, player.position.z], [63, 3.24, 101.4]);
         assert.equal(elements.get('schedule-room').textContent, 'Great Hall Utility Closet');
         assert.deepEqual([...tally()], ['attended', 'attended', 'attended', 'attended', 'active']);
