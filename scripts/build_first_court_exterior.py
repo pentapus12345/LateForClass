@@ -137,7 +137,7 @@ def gabled_gate(face, center, eave):
                                 (v, -0.48, height(v)), (u, -0.48, height(u))])
 
 
-def range_front(face, centers, style, gate=None):
+def range_front(face, centers, style, gate=None, inhabited=False):
     left, right = centers[0] - 2, centers[-1] + 2
     eave = {'lancet': 5.85, 'mullioned': 5.58, 'hall': 6.47}[style]
     lower, upper = [], []
@@ -156,9 +156,16 @@ def range_front(face, centers, style, gate=None):
                 lower.append((center + offset, 0.84, 0.84, 1.49, 0.29, 'glass'))
                 upper.append((center + offset, 3.33, 0.88, 1.61, 0.37, 'glass'))
     split = 3.12 if gate is not None else 2.68
-    storey(face, left, right, 0, split, lower)
-    storey(face, left, right, split, eave, upper)
-    face.box('ashlar', (left, 0.46, 0), (right, 0.65, eave - 0.018))
+    if inhabited:
+        def glazed(windows):
+            return [(*row[:-1], 'clear glass' if row[-1] == 'glass' else row[-1]) for row in windows]
+
+        storey(face, left, right, 0, split, glazed(lower))
+        storey(face, left, right, split, eave, glazed(upper))
+    else:
+        storey(face, left, right, 0, split, lower)
+        storey(face, left, right, split, eave, upper)
+        face.box('ashlar', (left, 0.46, 0), (right, 0.65, eave - 0.018))
     for x, edge in [(left, left + 0.14), (right, right - 0.14)]:
         face.box('ashlar', (min(x, edge), -0.219, 0), (max(x, edge), 0.46, eave - 0.02))
     for x in (u + 2 for u in centers[:-1]):
@@ -172,7 +179,8 @@ def range_front(face, centers, style, gate=None):
             course(face, left, right, height, -0.22, 0.7)
     # The gabled end abuts the north hall range, hiding the far stair roof
     # through the south porch at jump height.
-    roof(face, left, right, eave, eave + (1.86 if style == 'hall' else 1.48), 2.55, gable_end=gate is not None)
+    if not inhabited:
+        roof(face, left, right, eave, eave + (1.86 if style == 'hall' else 1.48), 2.55, gable_end=gate is not None)
     if gate is not None:
         gabled_gate(face, gate, eave)
         face.box('ashlar', (gate - 2.65, 0.90, eave + 0.55), (gate - 2.03, 1.48, eave + 2.05))
@@ -278,7 +286,13 @@ def finishes(temporary):
     slate = 0.91 + rng.normal(0, 0.035, row.shape) + 0.07 * np.cos(2 * pi * slate_x)
     slate -= np.where(((row * 8) % 1 < 0.13) | (slate_x % 1 < 0.04), 0.20, 0)
     lawn = 0.94 + 0.055 * np.cos(8 * pi * col) + rng.normal(0, 0.028, row.shape)
+    clear_glass = finish('b6cfce', 'Clear First Court glazing')
+    shader = clear_glass.node_tree.nodes.get('Principled BSDF')
+    shader.inputs['Alpha'].default_value = 0.18
+    if hasattr(clear_glass, 'surface_render_method'):
+        clear_glass.surface_render_method = 'BLENDED'
     return {
+        'clear glass': clear_glass,
         'ashlar': finish_tile('Weathered honey limestone', Path(temporary) / 'ashlar.jpg', (0.76, 0.70, 0.61), ashlar),
         'slate': finish_tile('Staggered Welsh slate', Path(temporary) / 'slate.jpg', (0.36, 0.40, 0.42), slate),
         'lawn': finish_tile('Mown First Court lawn', Path(temporary) / 'lawn.jpg', (0.40, 0.47, 0.28), lawn[::2, ::2]),
@@ -312,12 +326,16 @@ def build(temporary):
                 item.parent = root
 
     def court_ranges(meshes):
-        range_front(Facade(25, -0.18, 17, -90, meshes), [-12, -8, -4, 0, 4, 8, 12], 'lancet', gate=0)
+        range_front(Facade(25, -0.18, 17, -90, meshes), [-12, -8, -4, 0, 4, 8, 12], 'lancet', gate=0, inhabited=True)
         range_front(Facade(15, -0.18, 31, 180, meshes), [-8, -4, 0, 4, 8], 'hall')
-        # Close the low bay between the retained court façade and the stacked range.
-        passage_box(meshes['ashlar'], (25, 0, 31.56), (30.35, 4.68, 31.82), 2.45)
-        roof(Facade(30.17, 0, 32, 180, meshes), 0, 5.17, 4.73, 6.05, 6.18, hip=0.8)
-        range_front(Facade(15, -0.18, 3, 0, meshes), [-8, -4, 0, 4, 8], 'mullioned')
+        range_front(Facade(15, -0.18, 3, 0, meshes), [-8, -4, 0, 4, 8], 'mullioned', inhabited=True)
+        # A full-depth roof over each inhabited range seats on the new rear walls.
+        roof(Facade(5, 0, 3, 0, meshes), 0, 29.18, 5.4, 7.58, 8.58, hip=2.6)
+        roof(Facade(25, 0, 17, -90, meshes), -13.57, 14.64, 5.67, 7.82, 9.18, hip=2.6)
+        # The stepped bay terminates against the existing west gable.
+        passage_box(meshes['slate'], (25.18, 7.17, 31.46), (30.35, 7.23, 33.83), 1.65)
+        # Retain the lower north-facing roof behind the new stair enclosure.
+        roof(Facade(30.17, 0, 34.42, 180, meshes), 0, 5.17, 4.8, 5.72, 3.76, hip=0.8)
         court_ground(meshes)
 
     export_group('CourtRanges', court_ranges)

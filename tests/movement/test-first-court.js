@@ -177,9 +177,9 @@ function registerFirstCourtTests(test, manifest, levelsUrl) {
         const [a, b, c] = manifest.areas.map(area => area.id);
         const retained = [];
         const retired = new Set();
-        const route = [[-19.8, 2], [-7, 2], [-5, 2], [-7, 2], [2.45, 2], [2.45, 34],
+        const route = [[-19.8, -12.8], [-19.8, 2], [-7, 2], [-5, 2], [-7, 2], [2.45, 2], [2.45, 34],
             [9, 34], [11, 34], [9, 34], [18, 34], [18, 35], [26, 35], [26, 37], [26, 35],
-            [18, 35], [18, 42], [11, 42], [9, 42], [11, 42], [-13, 42], [-13, 22], [-19.8, 22], [-19.8, 2]];
+            [18, 35], [18, 42], [11, 42], [9, 42], [11, 42], [-13, 42], [-13, 22], [-19.8, 22], [-19.8, 2], [-19.8, -12.8]];
         const player = new Player(GAME_CONFIG);
         let now = 0;
         async function update(delta) {
@@ -236,7 +236,7 @@ function registerFirstCourtTests(test, manifest, levelsUrl) {
         try {
             await Promise.all(world.initialAreaIds.map(id => world.streamArea(id)));
             check(world.active.has(a) && world.active.has(b) && !world.active.has(c), 'Startup did not defer the range');
-            player.resetPosition({ x: -19.8, y: 0, z: 2 }, null, world);
+            player.resetPosition({ x: -19.8, y: 0, z: -12.8 }, null, world);
             open(...doors[0]);
             open(...doors[1]);
             const original = [swing(a), swing(b)];
@@ -292,7 +292,7 @@ function registerFirstCourtTests(test, manifest, levelsUrl) {
             const prepare = world.cache.prepare.bind(world.cache);
             let complete;
             world.cache.prepare = () => new Promise(resolve => { complete = resolve; });
-            const approach = { x: -4.65, z: 2 };
+            const approach = { x: -13, z: -4.7 };
             const spawn = manifest.playerStart;
             check(!world.updateResidency(approach, 0, 0.4), 'Prefetch held movement');
             const obsolete = world.area(destination).streaming;
@@ -417,7 +417,7 @@ function registerFirstCourtTests(test, manifest, levelsUrl) {
                     [c, [-19.95, 2.55, 19.72], [-16.7, 1.48, 22.65]],
                     [c, [-16.60, 1.6, 16.03], [-14.45, 1.46, 19.20]],
                     [c, [-15.44, 1.6, 32.15], [-18.95, 1.50, 32.13]],
-                    [c, [2.55, 1.6, 7.45], [2.5, 4.65, 3.94]],
+                    [c, [2.55, 1.6, 7.45], [0, 3.6, 7.45]],
                     [c, [2.53, 2.55, 25.15], [2.5, 4.8, 30.1]],
                     [a, [4.23, 1.6, 29], [17.7, 9.5, 28.5]],
                     [a, [4.23, 1.6, 29], [0, 1.8, 23]],
@@ -695,7 +695,7 @@ function registerFirstCourtTests(test, manifest, levelsUrl) {
     test('All school rooms have unique public labels and only classrooms are schedulable', () =>
         withSchool((world, scene) => {
             const numbers = [...world.roomNumbers.values()].sort().join(',');
-            check(numbers === '12,125,13,14,15,225,24,25,26,31,32,33,41,42,43,44,45,G1,Great Hall,U1,U2,Utility Closet',
+            check(numbers === '116,117,118,119,12,120,125,13,14,15,16,17,18,19,20,225,24,25,26,31,32,33,41,42,43,44,45,G1,Great Hall,U1,U2,Utility Closet',
                 'Unexpected room schedule: ' + numbers);
             for (const [id, number] of world.roomNumbers) {
                 const title = id === 'great-hall' ? 'West Walk hall entrance' :
@@ -729,7 +729,8 @@ function registerFirstCourtTests(test, manifest, levelsUrl) {
                     valid = false;
                 }
                 check(valid === ['GH-G-02', 'ER-G-01', 'ER-F-01', 'ER-S-01', 'north-history', 'north-latin', 'north-greek',
-                    'upper-writing', 'upper-cartography', 'utility-closet'].includes(roomId),
+                    'upper-writing', 'upper-cartography', 'utility-closet',
+                    'SC-G-01', 'SC-G-02', 'EC-G-01', 'EC-G-02', 'EC-G-03', 'SC-F-01', 'SC-F-02', 'EC-F-01', 'EC-F-02', 'EC-F-03'].includes(roomId),
                     'Wrong schedule eligibility for ' + roomId);
             }
             const invalid = JSON.parse(JSON.stringify(manifest));
@@ -1367,6 +1368,61 @@ function registerFirstCourtTests(test, manifest, levelsUrl) {
             });
             check(!bounds.isEmpty() && bounds.min.y > 11.53 && bounds.min.z > 31.5 && bounds.max.z < 43.8,
                 'The slate projects into the teaching floors or extends past its supporting walls');
+        }));
+
+    test('The inhabited South and East Court ranges connect Reception and Public East Stair on two levels', () =>
+        withSchool(world => {
+            const player = new Player(GAME_CONFIG);
+            player.resetPosition({ x: 4, y: 0, z: 1.6 }, null, world);
+            function walk(x, z, level) {
+                const dx = x - player.position.x;
+                const dz = z - player.position.z;
+                player.turnCamera(Math.atan2(-dx, -dz) - player.yaw, 0);
+                player.pressAction('moveForward');
+                player.update(Math.hypot(dx, dz) / GAME_CONFIG.moveSpeed, world);
+                player.clearInput();
+                player.update(.12, world);
+                check(Math.hypot(player.position.x - x, player.position.z - z) < .04 &&
+                    Math.abs(player.position.y - level) < .04, 'Blocked route at ' + [x, z, level] +
+                    ' ended at ' + [player.position.x, player.position.z, player.position.y]);
+            }
+            function visitRooms(floor, y) {
+                for (const [index, x] of [14.25, 21].entries()) {
+                    walk(x, -3.5, y);
+                    walk(x, -2.5, y);
+                    check(world.openDoor(player.position), 'South Court classroom door did not open');
+                    walk(x, -.4, y);
+                    check(world.getEnteredRoomId(player.position) === `SC-${floor}-0${index + 1}`,
+                        'Wrong South Court classroom or storey');
+                    walk(x, -3.5, y);
+                }
+                walk(32, -3.5, y);
+                for (const [index, z] of [7.05, 16, 25.04].entries()) {
+                    walk(32, z, y);
+                    walk(31.34, z, y);
+                    check(world.openDoor(player.position), 'East Court classroom door did not open');
+                    walk(28.1, z, y);
+                    check(world.getEnteredRoomId(player.position) === `EC-${floor}-0${index + 1}`,
+                        'Wrong East Court classroom or storey');
+                    walk(32, z, y);
+                }
+            }
+            const south = [[10.78, 1.6, 2.9], [10.78, -3.5, 2.9], [32, -3.5, 2.9]];
+            const east = [[32, 30.5, 2.9], [25.82, 30.5, 2.9], [25.82, 32.96, 2.9],
+                [31.45, 32.96, 4.86], [31.45, 35, 4.86]];
+            const stair = [[40.42, 35, 4.86], [40.42, 33.9, 4.86], [31.45, 33.9, 0], [31.45, 35, 0]];
+            const ground = [[14, 34, 0], [2.45, 34, 0], [2.45, 1.6, 0], [4, 1.6, 0]];
+            for (const point of south.slice(0, 2)) walk(...point);
+            visitRooms('F', 2.9);
+            for (const point of [...east, ...stair, ...ground]) walk(...point);
+            for (const point of [...south, ...east, ...stair, ...ground].slice(0, -1).reverse()) walk(...point);
+            walk(4, 1.6, 0);
+            walk(5.68, 1.6, 0);
+            walk(5.68, -3.5, 0);
+            visitRooms('G', 0);
+            walk(32, 29.8, 0);
+            walk(28.8, 29.8, 0);
+            walk(28.8, 34.4, 0);
         }));
 
     test('The entire First Court loop is walkable in both directions with all room doors closed', () =>

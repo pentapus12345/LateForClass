@@ -86,7 +86,7 @@ def cloister_faces(masonry, area, profiles):
     # The solid spine and the porches use the same stone as the arcade piers and ribs.
     left, right = 22.1 - PORTAL_CASING_WIDTH, 23.9 + PORTAL_CASING_WIDTH
     for path, bottom, top in [
-        ([(-5.82, 0.18), (4.82, 0.18), (4.82, 4)], 0, 3.7),
+        ([(-5.82, 0.18), (4.82, 0.18)], 0, 3.7),
         ([(0.18, left), (0.18, 3.82), (-5.82, 3.82)], 0, 3.7),
         ([(0.18, left), (0.18, 4)], 3.7, 5.9),
         ([(0.18, 35.82), (0.18, right)], 0, 5.9),
@@ -99,6 +99,14 @@ def cloister_faces(masonry, area, profiles):
                               (4.99, 9.82, 4.398, 32.18, 35.82),
                               (0.18, 4.99, 4.398, 32, 35.82)]:
         finish_quad(masonry, [(x0, z0, y), (x1, z0, y), (x1, z1, y), (x0, z1, y)], (0, 1), 2.4)
+
+    stair_gate = finish_source(area['platforms'], 'South porch stair gateway')
+    opening = stair_gate['windowOpening']
+    center, radius = opening['center'], opening['width'] / 2
+    masonry_opening(masonry, 5, (center - radius, center + radius), .18, 4,
+                    opening['height'], 3.7, east_face=False)
+    finish_quad(masonry, [(4.82, center - radius, .003), (5.18, center - radius, .003),
+                          (5.18, center + radius, .003), (4.82, center + radius, .003)], (0, 1), 2.4)
 
     masonry_opening(masonry, 10, (33, 35), 32.18, 35.82, 3.45, 4.4, east_face=False)
     # Return the existing rectangular lining onto the East Range face.

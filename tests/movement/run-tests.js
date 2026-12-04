@@ -1409,15 +1409,15 @@ test('First Court pauses safely at a delayed passage, retries a failure and keep
     let rejectLoad;
     world.cache.prepare = () => new Promise((resolve, reject) => { rejectLoad = reject; });
     click();
-    player.position.set(-4.9, 0, 2);
+    player.position.set(-13, 0, -5.6);
     tick(2000);
     assert.equal(session.phase, 'running');
     assert.equal(start.disabled, false);
     assert.equal(world.passageState(destination), 'loading');
-    player.position.set(-3.25, 0, 2);
+    player.position.set(-13, 0, -3.25);
     player.pressAction('moveForward');
     tick(1000);
-    assert.equal(player.position.x, -3.25);
+    assert.equal(player.position.z, -3.25);
     assert.equal(player.pressedActions.size, 0);
     assert.equal(document.pointerLockElement, null);
     assert.equal(session.phase, 'paused');
@@ -1444,7 +1444,7 @@ test('First Court pauses safely at a delayed passage, retries a failure and keep
     game.restart();
     world.cache.prepare = () => new Promise(() => {});
     click();
-    player.position.set(-3.25, 0, 2);
+    player.position.set(-13, 0, -3.25);
     tick(45000);
     assert.equal(session.phase, 'late');
     assert.equal(world.area(destination).status, 'unloaded');

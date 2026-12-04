@@ -8,6 +8,14 @@ file paths and test status from the time of the change.
 
 ## [Unreleased]
 
+### 2026-12-04 — Make the South and East Court Ranges inhabitable
+
+- Opened two full storeys behind the original five South Court bays and seven East Court bays. Added Rooms 16–20 and 116–120, real glazing and a furnished Reading Room. The original East Court gate remains closed below its occupied upper bay.
+- Joined the native Y=2.90 floors around the court corner and linked them to the existing Y=4.86 East Range. The Reception stair and Public East Stair give independent ways up and down. The ground floors also connect through both ends.
+- Rebuilt the porch opening and north stair enclosure, preserved the Mathematics roof and verified the bell-tower sightline. Stream the new oak finish bundle with East Range and prefetch that area from the Reception approach.
+- Passed 148 Node and 119 Chrome regressions, the standalone SHORT WAY fixture and the complete five-class day. The rendered area sweep found zero uncovered views across 2,466 positions after updating sightline residency. The headless keyboard walkthrough completed the loop in both directions, entered all ten rooms, and verified unloading and re-entry with zero loading holds.
+- Cold startup transferred 8,733,953 B, 53,229 B over the accepted build and above the 8 MiB target. Warm startup transferred 1,235 B. The longer walkthrough recorded a 17.94 ms p95 and 47.89 ms maximum presented-frame gap. After retreat, live scene object counts returned to their startup values.
+
 ### 2026-12-04 — Give players an extra minute to reach Cartography
 
 - Moved the Cartography bell to 14:12, allowing 102 seconds of active play from 12:30. Shifted the Applied Maintenance journey to 14:45–15:19 so its 34-second allowance stays intact.

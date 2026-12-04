@@ -177,6 +177,7 @@ def build(temporary):
         for obj in bpy.context.collection.objects:
             if obj.type == 'MESH' and obj.parent is None:
                 obj.parent = root
+        return root
 
     manifest = json.loads(FIRST_COURT_MANIFEST.read_text())
     profiles = manifest['doorProfiles']
@@ -201,6 +202,11 @@ def build(temporary):
             left = opening['center'] - opening['width'] / 2
             right = opening['center'] + opening['width'] / 2
             bottom = opening['bottom'] - base
+            if label == 'Ground' and previous == 10.18:
+                passage_left, passage_right = 27.99, 29.61
+                line_wall(wall, panel, trim, [(previous, face), (passage_left, face)], top, dado)
+                wall_faces(wall, [(passage_left, face), (passage_right, face)], 2.47, top)
+                previous = passage_right
             line_wall(wall, panel, trim, [(previous, face), (left, face)], top, dado)
             line_wall(wall, panel, trim, [(left, face), (right, face)], bottom, dado)
             if bottom + opening['height'] < top:
@@ -297,7 +303,8 @@ def build(temporary):
     wall_faces(range_wall, [(10.18, 35.15), (10.18, 32.85)], 3.61, 4.5)
     oak_wall_plates(range_trim, [(10.18, 32.18), (41.82, 32.18), (41.82, 37.82), (37, 37.82),
                                  (37, 38), (34, 38), (34, 37.82), (10.18, 37.82), (10.18, 32.18)], 4.5)
-    oak_ties(range_trim, 'x', 32.18, 37.82, 4.5, (13.5, 19.5, 25.5, 31.5))
+    oak_ties(range_trim, 'x', 32.18, 37.82, 4.5, (13.5, 19.5, 31.5))
+    oak_ties(range_trim, 'x', 33.83, 37.82, 4.5, (25.5,))
     oak_ties(range_trim, 'x', platform_edge(partition, 'z', 1), 37.82, 4.5, (37.5,))
     oak_wall_plates(range_trim, [(32.2, 34.62), (40.55, 34.62)], 4.5)
     # The slab edges are the two continuous ledgers in the lower stairwell.
@@ -323,7 +330,8 @@ def build(temporary):
         left, right = door['x'] - door['width'] / 2, door['x'] + door['width'] / 2
         head = door['height']
         for path in [
-            [(30.53, 32.18), (30.53, 37.82), (left - 0.095, 37.82)],
+            *([[(30.53, 32.18), (30.53, 37.82), (left - 0.095, 37.82)]] if label == 'Second' else
+              [[(30.53, 33.82), (30.53, 37.82), (left - 0.095, 37.82)]]),
             [(right + 0.095, 37.82), (41.82, 37.82), (41.82, 32.18)],
             [(left - 0.095, 38.18), (37.68, 38.18), (37.68, 43.22),
              (41.82, 43.22), (41.82, 38.18), (right + 0.095, 38.18)],
@@ -346,6 +354,51 @@ def build(temporary):
             mesh.vertices = [(x, y, z + base) for x, y, z in mesh.vertices]
             upper_parts.append((f'{label} teaching floor {kind}', mesh, material))
     group('EastRangeStackFinish', upper_parts)
+
+    # Fit the inhabited ranges to their authored room partitions and door openings.
+    # Keep the oak lining behind wall signs and out of the door swing.
+    court_parts = []
+    for label, base, south_top, east_top in [('G', 0, 2.67, 2.67), ('F', 2.9, 5.3, 5.56)]:
+        wall, panel, trim = Mesh(), Mesh(), Mesh()
+        for part in range_platforms:
+            name = part['name']
+            if not name.endswith(' corridor partition') or f'Court {label} Room' not in name:
+                continue
+            opening = part['windowOpening']
+            normal = opening['axis']
+            tangent = 'x' if normal == 'z' else 'z'
+            face = platform_edge(part, normal, -1 if normal == 'z' else 1)
+            low = platform_edge(part, tangent, -1)
+            high = platform_edge(part, tangent, 1)
+            near = opening['center'] - opening['width'] / 2 - .08
+            far = opening['center'] + opening['width'] / 2 + .08
+            point = (lambda u: (u, face)) if normal == 'z' else (lambda u: (face, u))
+            for a, b in [(low, near), (far, high)]:
+                panelled_walls(wall, panel, trim, [point(a), point(b)], part['height'], .78)
+            # The oak architrave meets each jamb without narrowing the opening.
+            for a, b, bottom, top in [(near, near + .08, 0, 2.12),
+                                      (far - .08, far, 0, 2.12),
+                                      (near, far, 2.12, 2.20)]:
+                front = face - .054 if normal == 'z' else face + .054
+                if normal == 'z':
+                    passage_box(trim, (a, bottom, front), (b, top, face), 1.2)
+                else:
+                    passage_box(trim, (face, bottom, a), (front, top, b), 1.2)
+        oak_ties(trim, 'x', -5.22, -1.83, south_top - base, (12.0, 16.0, 20.0, 24.0))
+        oak_ties(trim, 'z', 30.54, 33.82, east_top - base, (7.0, 11.0, 15.0, 19.0, 23.0, 27.0))
+        for kind, mesh, material in [('plaster', wall, plaster), ('dado', panel, dark), ('joinery', trim, oak)]:
+            mesh.vertices = [(x, y, z + base) for x, y, z in mesh.vertices]
+            court_parts.append((f'Inhabited Court {label} {kind}', mesh, material))
+    # Keep the new room finishes on demand with the area that owns them.
+    court_root = group('InhabitedCourtFinish', court_parts)
+    court_objects = [court_root, *court_root.children]
+    bpy.ops.object.select_all(action='DESELECT')
+    for obj in court_objects:
+        obj.select_set(True)
+    bpy.ops.export_scene.gltf(filepath=str(OUTPUT / 'inhabited_court_finish.glb'),
+                              export_format='GLB', use_selection=True)
+    for obj in reversed(court_objects):
+        bpy.data.objects.remove(obj, do_unlink=True)
 
     maths_plaster = reuse_wall_material('Aged lime plaster', 'Pale sage limewash', temporary, (0.71, 0.735, 0.64), 0.24)
     room_finish('MathematicsFinish', [
