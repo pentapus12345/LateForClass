@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>SHORT WAY | Gate B fixture</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; background: #252825; color: #f2ead9; font: 16px system-ui, sans-serif; }
+        canvas { display: block; }
+        #menu { position: fixed; inset: 0; display: grid; place-items: center; background: #171c19a3; }
+        #menu[hidden] { display: none; }
+        section { width: min(34rem, 93vw); padding: 2rem; background: #262c26; border: 1px solid #aa996d; }
+        h1 { font: bold 2rem Georgia, serif; margin: 0 0 1rem; }
+        p { line-height: 1.6; }
+        button { background: #e6d2a4; color: #232722; padding: .65rem 1rem; border: 0; font: inherit; cursor: pointer; }
+        button:focus-visible { outline: 3px solid #fff8e8; outline-offset: 4px; }
+        #notice { position: fixed; bottom: 1.1rem; left: 50%; transform: translateX(-50%); background: #171c19e8; padding: .45rem .8rem; }
+        #notice:empty { display: none; }
+    </style>
+</head>
+<body>
+    <div id="menu">
+        <section>
+            <h1>SHORT WAY</h1>
+            <p id="instructions">Try either marked doorway, then turn back midway or walk all the way through.</p>
+            <p>WASD to walk · Mouse or arrows to look · E to switch the clock marker · R to restart · Esc to pause</p>
+            <button id="enter" disabled>Enter the hall</button>
+            <p id="status" role="status"></p>
+        </section>
+    </div>
+    <div id="notice" role="status"></div>
+    <script src="../../assets/vendor/three-r128/three.min.js"></script>
+    <script src="../../assets/gameConfig.js"></script>
+    <script src="../../js/controls.js"></script>
+    <script src="../../js/Wall.js"></script>
+    <script src="../../js/SchoolDefinition.js"></script>
+    <script src="../../js/Level.js"></script>
+    <script src="../../js/Player.js"></script>
+    <script src="Threshold.js"></script>
+    <script src="ThresholdPlayer.js"></script>
+    <script src="ApertureRenderer.js"></script>
+    <script src="FixtureSpaces.js"></script>
+    <script src="fixture.js"></script>
+</body>
+</html>

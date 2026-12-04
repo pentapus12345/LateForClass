@@ -8,6 +8,11 @@ file paths and test status from the time of the change.
 
 ## [Unreleased]
 
+### 2026-12-04 — Prove the SHORT WAY in a standalone fixture
+
+- Added a playable seven-metre passage linking the north and east mouths of one test hall. Reciprocal crossings preserve walking and camera orientation, and both mouths show live views of their destinations.
+- Added focused movement and Chrome regressions, seam screenshots and render measurements. The fixture stays off the campaign startup path. [Gate B verification](docs/short-way-gate-b-technical-spec.md#10-gate-b-implementation-and-verification-record)
+
 ### 2026-12-01 — Check the four-class day startup in Chrome
 
 - Matched the browser test page's SchoolDay script revision to the game page and added a regression that opens the normal four-class URL and checks the Mathematics announcement. The existing game-page revision loaded the current script on both fresh and cached Chrome visits.
