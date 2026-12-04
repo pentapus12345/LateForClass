@@ -40,7 +40,7 @@ class GameUI {
         this.destinationNumber = destinationNumber;
         if (schedule) {
             this.document.getElementById('schedule-class-name').textContent = schedule.className;
-            this.document.getElementById('schedule-room').textContent = `Room ${this.destinationNumber}`;
+            this.document.getElementById('schedule-room').textContent = schedule.destinationLabel ?? `Room ${this.destinationNumber}`;
             const startTime = this.document.getElementById('schedule-start-time');
             startTime.textContent = schedule.startTime;
             startTime.dateTime = schedule.startTime;
@@ -122,7 +122,7 @@ class GameUI {
             this.startButton.textContent = 'Restart Day';
         } else if (phase === 'late') {
             this.screenTitle.textContent = 'You’re Late!';
-            this.screenMessage.textContent = `${schedule.className} started at ${schedule.startTime} in Room ${this.destinationNumber}.`;
+            this.screenMessage.textContent = `${schedule.className} started at ${schedule.startTime} in ${schedule.destinationLabel ?? `Room ${this.destinationNumber}`}.`;
             this.startButton.textContent = day ? `Retry ${day.className}` : 'Retry';
         } else if (phase === 'arrived') {
             this.screenTitle.textContent = 'You made it to class!';
@@ -142,7 +142,7 @@ class GameUI {
         } else {
             this.screenTitle.textContent = day ? 'School Day' : this.introTitle;
             this.screenMessage.textContent = day
-                ? `Next class is ${schedule.className} in Room ${this.destinationNumber}.` : this.introMessage;
+                ? `Next class is ${schedule.className} in ${schedule.destinationLabel ?? `Room ${this.destinationNumber}`}.` : this.introMessage;
             this.startButton.textContent = schedule ? 'Begin Journey' : 'Start Game';
         }
     }
@@ -154,7 +154,7 @@ class GameUI {
         if (lesson) {
             const { schedule, roomNumber } = lesson;
             this.document.getElementById('announcement-class').textContent = schedule.className;
-            this.document.getElementById('announcement-room').textContent = schedule.announcementRoom ?? `Room ${roomNumber}`;
+            this.document.getElementById('announcement-room').textContent = schedule.announcementRoom ?? schedule.destinationLabel ?? `Room ${roomNumber}`;
             this.document.getElementById('announcement-bell').textContent = `Be seated before ${schedule.startTime}`;
         }
     }
@@ -165,7 +165,7 @@ class GameUI {
         this.dayLessons.replaceChildren(...lessons.map(({ schedule, roomNumber, status }) => {
             const item = this.document.createElement('li');
             item.className = status;
-            item.textContent = `${schedule.startTime} · ${schedule.className} · ${roomNumber} · ${labels[status]}`;
+            item.textContent = `${schedule.startTime} · ${schedule.className} · ${schedule.destinationLabel ?? roomNumber} · ${labels[status]}`;
             return item;
         }));
     }

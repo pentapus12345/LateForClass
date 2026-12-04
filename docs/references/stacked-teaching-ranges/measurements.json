@@ -1,0 +1,827 @@
+{
+  "scope": "Chrome 158, Apple M5 Pro, ANGLE Metal, viewport 1920\u00d71080. Cold network at 25 Mbit/s and 40 ms latency.",
+  "baseline": {
+    "commit": "3c37948",
+    "startupBodyBytes": 8402369
+  },
+  "walkthrough": {
+    "presentation": {
+      "count": 4634,
+      "maxMs": 34.627,
+      "p95Ms": 17.786
+    },
+    "startup": {
+      "ready": 3145.399999976158,
+      "bytes": 8603195,
+      "models": 6272916,
+      "js": 116239,
+      "manifest": 220378,
+      "indexEntry": 41041,
+      "navBytes": 18108
+    },
+    "bootResources": {
+      "geometryBytes": 2997902,
+      "textureBytes": 54354852,
+      "liveObjects": 987,
+      "liveGeometry": 699,
+      "liveTextures": 90,
+      "templates": 18,
+      "colliders": 375,
+      "fixtures": 0,
+      "shadows": 0,
+      "renderer": {
+        "geometries": 309,
+        "textures": 89
+      },
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Pro, Unspecified Version)",
+      "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "canvas": [
+        1920,
+        1080
+      ]
+    },
+    "upstairsResources": {
+      "geometryBytes": 4419058,
+      "textureBytes": 85392792,
+      "liveObjects": 2673,
+      "liveGeometry": 1868,
+      "liveTextures": 168,
+      "templates": 19,
+      "colliders": 952,
+      "fixtures": 0,
+      "shadows": 0,
+      "renderer": {
+        "geometries": 916,
+        "textures": 168
+      },
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Pro, Unspecified Version)",
+      "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "canvas": [
+        1920,
+        1080
+      ]
+    },
+    "retiredResources": {
+      "geometryBytes": 3825318,
+      "textureBytes": 57664396,
+      "liveObjects": 987,
+      "liveGeometry": 699,
+      "liveTextures": 90,
+      "templates": 19,
+      "colliders": 375,
+      "fixtures": 0,
+      "shadows": 0,
+      "renderer": {
+        "geometries": 361,
+        "textures": 100
+      },
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Pro, Unspecified Version)",
+      "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "canvas": [
+        1920,
+        1080
+      ]
+    },
+    "returnedResources": {
+      "geometryBytes": 4419058,
+      "textureBytes": 85392792,
+      "liveObjects": 2673,
+      "liveGeometry": 1868,
+      "liveTextures": 168,
+      "templates": 19,
+      "colliders": 952,
+      "fixtures": 0,
+      "shadows": 0,
+      "renderer": {
+        "geometries": 916,
+        "textures": 168
+      },
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Pro, Unspecified Version)",
+      "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "canvas": [
+        1920,
+        1080
+      ]
+    },
+    "afterColdRoute": {
+      "holds": 0,
+      "peakAreas": 6,
+      "walked": 317.85959999942844,
+      "max": 16.80000000000291,
+      "p95": 16.700000000004366,
+      "activation": [
+        {
+          "id": "east-range",
+          "time": 7003.200000047684,
+          "ms": 376,
+          "maxFrame": 16.800000000000182
+        },
+        {
+          "id": "library-gallery",
+          "time": 12487,
+          "ms": 10.100000023841858,
+          "maxFrame": 16.80000000000109
+        },
+        {
+          "id": "gatehouse",
+          "time": 15418.600000023842,
+          "ms": 8.600000023841858,
+          "maxFrame": 16.80000000000109
+        },
+        {
+          "id": "gatehouse",
+          "time": 18669,
+          "ms": 9.100000023841858,
+          "maxFrame": 16.799999999999272
+        },
+        {
+          "id": "north-teaching",
+          "time": 19951.299999952316,
+          "ms": 8.799999952316284,
+          "maxFrame": 16.80000000000291
+        },
+        {
+          "id": "book-passage",
+          "time": 20447.399999976158,
+          "ms": 4.199999928474426,
+          "maxFrame": 16.80000000000291
+        },
+        {
+          "id": "north-teaching",
+          "time": 25850.700000047684,
+          "ms": 7.5,
+          "maxFrame": 16.80000000000291
+        },
+        {
+          "id": "book-passage",
+          "time": 26348.399999976158,
+          "ms": 5.299999952316284,
+          "maxFrame": 16.80000000000291
+        },
+        {
+          "id": "north-teaching",
+          "time": 30883.299999952316,
+          "ms": 7,
+          "maxFrame": 16.799999999999272
+        },
+        {
+          "id": "book-passage",
+          "time": 31377.899999976158,
+          "ms": 1.7999999523162842,
+          "maxFrame": 16.799999999999272
+        },
+        {
+          "id": "gatehouse",
+          "time": 35617.799999952316,
+          "ms": 9,
+          "maxFrame": 16.80000000000291
+        },
+        {
+          "id": "north-teaching",
+          "time": 36512.299999952316,
+          "ms": 3.0999999046325684,
+          "maxFrame": 16.80000000000291
+        },
+        {
+          "id": "book-passage",
+          "time": 37015.700000047684,
+          "ms": 6.200000047683716,
+          "maxFrame": 16.80000000000291
+        },
+        {
+          "id": "gatehouse",
+          "time": 39136,
+          "ms": 10.200000047683716,
+          "maxFrame": 16.80000000000291
+        },
+        {
+          "id": "gatehouse",
+          "time": 42667.200000047684,
+          "ms": 8.700000047683716,
+          "maxFrame": 16.80000000000291
+        },
+        {
+          "id": "gatehouse",
+          "time": 47285.5,
+          "ms": 9.899999976158142,
+          "maxFrame": 16.80000000000291
+        }
+      ],
+      "result": ""
+    },
+    "fullTiming": {
+      "holds": 0,
+      "peakAreas": 6,
+      "walked": 450.64859999942956,
+      "max": 16.80000000000291,
+      "p95": 16.70000000001164,
+      "activation": [
+        {
+          "id": "east-range",
+          "time": 7003.200000047684,
+          "ms": 376,
+          "maxFrame": 16.800000000000182
+        },
+        {
+          "id": "library-gallery",
+          "time": 12487,
+          "ms": 10.100000023841858,
+          "maxFrame": 16.80000000000109
+        },
+        {
+          "id": "gatehouse",
+          "time": 15418.600000023842,
+          "ms": 8.600000023841858,
+          "maxFrame": 16.80000000000109
+        },
+        {
+          "id": "gatehouse",
+          "time": 18669,
+          "ms": 9.100000023841858,
+          "maxFrame": 16.799999999999272
+        },
+        {
+          "id": "north-teaching",
+          "time": 19951.299999952316,
+          "ms": 8.799999952316284,
+          "maxFrame": 16.80000000000291
+        },
+        {
+          "id": "book-passage",
+          "time": 20447.399999976158,
+          "ms": 4.199999928474426,
+          "maxFrame": 16.80000000000291
+        },
+        {
+          "id": "north-teaching",
+          "time": 25850.700000047684,
+          "ms": 7.5,
+          "maxFrame": 16.80000000000291
+        },
+        {
+          "id": "book-passage",
+          "time": 26348.399999976158,
+          "ms": 5.299999952316284,
+          "maxFrame": 16.80000000000291
+        },
+        {
+          "id": "north-teaching",
+          "time": 30883.299999952316,
+          "ms": 7,
+          "maxFrame": 16.799999999999272
+        },
+        {
+          "id": "book-passage",
+          "time": 31377.899999976158,
+          "ms": 1.7999999523162842,
+          "maxFrame": 16.799999999999272
+        },
+        {
+          "id": "gatehouse",
+          "time": 35617.799999952316,
+          "ms": 9,
+          "maxFrame": 16.80000000000291
+        },
+        {
+          "id": "north-teaching",
+          "time": 36512.299999952316,
+          "ms": 3.0999999046325684,
+          "maxFrame": 16.80000000000291
+        },
+        {
+          "id": "book-passage",
+          "time": 37015.700000047684,
+          "ms": 6.200000047683716,
+          "maxFrame": 16.80000000000291
+        },
+        {
+          "id": "gatehouse",
+          "time": 39136,
+          "ms": 10.200000047683716,
+          "maxFrame": 16.80000000000291
+        },
+        {
+          "id": "gatehouse",
+          "time": 42667.200000047684,
+          "ms": 8.700000047683716,
+          "maxFrame": 16.80000000000291
+        },
+        {
+          "id": "gatehouse",
+          "time": 47285.5,
+          "ms": 9.899999976158142,
+          "maxFrame": 16.80000000000291
+        },
+        {
+          "id": "east-range",
+          "time": 61054.60000002384,
+          "ms": 12.800000071525574,
+          "maxFrame": 16.799999999995634
+        },
+        {
+          "id": "library-gallery",
+          "time": 66867.70000004768,
+          "ms": 9.600000023841858,
+          "maxFrame": 16.80000000000291
+        },
+        {
+          "id": "gatehouse",
+          "time": 69811.20000004768,
+          "ms": 4.100000023841858,
+          "maxFrame": 16.80000000000291
+        },
+        {
+          "id": "gatehouse",
+          "time": 73062.89999997616,
+          "ms": 5.100000023841858,
+          "maxFrame": 16.80000000000291
+        },
+        {
+          "id": "north-teaching",
+          "time": 74348,
+          "ms": 6.899999976158142,
+          "maxFrame": 16.80000000000291
+        },
+        {
+          "id": "book-passage",
+          "time": 74844.79999995232,
+          "ms": 3.799999952316284,
+          "maxFrame": 16.80000000000291
+        },
+        {
+          "id": "north-teaching",
+          "time": 77948.29999995232,
+          "ms": 7.799999952316284,
+          "maxFrame": 16.80000000000291
+        },
+        {
+          "id": "book-passage",
+          "time": 78445.70000004768,
+          "ms": 4.800000071525574,
+          "maxFrame": 16.80000000000291
+        }
+      ],
+      "result": ""
+    },
+    "effects": {
+      "startupLinks": [
+        {
+          "start": 3041.2000000476837,
+          "ms": 0
+        },
+        {
+          "start": 3047.7999999523163,
+          "ms": 0
+        },
+        {
+          "start": 3054.2000000476837,
+          "ms": 0
+        },
+        {
+          "start": 3066.600000023842,
+          "ms": 0
+        },
+        {
+          "start": 3101.7000000476837,
+          "ms": 0
+        },
+        {
+          "start": 3119.7000000476837,
+          "ms": 0
+        },
+        {
+          "start": 3129.7000000476837,
+          "ms": 0
+        }
+      ],
+      "routeLinks": [],
+      "holds": 0,
+      "peakAreas": 6,
+      "active": [
+        "west-cloister",
+        "east-range",
+        "library-gallery",
+        "gatehouse",
+        "north-teaching",
+        "book-passage"
+      ],
+      "renderer": 7
+    }
+  },
+  "standalone": {
+    "results": [
+      {
+        "route": "math-cloister",
+        "startup": {
+          "ready": 3150.5,
+          "bytes": 8603195,
+          "models": 6272916,
+          "js": 116239,
+          "manifest": 220378,
+          "indexEntry": 41041,
+          "navBytes": 18108
+        },
+        "activeMs": 15464.899999976158,
+        "timing": {
+          "holds": 0,
+          "peakAreas": 4,
+          "walked": 92.69520000028628,
+          "max": 16.80000000000291,
+          "p95": 16.700000000000728,
+          "activation": [
+            {
+              "id": "east-range",
+              "time": 6613.099999904633,
+              "ms": 23.699999928474426,
+              "maxFrame": 16.800000000000182
+            },
+            {
+              "id": "library-gallery",
+              "time": 12429.399999976158,
+              "ms": 6.800000071525574,
+              "maxFrame": 16.799999999999272
+            },
+            {
+              "id": "gatehouse",
+              "time": 15345.699999928474,
+              "ms": 6.600000023841858,
+              "maxFrame": 16.80000000000109
+            }
+          ],
+          "result": "08:30"
+        }
+      },
+      {
+        "route": "math-scholars",
+        "startup": {
+          "ready": 3171.2000000476837,
+          "bytes": 8602860,
+          "models": 6272916,
+          "js": 116239,
+          "manifest": 220378,
+          "indexEntry": 41041,
+          "navBytes": 18108
+        },
+        "activeMs": 19116.300000071526,
+        "timing": {
+          "holds": 0,
+          "peakAreas": 4,
+          "walked": 114.59760000085913,
+          "max": 16.80000000000291,
+          "p95": 16.700000000000728,
+          "activation": [
+            {
+              "id": "east-range",
+              "time": 10868,
+              "ms": 23.700000047683716,
+              "maxFrame": 16.80000000000109
+            },
+            {
+              "id": "west-cloister",
+              "time": 17181.700000047684,
+              "ms": 4.400000095367432,
+              "maxFrame": 16.799999999999272
+            },
+            {
+              "id": "library-gallery",
+              "time": 18515.399999976158,
+              "ms": 4.699999928474426,
+              "maxFrame": 16.80000000000291
+            }
+          ],
+          "result": "08:34"
+        }
+      },
+      {
+        "route": "latin",
+        "startup": {
+          "ready": 3158.399999976158,
+          "bytes": 8602860,
+          "models": 6272916,
+          "js": 116239,
+          "manifest": 220378,
+          "indexEntry": 41041,
+          "navBytes": 18108
+        },
+        "activeMs": 28432,
+        "timing": {
+          "holds": 0,
+          "peakAreas": 7,
+          "walked": 170.5920000000006,
+          "max": 16.80000000000291,
+          "p95": 16.700000000000728,
+          "activation": [
+            {
+              "id": "east-range",
+              "time": 6968.899999976158,
+              "ms": 368.7000000476837,
+              "maxFrame": 16.800000000000182
+            },
+            {
+              "id": "library-gallery",
+              "time": 12426.899999976158,
+              "ms": 10.200000047683716,
+              "maxFrame": 16.80000000000109
+            },
+            {
+              "id": "gatehouse",
+              "time": 15340.899999976158,
+              "ms": 7.799999952316284,
+              "maxFrame": 16.80000000000109
+            },
+            {
+              "id": "gatehouse",
+              "time": 18590.600000023842,
+              "ms": 7.5,
+              "maxFrame": 16.80000000000291
+            },
+            {
+              "id": "north-teaching",
+              "time": 19694.5,
+              "ms": 11.300000071525574,
+              "maxFrame": 16.799999999999272
+            },
+            {
+              "id": "book-passage",
+              "time": 20189.199999928474,
+              "ms": 6.099999904632568,
+              "maxFrame": 16.799999999999272
+            },
+            {
+              "id": "upper-schools",
+              "time": 22390.899999976158,
+              "ms": 8,
+              "maxFrame": 16.80000000000291
+            },
+            {
+              "id": "lower-stores",
+              "time": 25220.699999928474,
+              "ms": 4.5,
+              "maxFrame": 16.80000000000291
+            },
+            {
+              "id": "upper-schools",
+              "time": 28741.100000023842,
+              "ms": 8.200000047683716,
+              "maxFrame": 16.799999999999272
+            }
+          ],
+          "result": "09:58"
+        }
+      }
+    ],
+    "cacheVisits": [
+      {
+        "readyMs": 352.60000002384186,
+        "transfer": 1200,
+        "hits": 34
+      },
+      {
+        "readyMs": 299,
+        "transfer": 600,
+        "hits": 36
+      }
+    ]
+  },
+  "fourClassDay": {
+    "Mathematics": {
+      "activeMs": 15532.5,
+      "distance": 92.76559833694502,
+      "holdSamples": 0,
+      "activations": [
+        {
+          "id": "east-range",
+          "time": 3741.0999999046326,
+          "ms": 13.299999952316284
+        },
+        {
+          "id": "library-gallery",
+          "time": 9565,
+          "ms": 4.600000023841858
+        },
+        {
+          "id": "gatehouse",
+          "time": 12502.399999976158,
+          "ms": 8.5
+        }
+      ],
+      "max": 16.80000000000109,
+      "p95": 16.700000000000728,
+      "active": [
+        "west-cloister",
+        "east-range",
+        "library-gallery"
+      ],
+      "peakAreas": 4,
+      "cached": 19,
+      "renderer": {
+        "geometries": 600,
+        "textures": 124
+      },
+      "position": [
+        25.999910269562715,
+        0,
+        38.89926388386623
+      ],
+      "arrived": "ER-G-01"
+    },
+    "Latin": {
+      "activeMs": 14416.199999928474,
+      "distance": 86.49719999957331,
+      "holdSamples": 0,
+      "activations": [
+        {
+          "id": "gatehouse",
+          "time": 17218.199999928474,
+          "ms": 7.699999928474426
+        },
+        {
+          "id": "north-teaching",
+          "time": 18321.799999952316,
+          "ms": 10.899999976158142
+        },
+        {
+          "id": "book-passage",
+          "time": 18813.899999976158,
+          "ms": 3.399999976158142
+        },
+        {
+          "id": "upper-schools",
+          "time": 21003.299999952316,
+          "ms": 9.5
+        },
+        {
+          "id": "lower-stores",
+          "time": 23831.599999904633,
+          "ms": 4.5
+        },
+        {
+          "id": "upper-schools",
+          "time": 27385,
+          "ms": 7.700000047683716
+        }
+      ],
+      "max": 16.80000000000291,
+      "p95": 16.799999999999272,
+      "active": [
+        "west-cloister",
+        "east-range",
+        "library-gallery",
+        "north-teaching",
+        "book-passage",
+        "upper-schools"
+      ],
+      "peakAreas": 7,
+      "cached": 19,
+      "renderer": {
+        "geometries": 1038,
+        "textures": 162
+      },
+      "position": [
+        60.40305655903441,
+        0,
+        77.00212056417051
+      ],
+      "arrived": "north-latin"
+    },
+    "English Composition": {
+      "activeMs": 27332.300000071526,
+      "distance": 163.99380000042774,
+      "holdSamples": 0,
+      "activations": [
+        {
+          "id": "lower-stores",
+          "time": 34498.199999928474,
+          "ms": 4.5
+        },
+        {
+          "id": "upper-schools",
+          "time": 34783,
+          "ms": 6
+        },
+        {
+          "id": "gatehouse",
+          "time": 41100.299999952316,
+          "ms": 6.700000047683716
+        },
+        {
+          "id": "gatehouse",
+          "time": 44635.699999928474,
+          "ms": 8.899999976158142
+        }
+      ],
+      "max": 16.80000000000291,
+      "p95": 16.799999999995634,
+      "active": [
+        "gatehouse"
+      ],
+      "peakAreas": 7,
+      "cached": 19,
+      "renderer": {
+        "geometries": 315,
+        "textures": 96
+      },
+      "position": [
+        -17.612530555992087,
+        0,
+        15.998977079283343
+      ],
+      "arrived": "GH-G-02"
+    },
+    "Cartography 600 ms render stall": {
+      "remaining": 199.10000002384186,
+      "phase": "running"
+    },
+    "Cartography public": {
+      "activeMs": 32248,
+      "distance": 188.6646000001454,
+      "holdSamples": 0,
+      "activations": [
+        {
+          "id": "east-range",
+          "time": 63039.199999928474,
+          "ms": 13
+        },
+        {
+          "id": "west-cloister",
+          "time": 69366.5,
+          "ms": 7.400000095367432
+        },
+        {
+          "id": "library-gallery",
+          "time": 70698.5,
+          "ms": 6
+        },
+        {
+          "id": "gatehouse",
+          "time": 74464.89999997616,
+          "ms": 6
+        },
+        {
+          "id": "north-teaching",
+          "time": 75564,
+          "ms": 5.700000047683716
+        },
+        {
+          "id": "book-passage",
+          "time": 76064.19999992847,
+          "ms": 5.299999952316284
+        },
+        {
+          "id": "upper-schools",
+          "time": 78249.09999990463,
+          "ms": 6.899999976158142
+        },
+        {
+          "id": "lower-stores",
+          "time": 81078.89999997616,
+          "ms": 4.100000023841858
+        },
+        {
+          "id": "upper-schools",
+          "time": 84599.39999997616,
+          "ms": 7.300000071525574
+        }
+      ],
+      "max": 16.80000000000291,
+      "p95": 16.70000000001164,
+      "active": [
+        "north-teaching",
+        "book-passage",
+        "upper-schools"
+      ],
+      "peakAreas": 7,
+      "cached": 19,
+      "renderer": {
+        "geometries": 584,
+        "textures": 116
+      },
+      "position": [
+        62.994371623827114,
+        3.24,
+        100.24691578132169
+      ],
+      "arrived": "upper-cartography"
+    }
+  },
+  "visibility": {
+    "setup": {
+      "ids": [
+        "gatehouse",
+        "west-cloister",
+        "east-range",
+        "library-gallery",
+        "north-teaching",
+        "book-passage",
+        "lower-stores",
+        "upper-schools"
+      ],
+      "n": 1579
+    },
+    "found": []
+  },
+  "glbBytes": {
+    "exterior": 673580,
+    "interiors": 578424
+  }
+}

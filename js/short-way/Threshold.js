@@ -50,3 +50,33 @@ class Threshold {
                 .addScaledVector(this.up, top * this.height));
     }
 }
+
+// Called by Player's existing axis sweep. The active collision space changes
+// before we spend the part of the stride left over beyond the plane.
+function moveThroughThreshold(link, player, axis, distance, collision) {
+    const { playerRadius, playerHeight } = player.config;
+    const start = player.position;
+    const end = start.clone();
+    end[axis] += distance;
+    for (const mouth of link.space.mouths) {
+        const hit = mouth.crossing(start, end, playerRadius, playerHeight);
+        if (!hit || collision.isBlocked(hit.point, playerRadius, playerHeight)) {
+            continue;
+        }
+        const arrival = mouth.mapPoint(hit.point);
+        if (mouth.destination.space.level.isBlocked(arrival, playerRadius, playerHeight)) {
+            player.velocity[axis] = 0;
+            return 0;
+        }
+        link.space = mouth.destination.space;
+        start.copy(arrival);
+        player.velocity.copy(mouth.mapDirection(player.velocity));
+        player.turnCamera(mouth.yaw, 0);
+        const remainder = mouth.mapDirection(end.sub(hit.point));
+        // One physics substep cannot span the distance between two mouths.
+        player.moveAlongAxis('x', remainder.x, collision, false);
+        player.moveAlongAxis('z', remainder.z, collision, false);
+        return mouth.yaw;
+    }
+    return null;
+}

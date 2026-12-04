@@ -8,10 +8,30 @@ file paths and test status from the time of the change.
 
 ## [Unreleased]
 
+### 2026-12-04 — Add Applied Maintenance as the fifth class
+
+- Made the Great Hall Utility Closet the fifth timed destination. The journey begins in Cartography at 13:45 and uses a measured provisional 14:19 bell. Verified the complete day, fifth-leg timeout and retry, and Restart Day.
+- Fitted open stone arches at the Great Hall entrances, set LONG WAY beside the existing SHORT WAY, and built the ordinary service route and closet. Verified both directions of SHORT WAY, streaming re-entry, and the route signs. [Implementation, timings, and captures](docs/applied-maintenance-implementation.md)
+
+### 2026-12-04 — Connect the Great Hall through SHORT WAY
+
+- Opened the north and east bays with matched oak doors and signs. A seven-metre local passage reuses the fixture's reciprocal crossing and aperture rendering. Both ends share the existing streamed Great Hall and its door state.
+- Prefetched both approaches before crossing and increased portal depth precision to correct striping on distant hall trim. Verified both directions, six reversals, streaming re-entry, the four-class day, and 146 Node and 117 Chrome tests. Cold startup remains above budget. [As-built record and verification](docs/short-way-gate-c-integration.md#8-as-built-and-verification)
+
 ### 2026-12-04 — Prove the SHORT WAY in a standalone fixture
 
 - Added a playable seven-metre passage linking the north and east mouths of one test hall. Reciprocal crossings preserve walking and camera orientation, and both mouths show live views of their destinations.
 - Added focused movement and Chrome regressions, seam screenshots and render measurements. The fixture stays off the campaign startup path. [Gate B verification](docs/short-way-gate-b-technical-spec.md#10-gate-b-implementation-and-verification-record)
+
+### 2026-12-04 — Build the conventional Great Hall for Gate A review
+
+- Added the streamed Great Hall, with a timber roof, raised dais, refectory furniture and two fitted ground-floor entrances from West Walk and Book Passage. The future Short Way and First Court approaches remain sealed.
+- Added regression coverage for both doorways, dais collision, sightline residency and door state on re-entry. Recorded desktop Chrome routes, startup performance and matched images. The original startup budget remains open. [Construction and verification](docs/great-hall-gate-a-construction.md#8-gate-a-implementation-and-verification-record)
+
+### 2026-12-04 — Fit three usable floors into the East Range for Gate A review
+
+- Added the Public East Stair and stacked classrooms 125 and 225 above the east end of the existing range. Fitted the window bays, roof, floor edges, joinery and furnishings around the original Mathematics room and lookout.
+- Updated the south-porch prefetch and sightline coverage for the taller range. Added regression coverage for ascent, descent, room entry, glazing, the stairwell parapet and the upper-floor views. The cold startup budget remains open. [Survey, measurements and screenshots](docs/milestone-24-stacked-teaching-ranges.md#9-gate-a-implementation-record)
 
 ### 2026-12-01 — Check the four-class day startup in Chrome
 

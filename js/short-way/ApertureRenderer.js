@@ -5,11 +5,18 @@ const APERTURE_DEPTH = 3;
 class ApertureRenderer {
     constructor(renderer, spaces) {
         this.renderer = renderer;
+        this.spaces = spaces;
         this.size = new THREE.Vector2();
+        // The default r128 renderbuffer uses 16-bit depth. At the seam's
+        // short near plane that loses the separation between distant trims.
+        const depthTextureSupported = renderer.capabilities.isWebGL2 ||
+            renderer.extensions.has('WEBGL_depth_texture');
         this.layers = Array.from({ length: APERTURE_DEPTH }, () => ({
             camera: new THREE.PerspectiveCamera(),
             targets: [0, 1].map(() => new THREE.WebGLRenderTarget(1, 1, {
-                minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter
+                minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter,
+                depthTexture: depthTextureSupported
+                    ? new THREE.DepthTexture(1, 1, THREE.UnsignedIntType) : null
             }))
         }));
         for (const space of spaces) {
@@ -72,6 +79,20 @@ class ApertureRenderer {
         }
     }
 
+    dispose() {
+        for (const { targets } of this.layers) {
+            targets.forEach(target => target.dispose());
+        }
+        for (const { scene, mouths } of this.spaces) {
+            for (const { surface, nearSurface } of mouths) {
+                scene.remove(surface, nearSurface);
+                surface.geometry.dispose();
+                nearSurface.geometry.dispose();
+                surface.material.dispose();
+            }
+        }
+    }
+
     resize() {
         this.renderer.getDrawingBufferSize(this.size);
         const scale = Math.min(1, 960 / this.size.x, 720 / this.size.y);
@@ -86,8 +107,16 @@ class ApertureRenderer {
     render(space, camera) {
         this.passes = 0;
         this.depthLimited = 0;
+        this.resize();
         this.renderer.info.reset();
-        this.draw(space, camera, camera.projectionMatrix, null, null, [-1, 1, -1, 1], 0);
+        const clippingPlanes = this.renderer.clippingPlanes;
+        const renderTarget = this.renderer.getRenderTarget();
+        try {
+            this.draw(space, camera, camera.projectionMatrix, null, null, [-1, 1, -1, 1], 0);
+        } finally {
+            this.renderer.clippingPlanes = clippingPlanes;
+            this.renderer.setRenderTarget(renderTarget);
+        }
     }
 
     draw(space, camera, projection, target, entrance, bounds, depth) {

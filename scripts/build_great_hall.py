@@ -1,0 +1,295 @@
+"""Export the Great Hall roof, fitted openings and joinery as one streamed asset."""
+
+import json
+from math import cos, hypot, pi, sin, sqrt
+from pathlib import Path
+import sys
+from tempfile import TemporaryDirectory
+
+import bpy
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.dont_write_bytecode = True
+from architectural_finishes import (
+    FIRST_COURT_MANIFEST, OAK_CAP, finish_source, panelled_walls, platform_edge,
+    reuse_wall_material, scholars_materials,
+)
+from build_library_court import Finish, door_leaf, solid_material
+from build_vaulted_bays import OUTPUT
+
+
+def roof_and_trusses(f):
+    # World positions in metres. Blender uses negative world Z for its Y axis.
+    south, middle, north = 27, 35.75, 44.5
+    eaves, ridge = 7.0, 10.2
+    for a, b, height_a, height_b, overhang_a, overhang_b in (
+        (south, middle, eaves, ridge, south - .35, middle),
+        (middle, north, ridge, eaves, middle, north + .35),
+    ):
+        for finish, left, right, start, end, rise in (
+            ('roof', 51.72, 76.28, overhang_a, overhang_b, 0),
+            ('soffit', 52, 76, a, b, -.14),
+        ):
+            points = [(left, -start, height_a + rise), (left, -end, height_b + rise),
+                      (right, -end, height_b + rise), (right, -start, height_a + rise)]
+            uv = [(x / 2.4, -z / 1.6) for x, z, _ in points]
+            if finish == 'soffit':
+                points.reverse()
+                uv.reverse()
+            f.mesh(finish).quad(points, uv)
+    for side, x in ((-1, 52), (1, 76)):
+        for a, b, height_a, height_b in ((south, middle, 7, 10.2), (middle, north, 10.2, 7)):
+            points = [(x, -a, 6.995), (x, -b, 6.995),
+                      (x, -b, height_b - .01), (x, -a, height_a - .01)]
+            uv = [(-z / 2.4, y / 1.6) for _, z, y in points]
+            if side > 0:
+                points.reverse()
+                uv.reverse()
+            for plane, reverse in ((x, False), (x - .36 * side, True)):
+                vertices = [(plane, z, y) for _, z, y in points]
+                f.mesh('cut').quad(vertices[::-1] if reverse else vertices, uv[::-1] if reverse else uv)
+    for z in (26.68, 44.78):
+        f.box('trim', 51.72, 76.28, 6.81, 7.01, z - .057, z + .057)
+    f.box('trim', 51.72, 76.28, 10.06, 10.21, 35.67, 35.83)
+
+    def timber(x, a, b, thickness, width):
+        z, y = a
+        end_z, end_y = b
+        dz, dy = end_z - z, end_y - y
+        length = hypot(dz, dy)
+        oz, oy = -dy / length * thickness / 2, dz / length * thickness / 2
+        corners = [(z + oz, y + oy), (z - oz, y - oy),
+                   (end_z - oz, end_y - oy), (end_z + oz, end_y + oy)]
+        low = [(x - width / 2, -pz, py) for pz, py in corners]
+        high = [(x + width / 2, -pz, py) for pz, py in corners]
+        faces = [low[::-1], high]
+        for i in range(4):
+            j = (i + 1) % 4
+            faces.append([low[i], low[j], high[j], high[i]])
+        for face in faces:
+            f.mesh('trim').quad(face, [(pz / 2, (py + px) / 1.4) for px, pz, py in face])
+
+    for x in (55.3, 61.15, 66.85, 73.65):
+        for edge, inward in ((27.36, 1), (44.14, -1)):
+            post = edge + .24 * inward
+            tip = edge + 2.22 * inward
+            f.box('cut', x - .28, x + .28, 5.15, 5.46, post - .26, post + .26)
+            timber(x, (post, 5.41), (post, 7.02), .23, .31)
+            timber(x, (post, 6.42), (tip, 6.42), .27, .33)
+            timber(x, (post, 5.61), (tip, 6.42), .19, .29)
+            timber(x, (tip, 6.42), (tip, 7.62), .20, .28)
+            timber(x, (tip, 7.02), (middle, 8.90), .23, .28)
+            timber(x, (edge, 6.83), (middle, 10.05), .23, .30)
+        timber(x, (middle, 8.87), (middle, 10.04), .20, .24)
+    for z,y in ((27.48,6.77),(30.13,7.92),(33,8.96),(35.75,10.01),
+                (38.50,8.96),(41.37,7.92),(44.02,6.77)):
+        f.box('trim', 52.22, 75.78, y-.16, y, z-.075, z+.075)
+
+
+def glazing(f, wall):
+    cut = wall['windowOpening']
+    axis = cut['axis']
+    center, radius = cut['center'], cut['width'] / 2
+    low, high = cut['bottom'], cut['bottom'] + cut['height']
+    plane = wall[axis]
+    # Court-facing lights use the manifest's transparent collision panes.
+    clear_view = axis == 'z' and wall['z'] > 40
+    for i in range(3):
+        a, b = center - radius + i * 2 * radius / 3, center - radius + (i+1) * 2 * radius / 3
+        for j in range(0 if clear_view else 3):
+            bottom, top = low + j * (high-low) / 3, low + (j+1) * (high-low) / 3
+            if axis == 'z':
+                f.box(('glassLight','glassShade')[(i+j) % 2], a+.015,b-.015,bottom+.016,top-.016,plane-.022,plane+.022)
+            else:
+                f.box(('glassLight','glassShade')[(i+j) % 2], plane-.022,plane+.022,bottom+.016,top-.016,a+.015,b-.015)
+        if i:
+            if axis == 'z':
+                f.box('cut',a-.037,a+.037,low,high,plane-.075,plane+.075)
+            else:
+                f.box('cut',plane-.075,plane+.075,low,high,a-.037,a+.037)
+    for fraction in (1/3, 2/3):
+        bar = low + fraction * (high-low)
+        if axis == 'z':
+            f.box('cut',center-radius,center+radius,bar-.039,bar+.039,plane-.08,plane+.08)
+        else:
+            f.box('cut',plane-.08,plane+.08,bar-.039,bar+.039,center-radius,center+radius)
+
+
+def furniture(f, platform):
+    name, y, height = (platform[key] for key in ('name','y','height'))
+    a,b = (platform_edge(platform,'x',side) for side in (-1,1))
+    c,d = (platform_edge(platform,'z',side) for side in (-1,1))
+    top = y+height
+    apron = .085 if 'bench' in name else .14
+    f.box('oak',a,b,top-.06,top,c,d,.95)
+    f.box('trim',a+.055,b-.055,top-apron,top-.06,c+.065,d-.065)
+    for x in (a+.13,b-.13):
+        for z in (c+.09,d-.09):
+            f.box('trim',x-.055,x+.055,y,top-.06,z-.05,z+.05)
+
+
+def arch(f, wall):
+    """Draw the same elliptical head sampled by Level's collision bands."""
+    opening = wall['windowOpening']
+    axis, center = opening['axis'], opening['center']
+    half = opening['width'] / 2
+    top, spring = opening['height'], wall['archSpring']
+    axis_width = wall['width' if axis == 'x' else 'depth']
+    inner, outer = wall[axis] - axis_width / 2, wall[axis] + axis_width / 2
+    # Let the casing sit proud of the stone faces, keeping the space
+    # between the actual opening edges free.
+    inner, outer = inner - .05, outer + .05
+    ring_width = .142
+
+    def vertex(u, y, plane):
+        return (u, -plane, y) if axis == 'z' else (plane, -u, y)
+
+    def quad(profile, reverse=False, reveal=False):
+        coords = [(u / 1.3, (plane if reveal else y) / 1.3) for u, y, plane in profile]
+        vertices = [vertex(u, y, plane) for u, y, plane in profile]
+        if reverse != (axis == 'x'):
+            coords.reverse()
+            vertices.reverse()
+        f.mesh('cut').quad(vertices, coords)
+
+    # Seat the lining just inside the rough opening to avoid a coplanar
+    # jamb face shared with the main ashlar wall.
+    reveal = .002
+    casing_outer = [(center-half-ring_width, center-half+reveal),
+                    (center+half-reveal, center+half+ring_width)]
+    for a, b in casing_outer:
+        if axis == 'z':
+            f.box('cut',a,b,0,spring,inner,outer)
+        else:
+            f.box('cut',inner,outer,0,spring,a,b)
+
+    profile = [(center + half*t, spring + (top-spring)*sqrt(1-t*t)) for t in
+               (i / 8 - 1 for i in range(17))]
+    for (a, low), (b, high) in zip(profile, profile[1:]):
+        for face, reverse in ((inner, True), (outer, False)):
+            quad([(a,low,face),(b,high,face),(b,top+.11,face),(a,top+.11,face)], reverse)
+        quad([(a,low,inner),(b,high,inner),(b,high,outer),(a,low,outer)], reveal=True)
+
+
+def maintenance_fittings(f):
+    for z in (17.10, 19.66):
+        f.box('trim',66.69,67.17,.05,1.67,z-.04,z+.04)
+    for y in (.43,.91,1.39):
+        f.box('oak',66.64,67.14,y,y+.06,17.08,19.70)
+    for z in (17.49,18.06,19.24):
+        f.box('iron',66.73,66.99,.49,.71,z-.145,z+.145)
+        f.box('brass',66.73,66.99,.70,.73,z-.15,z+.15)
+    f.box('iron',66.73,66.8,1.05,2.75,19.99,20.08)
+    f.box('iron',66.73,69.2,2.71,2.8,19.99,20.08)
+    for z in (19.1,19.28):
+        f.box('oak',67.04,67.08,.15,1.29,z-.016,z+.016)
+        f.box('trim',66.99,67.11,.00,.16,z-.07,z+.07)
+
+
+def hall(f, definition):
+    roof_and_trusses(f)
+    # Lead covers on the low links meet the existing walls below their rooflines.
+    f.box('roof', 49.68, 52.03, 3.358, 3.45, 44, 46.28)
+    f.box('roof', 49.66, 52.03, 3.358, 3.45, 41.52, 44)
+    for south, north, ya, yb in (
+        (44.50, 46.52, 3.38, 3.57), (46.52, 48.52, 3.57, 3.38),
+    ):
+        f.mesh('roof').quad([(62.47, -south, ya), (62.47, -north, yb),
+                             (65.53, -north, yb), (65.53, -south, ya)],
+                            [(62.47, south), (62.47, north), (65.53, north), (65.53, south)])
+    for x in (62.47, 65.53):
+        for south, north, ya, yb in ((44.50, 46.52, 3.38, 3.57), (46.52, 48.52, 3.57, 3.38)):
+            points = [(x, -south, 3.359), (x, -north, 3.359), (x, -north, yb), (x, -south, ya)]
+            uv = [(-z, y) for _, z, y in points]
+            if x > 64:
+                points.reverse()
+                uv.reverse()
+            f.mesh('roof').quad(points, uv)
+    for wall in f.walls:
+        name = wall['name']
+        if wall.get('opacity') == 0 and (' table' in name.lower() or ' bench' in name.lower()):
+            furniture(f,wall)
+        if 'windowOpening' not in wall:
+            continue
+        if 'archSpring' in wall:
+            arch(f, wall)
+        else:
+            f.opening(name,'cut',casing=.115,depth=.054)
+            if wall['windowOpening']['bottom']:
+                glazing(f,wall)
+    # The outdoor elevations read as blind masonry at these bays. The
+    # outward-only backs sit beyond the threshold clip planes.
+    for mouth in definition['shortWay']['mouths']:
+        plane = mouth['plane'] + .075
+        half, top = mouth['width'] / 2, mouth['height']
+        center = mouth['x'] if mouth['axis'] == 'z' else mouth['z']
+        profile = [(center-half,0), (center+half,0), (center+half,top), (center-half,top)]
+        points = [(u,-plane,y) if mouth['axis'] == 'z' else (plane,-u,y) for u,y in profile]
+        uv = [(u/3.2,y/2.2) for u,y in profile]
+        if mouth['axis'] == 'x':
+            points.reverse()
+            uv.reverse()
+        f.mesh('cut').quad(points, uv)
+    # Fitted oak boarding below the windows, terminating at each door.
+    runs = [
+        [(52.36,27.36),(69.64,27.36)],
+        [(72.66,27.36),(75.64,27.36),(75.64,30.383)],
+        [(75.64,32.917),(75.64,33.733)],
+        [(75.64,36.267),(75.64,44.14),(73.267,44.14)],
+        [(70.733,44.14),(65.292,44.14)],
+        [(62.708,44.14),(52.36,44.14),(52.36,43.817)],
+        [(52.36,41.583),(52.36,27.36)],
+    ]
+    for path in runs:
+        panelled_walls(f.mesh('cut'), f.mesh('oak'), f.mesh('trim'), path, OAK_CAP)
+    # A recessed hearth against the south wall and a static clock above the dais.
+    f.box('iron',70.10,72.20,.09,1.64,27.37,27.47)
+    for x in (69.92,72.38):
+        f.box('cut',x-.15,x+.15,.06,1.71,27.35,27.78)
+    f.box('cut',69.72,72.58,1.68,2.01,27.35,27.83)
+    f.box('trim',69.64,72.66,2.01,2.13,27.35,27.92)
+    center_y, center_z = 4.20, 35.1
+    for i in range(32):
+        angle, following = i*pi/16, (i+1)*pi/16
+        def point(radius, theta, x):
+            return (x, -(center_z+radius*cos(theta)), center_y+radius*sin(theta))
+        edge = [point(.70, angle, 52.45), point(.70, following, 52.45)]
+        inside = [point(.60, angle, 52.45), point(.60, following, 52.45)]
+        f.mesh('clockRim').quad([edge[1],edge[0],inside[0],inside[1]], [(0,0)]*4)
+        f.mesh('clockFace').quad([inside[1],inside[0],point(0,0,52.46),point(0,0,52.46)], [(0,0)]*4)
+    for i in range(12):
+        theta = i*pi/6
+        y,z = center_y+.49*sin(theta),center_z+.49*cos(theta)
+        f.box('iron',52.47,52.485,y-.021,y+.021,z-.021,z+.021)
+    for y,z in ((.31,0),(0,.40)):
+        f.box('iron',52.474,52.50,center_y-.014,center_y+y+.014,center_z-.014,center_z+z+.014)
+    maintenance_fittings(f)
+    f.group('GreatHall')
+
+
+def build(temporary):
+    bpy.ops.object.select_all(action='SELECT')
+    bpy.ops.object.delete(use_global=False)
+    _, oak, trim = scholars_materials(temporary)
+    materials = dict(oak=oak,trim=trim)
+    materials['cut'] = reuse_wall_material('Weathered masonry','Great Hall limestone',temporary,(.73,.67,.56),.33)
+    materials['soffit'] = reuse_wall_material('Aged lime plaster','Great Hall roof boards',temporary,(.41,.29,.19),.5)
+    for name,color in (
+        ('roof',(.095,.116,.127)),('glassLight',(.39,.51,.53)),('glassShade',(.30,.43,.46)),
+        ('iron',(.035,.032,.027)),('brass',(.45,.29,.1)),
+        ('clockRim',(.27,.168,.055)),('clockFace',(.79,.67,.45)),
+    ):
+        materials[name] = solid_material(name,color)
+    manifest = json.loads(FIRST_COURT_MANIFEST.read_text())
+    definition = finish_source(manifest['areas'],'great-hall',key='id')['definition']
+    hall(Finish(definition,materials), definition)
+    door_leaf(Finish({'platforms': []},materials),'HallOakLeaf','trim','oak')
+    leaf = bpy.data.objects['HallOakLeaf']
+    leaf.scale = (1.50/1.548,1,2.23/2.25)
+    bpy.ops.export_scene.gltf(filepath=str(OUTPUT/'great_hall.glb'),export_format='GLB',
+                             export_image_format='AUTO',export_yup=True)
+
+
+if __name__ == '__main__':
+    with TemporaryDirectory() as directory:
+        build(directory)

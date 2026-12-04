@@ -39,12 +39,15 @@ class Level {
         }
         for (const platform of this.definition.platforms ?? []) {
             const bounds = new Wall(platform);
-            const sections = platform.windowOpening ? this.windowOpeningWalls(platform.windowOpening, bounds) : [bounds];
+            const sections = platform.windowOpening ? this.windowOpeningWalls(platform.windowOpening, bounds, platform.archSpring) : [bounds];
             for (const [index, section] of sections.entries()) {
                 section.id = this.objectId('platform', platform, index);
                 this.solids.push(section);
                 const name = index ? `${platform.name} section ${index + 1}` : platform.name;
-                this.addPlatformVisuals(scene, section, { ...platform, name });
+                if (platform.archSpring === undefined || section.maxY > platform.windowOpening.bottom + platform.windowOpening.height + CONTACT_TOLERANCE ||
+                    section.maxY <= platform.windowOpening.bottom + CONTACT_TOLERANCE) {
+                    this.addPlatformVisuals(scene, section, { ...platform, name });
+                }
             }
         }
 
@@ -346,7 +349,7 @@ class Level {
     }
 
     addSign(scene, { name, lines, notices, x, y, z, rotationY = 180, width = 0.88, height = 0.33,
-        backgroundColor = '#82d8ac', style }) {
+        backgroundColor = '#82d8ac', style, hangY }) {
         const canvas = document.createElement('canvas');
         canvas.width = 512;
         canvas.height = Math.round(canvas.width * height / width);
@@ -364,6 +367,18 @@ class Level {
         plaque.name = name;
         plaque.position.set(x, y, z);
         plaque.rotation.y = rotationY * Math.PI / 180;
+        if (hangY !== undefined) {
+            const timber = new THREE.MeshLambertMaterial({ color: 0x38261b });
+            const backing = new THREE.Mesh(new THREE.BoxGeometry(width, height, .04), timber);
+            backing.position.z = -.024;
+            plaque.add(backing);
+            const strapHeight = hangY - y - height / 2;
+            for (const side of [-1, 1]) {
+                const strap = new THREE.Mesh(new THREE.BoxGeometry(.032, strapHeight, .032), timber);
+                strap.position.set(side * width * .39, (height + strapHeight) / 2, -.024);
+                plaque.add(strap);
+            }
+        }
         this.addObject(scene, plaque);
     }
 
@@ -578,19 +593,31 @@ class Level {
         }, x, y, z, angle));
     }
 
-    windowOpeningWalls({ axis, center, width, bottom, height }, bounds) {
+    windowOpeningWalls({ axis, center, width, bottom, height }, bounds, archSpring) {
         const alongX = axis === 'z';
         const minimum = alongX ? bounds.minX : bounds.minZ;
         const maximum = alongX ? bounds.maxX : bounds.maxZ;
         const left = center - width / 2;
         const right = center + width / 2;
         const top = bottom + height;
-        return [
+        const sections = [
             [minimum, left, bounds.minY, bounds.maxY],
             [right, maximum, bounds.minY, bounds.maxY],
             [left, right, bounds.minY, bottom],
             [left, right, top, bounds.maxY]
-        ].filter(([start, end, low, high]) => end - start > CONTACT_TOLERANCE && high - low > CONTACT_TOLERANCE)
+        ];
+        if (archSpring !== undefined) {
+            // Match the offline Great Hall voussoirs. Use the lower edge of
+            // each facet so a capsule cannot penetrate the soffit.
+            const segments = 16;
+            const rise = Array.from({ length: segments + 1 }, (_, i) =>
+                (top - archSpring) * Math.sqrt(1 - (2 * i / segments - 1) ** 2));
+            for (const band of this.archBands({ rise }, width)) {
+                sections.push([center + band.x - band.width / 2, center + band.x + band.width / 2,
+                    archSpring + band.low, top]);
+            }
+        }
+        return sections.filter(([start, end, low, high]) => end - start > CONTACT_TOLERANCE && high - low > CONTACT_TOLERANCE)
             .map(([start, end, low, high]) => new Wall({
                 x: alongX ? (start + end) / 2 : (bounds.minX + bounds.maxX) / 2,
                 y: low,

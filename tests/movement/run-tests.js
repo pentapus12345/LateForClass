@@ -64,6 +64,15 @@ class Vector3 {
         return new Vector3(this.x, this.y, this.z);
     }
 
+    negate() {
+        return this.set(-this.x, -this.y, -this.z);
+    }
+
+    normalize() {
+        const length = Math.hypot(this.x, this.y, this.z) || 1;
+        return this.set(this.x / length, this.y / length, this.z / length);
+    }
+
     sub(vector) {
         return this.set(this.x - vector.x, this.y - vector.y, this.z - vector.z);
     }
@@ -321,7 +330,8 @@ test('the game and test pages load dependencies in order with exact filename cas
     assert.equal(loader, GLTF_LOADER);
     assertExactPath('assets/vendor/three-r128/LICENSE');
     const dependencies = ['assets/gameConfig.js', 'js/controls.js', 'js/Wall.js', 'js/EnvironmentObjectFactory.js',
-        'js/ModelCache.js', 'js/LightingManager.js', 'js/SchoolDefinition.js', 'js/Level.js', 'js/World.js', 'js/Player.js', 'js/SchoolClock.js', 'js/GameSession.js',
+        'js/ModelCache.js', 'js/LightingManager.js', 'js/SchoolDefinition.js', 'js/Level.js',
+        'js/short-way/Threshold.js', 'js/short-way/ApertureRenderer.js', 'js/short-way/ShortWay.js', 'js/World.js', 'js/Player.js', 'js/SchoolClock.js', 'js/GameSession.js',
         'js/SchoolDay.js'];
     assert.deepEqual(gameFiles, [...dependencies, 'js/GameUI.js', 'js/Game.js', 'js/main.js']);
     assert.equal(path.posix.join(path.posix.dirname(BROWSER_TEST_PAGE), browserTestScripts[0]), library);
@@ -1141,7 +1151,7 @@ test('day mode keeps one world and restores lesson departures on retries', async
         assert.equal(clock(), '08:15');
         assert.equal(countdown(), 'Bell in 00:45');
         assert.equal(player.position.z, -13);
-        assert.deepEqual([...tally()], ['active', 'upcoming', 'upcoming', 'upcoming']);
+        assert.deepEqual([...tally()], ['active', 'upcoming', 'upcoming', 'upcoming', 'upcoming']);
         click(start);
         assert.equal(game.session.enterRoom('north-latin', game.lastMovementAt), false);
         await world.streamArea('east-range');
@@ -1150,7 +1160,7 @@ test('day mode keeps one world and restores lesson departures on retries', async
         tick(100);
         assert.equal(start.textContent, 'Go to next class');
         assert.equal(elements.get('screen-title').textContent, 'Mathematics attended');
-        assert.deepEqual([...tally()], ['attended', 'upcoming', 'upcoming', 'upcoming']);
+        assert.deepEqual([...tally()], ['attended', 'upcoming', 'upcoming', 'upcoming', 'upcoming']);
     };
     const checkCheckpoint = () => {
         sameWorld();
@@ -1163,7 +1173,7 @@ test('day mode keeps one world and restores lesson departures on retries', async
         assert.equal(player.pitch, 0);
         const doors = [...world.areas.values()].flatMap(area => [...area.doors.values()]);
         assert.deepEqual(doors, [-1]);
-        assert.deepEqual([...tally()], ['attended', 'active', 'upcoming', 'upcoming']);
+        assert.deepEqual([...tally()], ['attended', 'active', 'upcoming', 'upcoming', 'upcoming']);
     };
     await arriveAtMath();
     const requestLock = renderer.domElement.requestPointerLock;
@@ -1214,7 +1224,7 @@ test('day mode keeps one world and restores lesson departures on retries', async
     assert.equal(elements.get('screen-title').textContent, 'Latin attended');
     assert.equal(elements.get('announcement-class').textContent, 'English Composition');
     assert.equal(elements.get('announcement-room').textContent, 'Room 14');
-    assert.deepEqual([...tally()], ['attended', 'attended', 'upcoming', 'upcoming']);
+    assert.deepEqual([...tally()], ['attended', 'attended', 'upcoming', 'upcoming', 'upcoming']);
     const checkLatinDeparture = () => {
         sameWorld();
         assert.equal(clock(), '11:00');
@@ -1226,7 +1236,7 @@ test('day mode keeps one world and restores lesson departures on retries', async
         const doors = [...world.areas.values()].flatMap(area =>
             (area.level?.doors ?? []).filter(door => door.isOpen).map(door => door.definition.id));
         assert.deepEqual(doors, ['north-latin']);
-        assert.deepEqual([...tally()], ['attended', 'attended', 'active', 'upcoming']);
+        assert.deepEqual([...tally()], ['attended', 'attended', 'active', 'upcoming', 'upcoming']);
     };
     renderer.domElement.requestPointerLock = () => {};
     click(start);
@@ -1241,7 +1251,7 @@ test('day mode keeps one world and restores lesson departures on retries', async
         tick(1);
         assert.equal(clock(), '11:45');
         assert.equal(start.textContent, 'Retry English Composition');
-        assert.deepEqual([...tally()], ['attended', 'attended', 'active', 'upcoming']);
+        assert.deepEqual([...tally()], ['attended', 'attended', 'active', 'upcoming', 'upcoming']);
         click(start);
         checkLatinDeparture();
     }
@@ -1256,7 +1266,7 @@ test('day mode keeps one world and restores lesson departures on retries', async
     assert.equal(elements.get('announcement-room').textContent, 'Upper Schools U2');
     assert.equal(elements.get('announcement-bell').textContent, 'Be seated before 13:12');
     assert.equal(game.session.snapshot(game.lastMovementAt).arrivedRoomId, 'GH-G-02');
-    assert.deepEqual([...tally()], ['attended', 'attended', 'attended', 'upcoming']);
+    assert.deepEqual([...tally()], ['attended', 'attended', 'attended', 'upcoming', 'upcoming']);
 
     const checkCartographyDeparture = () => {
         sameWorld();
@@ -1269,7 +1279,7 @@ test('day mode keeps one world and restores lesson departures on retries', async
         const doors = [...world.areas.values()].flatMap(area =>
             [...area.doors].filter(([, swing]) => swing).map(([id, swing]) => `${id}:${swing}`));
         assert.deepEqual(doors, ['gatehouse/door/GH-G-02/panel:1']);
-        assert.deepEqual([...tally()], ['attended', 'attended', 'attended', 'active']);
+        assert.deepEqual([...tally()], ['attended', 'attended', 'attended', 'active', 'upcoming']);
     };
     renderer.domElement.requestPointerLock = () => {};
     click(start);
@@ -1284,7 +1294,7 @@ test('day mode keeps one world and restores lesson departures on retries', async
         assert.equal(clock(), '13:12');
         assert.equal(start.textContent, 'Retry Cartography');
         assert.equal(elements.get('announcement-room').textContent, 'Upper Schools U2');
-        assert.deepEqual([...tally()], ['attended', 'attended', 'attended', 'active']);
+        assert.deepEqual([...tally()], ['attended', 'attended', 'attended', 'active', 'upcoming']);
         click(start);
         checkCartographyDeparture();
     }
@@ -1294,16 +1304,41 @@ test('day mode keeps one world and restores lesson departures on retries', async
     player.position.set(cartographyPosition.x, cartographyPosition.y, cartographyPosition.z);
     tick(100);
     sameWorld();
-    assert.equal(elements.get('screen-title').textContent, 'Day Complete');
-    assert.equal(elements.get('schedule-heading').textContent, 'Last class');
+    assert.equal(elements.get('screen-title').textContent, 'Cartography attended');
+    assert.equal(elements.get('announcement-room').textContent, 'Great Hall Utility Closet');
     assert.equal(game.session.snapshot(game.lastMovementAt).arrivedRoomId, 'upper-cartography');
-    assert.deepEqual([...tally()], ['attended', 'attended', 'attended', 'attended']);
+    click(start);
+    const fifthWindow = game.session.snapshot(game.lastMovementAt).remainingMs;
+    assert.equal(fifthWindow, 34000);
+    const checkMaintenanceDeparture = () => {
+        sameWorld();
+        assert.equal(clock(), '13:45');
+        assert.deepEqual([player.position.x, player.position.y, player.position.z], [63, 3.24, 101.4]);
+        assert.equal(elements.get('schedule-room').textContent, 'Great Hall Utility Closet');
+        assert.deepEqual([...tally()], ['attended', 'attended', 'attended', 'attended', 'active']);
+    };
+    checkMaintenanceDeparture();
+    advance(fifthWindow - 1);
+    assert.equal(game.session.phase, 'running');
+    tick(1);
+    assert.equal(start.textContent, 'Retry Applied Maintenance');
+    click(start);
+    checkMaintenanceDeparture();
+    const closet = { x: 69.8, y: 0, z: 18.575 };
+    await Promise.all(world.requiredAreasAt(closet, 1).map(id => world.streamArea(id)));
+    assert.equal(world.passageState('great-hall'), 'ready', String(world.area('great-hall').loadError));
+    assert.ok(world.openDoor({ x: 72.55, y: 0, z: 18.575 }));
+    player.position.set(closet.x, closet.y, closet.z);
+    tick(100);
+    assert.equal(elements.get('screen-title').textContent, 'Day Complete');
+    assert.equal(game.session.snapshot(game.lastMovementAt).arrivedRoomId, 'utility-closet');
+    assert.deepEqual([...tally()], ['attended', 'attended', 'attended', 'attended', 'attended']);
     click(start);
     sameWorld();
     assert.equal(clock(), '08:15');
     assert.equal(player.position.z, -13);
     assert.equal(elements.get('schedule-heading').textContent, 'Next class');
-    assert.deepEqual([...tally()], ['active', 'upcoming', 'upcoming', 'upcoming']);
+    assert.deepEqual([...tally()], ['active', 'upcoming', 'upcoming', 'upcoming', 'upcoming']);
     assert.deepEqual(errors, []);
 });
 
@@ -1374,15 +1409,15 @@ test('First Court pauses safely at a delayed passage, retries a failure and keep
     let rejectLoad;
     world.cache.prepare = () => new Promise((resolve, reject) => { rejectLoad = reject; });
     click();
-    player.position.set(2.5, 0, 9);
+    player.position.set(-4.9, 0, 2);
     tick(2000);
     assert.equal(session.phase, 'running');
     assert.equal(start.disabled, false);
     assert.equal(world.passageState(destination), 'loading');
-    player.position.set(2.5, 0, 21.5);
+    player.position.set(-3.25, 0, 2);
     player.pressAction('moveForward');
     tick(1000);
-    assert.equal(player.position.z, 21.5);
+    assert.equal(player.position.x, -3.25);
     assert.equal(player.pressedActions.size, 0);
     assert.equal(document.pointerLockElement, null);
     assert.equal(session.phase, 'paused');
@@ -1409,7 +1444,7 @@ test('First Court pauses safely at a delayed passage, retries a failure and keep
     game.restart();
     world.cache.prepare = () => new Promise(() => {});
     click();
-    player.position.set(2.5, 0, 21.5);
+    player.position.set(-3.25, 0, 2);
     tick(45000);
     assert.equal(session.phase, 'late');
     assert.equal(world.area(destination).status, 'unloaded');

@@ -37,7 +37,16 @@
             },
             {
                 "id": "cartography", "className": "Cartography", "roomId": "upper-cartography", "startTime": "13:12",
-                "announcementRoom": "Upper Schools U2"
+                "announcementRoom": "Upper Schools U2", "endTime": "13:45",
+                "departure": {
+                    "position": {"x": 63, "y": 3.24, "z": 101.4},
+                    "lookAt": {"x": 63, "y": 4.84, "z": 98.4},
+                    "doorId": "upper-cartography", "swing": -1
+                }
+            },
+            {
+                "id": "applied-maintenance", "className": "Applied Maintenance", "roomId": "utility-closet",
+                "startTime": "14:19"
             }
         ]
     },
@@ -62,26 +71,28 @@
         {"name": "Candidates’ corner light", "type": "point", "position": {"x": 44.4, "y": 2.36, "z": 80.8}, "intensity": 0.57, "distance": 5, "color": "#ffdda8"}
     ]},
     "modelCatalog": {
-        "eastRangeStackRoof": {"model": "models/runtime/architecture/first_court_exterior.glb", "modelVariant": "EastRangeStackRoof", "collidable": false},
-        "eastRangeStackFinish": {"model": "models/runtime/architecture/first_court_interiors.glb", "modelVariant": "EastRangeStackFinish", "collidable": false},
-        "lowerStoresFinishes": {"model": "models/runtime/architecture/library_court.glb?v=48a7fc7656bb", "modelVariant": "LowerStores", "collidable": false},
-        "upperSchoolsFinishes": {"model": "models/runtime/architecture/library_court.glb?v=48a7fc7656bb", "modelVariant": "UpperSchools", "collidable": false},
-        "libraryCourtLibraryGallery": {"model": "models/runtime/architecture/library_court.glb?v=48a7fc7656bb", "modelVariant": "LibraryGallery", "collidable": false},
-        "libraryCourtNorthTeaching": {"model": "models/runtime/architecture/library_court.glb?v=48a7fc7656bb", "modelVariant": "NorthTeaching", "collidable": false},
-        "libraryCourtBookPassage": {"model": "models/runtime/architecture/library_court.glb?v=48a7fc7656bb", "modelVariant": "BookPassage", "collidable": false},
-        "libraryCourtOakLeaf": {"model": "models/runtime/architecture/library_court.glb?v=48a7fc7656bb", "modelVariant": "OakLeaf", "collidable": false},
-        "libraryCourtPaintedLeaf": {"model": "models/runtime/architecture/library_court.glb?v=48a7fc7656bb", "modelVariant": "PaintedLeaf", "collidable": false},
+        "greatHallArchitecture": {"model": "models/runtime/architecture/great_hall.glb?v=6cefce421862", "modelVariant": "GreatHall", "collidable": false},
+        "greatHallOakLeaf": {"model": "models/runtime/architecture/great_hall.glb?v=6cefce421862", "modelVariant": "HallOakLeaf", "collidable": false},
+        "eastRangeStackRoof": {"model": "models/runtime/architecture/first_court_exterior.glb?v=a39386d0101f", "modelVariant": "EastRangeStackRoof", "collidable": false},
+        "eastRangeStackFinish": {"model": "models/runtime/architecture/first_court_interiors.glb?v=1a838ace42d4", "modelVariant": "EastRangeStackFinish", "collidable": false},
+        "lowerStoresFinishes": {"model": "models/runtime/architecture/library_court.glb?v=75ac267de5c1", "modelVariant": "LowerStores", "collidable": false},
+        "upperSchoolsFinishes": {"model": "models/runtime/architecture/library_court.glb?v=75ac267de5c1", "modelVariant": "UpperSchools", "collidable": false},
+        "libraryCourtLibraryGallery": {"model": "models/runtime/architecture/library_court.glb?v=75ac267de5c1", "modelVariant": "LibraryGallery", "collidable": false},
+        "libraryCourtNorthTeaching": {"model": "models/runtime/architecture/library_court.glb?v=75ac267de5c1", "modelVariant": "NorthTeaching", "collidable": false},
+        "libraryCourtBookPassage": {"model": "models/runtime/architecture/library_court.glb?v=75ac267de5c1", "modelVariant": "BookPassage", "collidable": false},
+        "libraryCourtOakLeaf": {"model": "models/runtime/architecture/library_court.glb?v=75ac267de5c1", "modelVariant": "OakLeaf", "collidable": false},
+        "libraryCourtPaintedLeaf": {"model": "models/runtime/architecture/library_court.glb?v=75ac267de5c1", "modelVariant": "PaintedLeaf", "collidable": false},
         "pointedOakDoor": {"model": "models/runtime/architecture/pointed_oak_door.glb"},
         "masonryRoomArch": {"model": "models/runtime/architecture/first_court_joints.glb", "modelVariant": "PointedRoomPortal"},
         "vaultBay": {"model": "models/runtime/architecture/vault_bay.glb"},
         "stairPortalCap": {"model": "models/runtime/architecture/stair_portal_cap.glb"},
         "flagstoneThreshold": {"model": "models/runtime/architecture/flagstone_threshold.glb"},
         "wornOak": {"model": "models/runtime/architecture/worn_oak.glb"},
-        "courtRanges": {"model": "models/runtime/architecture/first_court_exterior.glb", "modelVariant": "CourtRanges", "collidable": false},
-        "courtTower": {"model": "models/runtime/architecture/first_court_exterior.glb", "modelVariant": "CourtTower", "collidable": false},
-        "cloisterFacing": {"model": "models/runtime/architecture/first_court_exterior.glb", "modelVariant": "CloisterFacing", "collidable": false},
-        "arrivalYard": {"model": "models/runtime/architecture/first_court_exterior.glb", "modelVariant": "ArrivalYard", "collidable": false},
-        "lookoutFacing": {"model": "models/runtime/architecture/first_court_exterior.glb", "modelVariant": "LookoutFacing", "collidable": false},
+        "courtRanges": {"model": "models/runtime/architecture/first_court_exterior.glb?v=a39386d0101f", "modelVariant": "CourtRanges", "collidable": false},
+        "courtTower": {"model": "models/runtime/architecture/first_court_exterior.glb?v=a39386d0101f", "modelVariant": "CourtTower", "collidable": false},
+        "cloisterFacing": {"model": "models/runtime/architecture/first_court_exterior.glb?v=a39386d0101f", "modelVariant": "CloisterFacing", "collidable": false},
+        "arrivalYard": {"model": "models/runtime/architecture/first_court_exterior.glb?v=a39386d0101f", "modelVariant": "ArrivalYard", "collidable": false},
+        "lookoutFacing": {"model": "models/runtime/architecture/first_court_exterior.glb?v=a39386d0101f", "modelVariant": "LookoutFacing", "collidable": false},
         "studentChair": {"model": "models/runtime/lfc_student_chair.glb", "rotationOffset": -180},
         "studentDesk": {"model": "models/runtime/first-court/lfc_student_desk.glb"},
         "woodenDisplayShelves": {"model": "models/runtime/first-court/lfc_wooden_display_shelves.glb"},
@@ -92,21 +103,21 @@
         "standingChalkboard": {"model": "models/runtime/first-court/lfc_standing_chalkboard.glb"},
         "readingChair": {"model": "models/runtime/first-court/lfc_green_hallway_chair.glb"},
         "books": {"model": "models/runtime/first-court/lfc_decorative_book_set.glb", "collidable": false},
-        "receptionFinish": {"model": "models/runtime/architecture/first_court_interiors.glb", "modelVariant": "ReceptionFinish", "collidable": false},
-        "eastRangeFinish": {"model": "models/runtime/architecture/first_court_interiors.glb", "modelVariant": "EastRangeFinish", "collidable": false},
-        "lodgeFittings": {"model": "models/runtime/architecture/first_court_interiors.glb", "modelVariant": "LodgeFittings", "collidable": false},
-        "readingFittings": {"model": "models/runtime/architecture/first_court_interiors.glb", "modelVariant": "ReadingFittings", "collidable": false},
-        "readingTable": {"model": "models/runtime/architecture/first_court_interiors.glb", "modelVariant": "ReadingTable", "collidable": true},
-        "cloakroomFittings": {"model": "models/runtime/architecture/first_court_interiors.glb", "modelVariant": "CloakroomFittings", "collidable": false},
-        "schoolroomFinish": {"model": "models/runtime/architecture/first_court_interiors.glb", "modelVariant": "SchoolroomFinish", "collidable": false},
-        "mathsFinish": {"model": "models/runtime/architecture/first_court_interiors.glb", "modelVariant": "MathematicsFinish", "collidable": false},
-        "lodgeFinish": {"model": "models/runtime/architecture/first_court_interiors.glb", "modelVariant": "LodgeFinish", "collidable": false},
-        "readingRoomFinish": {"model": "models/runtime/architecture/first_court_interiors.glb", "modelVariant": "ReadingRoomFinish", "collidable": false},
-        "cloakroomFinish": {"model": "models/runtime/architecture/first_court_interiors.glb", "modelVariant": "CloakroomFinish", "collidable": false},
-        "lookoutFinish": {"model": "models/runtime/architecture/first_court_interiors.glb", "modelVariant": "LookoutFinish", "collidable": false},
-        "scholarsVestibule": {"model": "models/runtime/architecture/first_court_interiors.glb", "modelVariant": "ScholarsVestibule", "collidable": false},
-        "copyworkChalk": {"model": "models/runtime/architecture/first_court_interiors.glb", "modelVariant": "CopyworkChalk", "collidable": false},
-        "geometryChalk": {"model": "models/runtime/architecture/first_court_interiors.glb", "modelVariant": "GeometryChalk", "collidable": false},
+        "receptionFinish": {"model": "models/runtime/architecture/first_court_interiors.glb?v=1a838ace42d4", "modelVariant": "ReceptionFinish", "collidable": false},
+        "eastRangeFinish": {"model": "models/runtime/architecture/first_court_interiors.glb?v=1a838ace42d4", "modelVariant": "EastRangeFinish", "collidable": false},
+        "lodgeFittings": {"model": "models/runtime/architecture/first_court_interiors.glb?v=1a838ace42d4", "modelVariant": "LodgeFittings", "collidable": false},
+        "readingFittings": {"model": "models/runtime/architecture/first_court_interiors.glb?v=1a838ace42d4", "modelVariant": "ReadingFittings", "collidable": false},
+        "readingTable": {"model": "models/runtime/architecture/first_court_interiors.glb?v=1a838ace42d4", "modelVariant": "ReadingTable", "collidable": true},
+        "cloakroomFittings": {"model": "models/runtime/architecture/first_court_interiors.glb?v=1a838ace42d4", "modelVariant": "CloakroomFittings", "collidable": false},
+        "schoolroomFinish": {"model": "models/runtime/architecture/first_court_interiors.glb?v=1a838ace42d4", "modelVariant": "SchoolroomFinish", "collidable": false},
+        "mathsFinish": {"model": "models/runtime/architecture/first_court_interiors.glb?v=1a838ace42d4", "modelVariant": "MathematicsFinish", "collidable": false},
+        "lodgeFinish": {"model": "models/runtime/architecture/first_court_interiors.glb?v=1a838ace42d4", "modelVariant": "LodgeFinish", "collidable": false},
+        "readingRoomFinish": {"model": "models/runtime/architecture/first_court_interiors.glb?v=1a838ace42d4", "modelVariant": "ReadingRoomFinish", "collidable": false},
+        "cloakroomFinish": {"model": "models/runtime/architecture/first_court_interiors.glb?v=1a838ace42d4", "modelVariant": "CloakroomFinish", "collidable": false},
+        "lookoutFinish": {"model": "models/runtime/architecture/first_court_interiors.glb?v=1a838ace42d4", "modelVariant": "LookoutFinish", "collidable": false},
+        "scholarsVestibule": {"model": "models/runtime/architecture/first_court_interiors.glb?v=1a838ace42d4", "modelVariant": "ScholarsVestibule", "collidable": false},
+        "copyworkChalk": {"model": "models/runtime/architecture/first_court_interiors.glb?v=1a838ace42d4", "modelVariant": "CopyworkChalk", "collidable": false},
+        "geometryChalk": {"model": "models/runtime/architecture/first_court_interiors.glb?v=1a838ace42d4", "modelVariant": "GeometryChalk", "collidable": false},
         "scholarsPassage": {"model": "models/runtime/architecture/scholars_passage.glb", "collidable": false},
         "framedPortrait": {"model": "models/runtime/architecture/framed_portrait.glb", "collidable": false},
         "ironLantern": {"model": "models/runtime/architecture/iron_lantern.glb", "collidable": false}
@@ -116,7 +127,7 @@
         {"from": "gatehouse", "to": "west-cloister", "aperture": {"axis": "x", "plane": -6, "min": 1, "max": 3, "floor": 0, "ceiling": 3.4},
             "approachFrom": [-23, -5, -16, 7], "approachTo": [-7, 5.5, 0, 27]},
         {"from": "west-cloister", "to": "east-range", "aperture": {"axis": "x", "plane": 10, "min": 33, "max": 35, "floor": 0, "ceiling": 3.45},
-            "approachFrom": [-5, 10, 8, 36], "approachTo": [10, 42.5, 32, 45]},
+            "approachFrom": [-10.5, 10, 1.2, 36], "approachTo": [10, 42.5, 32, 45]},
         {"from": "gatehouse", "to": "east-range", "aperture": {"axis": "x", "plane": 10, "min": 41, "max": 43, "floor": 0, "ceiling": 3.1},
             "approachFrom": [-20, 10, 23, 44], "approachTo": [10, 23, 32, 44]},
         {"to": "library-gallery", "aperture": {"axis": "x", "plane": 42, "min": 34.1, "max": 35.9, "floor": 0, "ceiling": 2.25}, "approachFrom": [-0.5, 42.6, 24, 38.5], "approachTo": [41.5, 50.5, 33, 46], "from": "east-range"},
@@ -125,12 +136,14 @@
         {"to": "north-teaching", "aperture": {"axis": "z", "plane": 68, "min": 76.88, "max": 79.12, "floor": 0, "ceiling": 3.7}, "approachFrom": [76, 80, 58, 68.5], "approachTo": [75, 80, 67.5, 75], "from": "book-passage"},
         {"from": "north-teaching", "to": "upper-schools", "aperture": {"axis": "z", "plane": 81.5, "min": 61.9, "max": 64.1, "floor": 0, "ceiling": 2.65}, "approachFrom": [60.55,65.45,72.55,82], "approachTo": [61.6,64.4,81.2,86.3]},
         {"from": "library-gallery", "to": "lower-stores", "aperture": {"axis": "x", "plane": 38.95, "min": 53.45, "max": 55.35, "floor": 0, "ceiling": 2.44}, "approachFrom": [38.5,41.3,49,58.5], "approachTo": [35.1,39.2,53.2,56.1]},
-        {"from": "lower-stores", "to": "upper-schools", "aperture": {"axis": "z", "plane": 85, "min": 37.8, "max": 40, "floor": -0.9, "ceiling": 1.75}, "approachFrom": [35.1,40.1,79,85.3], "approachTo": [37.4,40.3,84.7,90.2]}
+        {"from": "lower-stores", "to": "upper-schools", "aperture": {"axis": "z", "plane": 85, "min": 37.8, "max": 40, "floor": -0.9, "ceiling": 1.75}, "approachFrom": [35.1,40.1,79,85.3], "approachTo": [37.4,40.3,84.7,90.2]},
+        {"to": "great-hall", "aperture": {"axis": "x", "plane": 49.5, "min": 44, "max": 46, "floor": 0, "ceiling": 2.5}, "approachFrom": [41, 50, 32, 59], "approachTo": [48.5, 61, 39, 47], "from": "library-gallery"},
+        {"to": "great-hall", "aperture": {"axis": "z", "plane": 48.7, "min": 62.75, "max": 65.25, "floor": 0, "ceiling": 3}, "approachFrom": [53, 80, 48, 54], "approachTo": [56, 70, 40, 49.25], "from": "book-passage"}
     ],
     "areas": [
         {
             "id": "gatehouse",
-            "required": [[-30, 5.5, -17, 8], [-6.5, 5.5, 8, 16], [-24, -11, 4, 44], [-15, 20, 39.5, 44.5]],
+            "required": [[-30, 5.5, -17, 8], [-6.5, 5.5, 8, 16], [-24, -11, 4, 44], [-15, 20, 39.5, 44.5], [31.4, 42.2, 31.9, 37.8]],
             "definition": {
                 "platforms": [
                     {"name": "Reception flagstones", "x": -14.0, "y": -0.25, "z": -6.0, "width": 16, "height": 0.25, "depth": 20, "surfaceColor": "#c9b9a1", "surfaceFinish": "flags"},
@@ -393,7 +406,7 @@
         },
         {
             "id": "west-cloister",
-            "required": [[-30, 5.5, -17, 8], [-5.5, 10.6, 4, 36.5], [8, 50.2, 31, 47], [45, 86, 42, 83]],
+            "required": [[-30, 5.5, -17, 8], [-5.5, 10.6, 4, 36.5], [8, 50.2, 31, 47], [45, 86, 42, 83], [55.9, 57.5, 31.15, 32.55], [62.8, 64.1, 28.7, 30.35], [67, 75.4, 28.8, 42.7], [75.4, 78.1, 30.46, 32.85]],
             "definition": {
                 "platforms": [
                     {"name": "South porch flags", "x": -0.5, "y": -0.25, "z": 2.0, "width": 11, "height": 0.25, "depth": 4, "surfaceColor": "#c9b9a1", "surfaceFinish": "flags"},
@@ -516,7 +529,7 @@
         },
         {
             "id": "east-range",
-            "required": [[-5.5, 43, 22, 39.5], [-15, 43, 39.5, 47], [41.6, 50.2, 33, 39.8], [45, 86, 39.5, 74], [60.5, 65.5, 73.5, 82]],
+            "required": [[-3, 5.5, 1.3, 22], [-5.5, 43, 22, 39.5], [-15, 43, 39.5, 47], [41.6, 50.2, 33, 39.8], [45, 86, 39.5, 74], [60.5, 65.5, 73.5, 82], [71.6, 73.1, 28.8, 38.2]],
             "definition": {
                 "platforms": [
                     {"name": "East Range boards", "x": 26.0, "y": -0.25, "z": 35.0, "width": 32, "height": 0.25, "depth": 6, "surfaceColor": "#c9b9a1", "surfaceFinish": "boards"},
@@ -603,16 +616,16 @@
                     {"name": "Map store wall lintel 1", "x": 39.5, "y": 3.9, "z": 38.0, "width": 1.8, "height": 0.6, "depth": 0.36, "surfaceColor": "#eadfc8"},
                     {"name": "Map store wall bay 2", "x": 41.2, "y": 0, "z": 38.0, "width": 1.6, "height": 4.5, "depth": 0.36, "surfaceColor": "#eadfc8"},
                     {"name": "Closed map store volume", "x": 39.7, "y": 0, "z": 40.095, "width": 4.4, "height": 4.12, "depth": 3.81, "surfaceColor": "#eadfc8"},
-                    {"name": "Public stair passage partition ground", "x": 36.375, "y": 0, "z": 34.54, "width": 8.35, "height": 4.5, "depth": 0.16, "surfaceColor": "#d5c6ac"},
-                    {"name": "Public stair undercroft end", "x": 40.63, "y": 0, "z": 33.4, "width": 0.16, "height": 4.5, "depth": 2.44, "surfaceColor": "#d5c6ac"},
-                    {"name": "Public stair undercroft west infill", "x": 32.28, "y": 0, "z": 32.765, "width": 0.16, "height": 4.5, "depth": 1.17, "surfaceColor": "#d5c6ac"},
-                    {"name": "Public stair undercroft divider", "x": 36.03, "y": 0, "z": 33.3, "width": 7.34, "height": 4.5, "depth": 0.1, "surfaceColor": "#d5c6ac"},
-                    {"name": "Public stair first-floor partition", "x": 35.95, "y": 4.8, "z": 34.54, "width": 7.5, "height": 3.55, "depth": 0.16, "surfaceColor": "#d5c6ac"},
-                    {"name": "Public stair first-floor west return", "x": 32.28, "y": 4.8, "z": 33.905, "width": 0.16, "height": 3.55, "depth": 1.11, "surfaceColor": "#d5c6ac"},
-                    {"name": "Public stair first-floor central pier", "x": 36.7, "y": 4.8, "z": 33.3, "width": 6.0, "height": 3.55, "depth": 0.1, "surfaceColor": "#d5c6ac"},
-                    {"name": "Public stair second-floor parapet", "x": 36.7, "y": 8.6, "z": 33.335, "width": 6.0, "height": 1.07, "depth": 0.17, "surfaceColor": "#d5c6ac"},
+                    {"name": "Public stair passage partition ground", "x": 36.375, "y": 0, "z": 34.54, "width": 8.35, "height": 4.5, "depth": 0.16, "surfaceFinish": "ashlar"},
+                    {"name": "Public stair undercroft end", "x": 40.63, "y": 0, "z": 33.4, "width": 0.16, "height": 4.5, "depth": 2.44, "surfaceFinish": "ashlar"},
+                    {"name": "Public stair undercroft west infill", "x": 32.28, "y": 0, "z": 32.765, "width": 0.16, "height": 4.5, "depth": 1.17, "surfaceFinish": "ashlar"},
+                    {"name": "Public stair undercroft divider", "x": 36.03, "y": 0, "z": 33.3, "width": 7.34, "height": 4.5, "depth": 0.1, "surfaceFinish": "ashlar"},
+                    {"name": "Public stair first-floor partition", "x": 35.95, "y": 4.8, "z": 34.54, "width": 7.5, "height": 3.55, "depth": 0.16, "surfaceFinish": "ashlar"},
+                    {"name": "Public stair first-floor west return", "x": 32.28, "y": 4.8, "z": 33.905, "width": 0.16, "height": 3.55, "depth": 1.11, "surfaceFinish": "ashlar"},
+                    {"name": "Public stair first-floor central pier", "x": 36.7, "y": 4.8, "z": 33.3, "width": 6.0, "height": 3.55, "depth": 0.1, "surfaceFinish": "ashlar"},
+                    {"name": "Public stair second-floor parapet", "x": 36.7, "y": 8.6, "z": 33.335, "width": 6.0, "height": 1.07, "depth": 0.17, "surfaceFinish": "ashlar"},
                     {"name": "Public stair second-floor parapet cap", "x": 36.7, "y": 9.67, "z": 33.395, "width": 6.0, "height": 0.09, "depth": 0.09, "surfaceColor": "#674c34"},
-                    {"name": "Public stair second-floor east return", "x": 39.785, "y": 8.6, "z": 32.8, "width": 0.17, "height": 1.07, "depth": 1.24, "surfaceColor": "#d5c6ac"},
+                    {"name": "Public stair second-floor east return", "x": 39.785, "y": 8.6, "z": 32.8, "width": 0.17, "height": 1.07, "depth": 1.24, "surfaceFinish": "ashlar"},
                     {"name": "Public stair second-floor east return cap", "x": 39.785, "y": 9.67, "z": 32.81, "width": 0.17, "height": 0.09, "depth": 1.26, "surfaceColor": "#674c34"},
                     {"name": "Public stair lower tread 1", "x": 32.35, "y": -0.27, "z": 33.905, "width": 0.3, "height": 0.462, "depth": 1.11, "surfaceFinish": "flags"},
                     {"name": "Public stair lower tread 2", "x": 32.65, "y": -0.27, "z": 33.905, "width": 0.3, "height": 0.654, "depth": 1.11, "surfaceFinish": "flags"},
@@ -684,11 +697,10 @@
                     {"name": "First west gable", "x": 30.35, "y": 4.8, "z": 35.18, "width": 0.36, "height": 3.8, "depth": 6.0, "surfaceFinish": "ashlar"},
                     {"name": "First east gable", "x": 42.0, "y": 4.8, "z": 35.18, "width": 0.36, "height": 3.8, "depth": 6.0, "surfaceFinish": "ashlar"},
                     {"name": "First rear west wall", "x": 33.925, "y": 4.8, "z": 38.0, "width": 6.79, "height": 3.8, "depth": 0.36, "surfaceFinish": "ashlar"},
-                    {"name": "First rear east wall", "x": 42.0, "y": 4.8, "z": 38.0, "width": 0.36, "height": 3.8, "depth": 0.36, "surfaceFinish": "ashlar"},
                     {"name": "First classroom west wall", "x": 37.5, "y": 4.8, "z": 40.88, "width": 0.36, "height": 3.8, "depth": 5.4, "surfaceFinish": "ashlar"},
                     {"name": "First classroom east wall", "x": 42.0, "y": 4.8, "z": 40.88, "width": 0.36, "height": 3.8, "depth": 5.4, "surfaceFinish": "ashlar"},
                     {"name": "First classroom rear wall", "x": 39.75, "y": 4.8, "z": 43.4, "width": 4.14, "height": 3.8, "depth": 0.36, "surfaceFinish": "ashlar"},
-                    {"name": "First classroom partition", "x": 39.57, "y": 4.8, "z": 38.0, "width": 4.5, "height": 3.8, "depth": 0.36, "surfaceColor": "#ded3b7", "windowOpening": {"axis": "z", "center": 39.2, "width": 1.55, "bottom": 4.8, "height": 2.31}},
+                    {"name": "First classroom partition", "x": 39.57, "y": 4.8, "z": 38.0, "width": 4.5, "height": 3.8, "depth": 0.36, "surfaceColor": "#ded3b7", "windowOpening": {"axis": "z", "center": 39.2, "width": 1.61, "bottom": 4.8, "height": 2.345}},
                     {"name": "First classroom floor", "x": 39.75, "y": 4.52, "z": 40.79, "width": 4.86, "height": 0.34, "depth": 5.58, "surfaceFinish": "boards"},
                     {"name": "Second court bay 31.4", "x": 31.875, "y": 8.6, "z": 32.0, "width": 3.05, "height": 3.08, "depth": 0.36, "surfaceFinish": "ashlar", "windowOpening": {"axis": "z", "center": 31.4, "width": 1.5, "bottom": 9.82, "height": 1.72}},
                     {"name": "Second window sill 31.4", "x": 31.4, "y": 9.82, "z": 31.979, "width": 1.7, "height": 0.085, "depth": 0.538, "surfaceFinish": "ashlar"},
@@ -708,11 +720,10 @@
                     {"name": "Second west gable", "x": 30.35, "y": 8.6, "z": 35.18, "width": 0.36, "height": 3.08, "depth": 6.0, "surfaceFinish": "ashlar"},
                     {"name": "Second east gable", "x": 42.0, "y": 8.6, "z": 35.18, "width": 0.36, "height": 3.08, "depth": 6.0, "surfaceFinish": "ashlar"},
                     {"name": "Second rear west wall", "x": 33.925, "y": 8.6, "z": 38.0, "width": 6.79, "height": 3.08, "depth": 0.36, "surfaceFinish": "ashlar"},
-                    {"name": "Second rear east wall", "x": 42.0, "y": 8.6, "z": 38.0, "width": 0.36, "height": 3.08, "depth": 0.36, "surfaceFinish": "ashlar"},
                     {"name": "Second classroom west wall", "x": 37.5, "y": 8.6, "z": 40.88, "width": 0.36, "height": 3.08, "depth": 5.4, "surfaceFinish": "ashlar"},
                     {"name": "Second classroom east wall", "x": 42.0, "y": 8.6, "z": 40.88, "width": 0.36, "height": 3.08, "depth": 5.4, "surfaceFinish": "ashlar"},
                     {"name": "Second classroom rear wall", "x": 39.75, "y": 8.6, "z": 43.4, "width": 4.14, "height": 3.08, "depth": 0.36, "surfaceFinish": "ashlar"},
-                    {"name": "Second classroom partition", "x": 39.57, "y": 8.6, "z": 38.0, "width": 4.5, "height": 3.08, "depth": 0.36, "surfaceColor": "#ded3b7", "windowOpening": {"axis": "z", "center": 39.2, "width": 1.55, "bottom": 8.6, "height": 2.25}},
+                    {"name": "Second classroom partition", "x": 39.57, "y": 8.6, "z": 38.0, "width": 4.5, "height": 3.08, "depth": 0.36, "surfaceColor": "#ded3b7", "windowOpening": {"axis": "z", "center": 39.2, "width": 1.61, "bottom": 8.6, "height": 2.285}},
                     {"name": "Second classroom floor", "x": 39.75, "y": 8.35, "z": 40.79, "width": 4.86, "height": 0.25, "depth": 5.58, "surfaceFinish": "boards"},
                     {"name": "Second corridor roof soffit", "x": 36.265, "y": 11.53, "z": 35.09, "width": 11.83, "height": 0.15, "depth": 6.18, "surfaceColor": "#d8c9aa"},
                     {"name": "Second classroom roof soffit", "x": 39.75, "y": 11.53, "z": 40.88, "width": 4.86, "height": 0.15, "depth": 5.4, "surfaceColor": "#d8c9aa"}
@@ -761,6 +772,7 @@
                     {"name": "First floor directions", "x": 34.9, "y": 6.78, "z": 37.786, "rotationY": 180, "width": 2.28, "height": 0.39, "style": "oak", "lines": ["FIRST FLOOR · ROOM 125"]},
                     {"name": "Natural Philosophy", "x": 41.02, "y": 10.68, "z": 37.792, "rotationY": 180, "width": 1.49, "height": 0.39, "style": "oak", "lines": ["NATURAL PHILOSOPHY"]},
                     {"name": "Second floor directions", "x": 34.9, "y": 10.52, "z": 37.786, "rotationY": 180, "width": 2.28, "height": 0.39, "style": "oak", "lines": ["SECOND FLOOR · ROOM 225"]},
+                    {"name": "Public stair wayfinding from Mathematics", "x": 29.2, "y": 2.35, "z": 32.21, "rotationY": 0, "width": 2.05, "height": 0.42, "style": "oak", "lines": ["PUBLIC EAST STAIR →"]},
                     {"name": "Public stair entrance directions", "x": 34.8, "y": 2.03, "z": 34.67, "rotationY": 0, "width": 2.05, "height": 0.42, "style": "oak", "lines": ["← PUBLIC EAST STAIR"]},
                     {"name": "East Range lessons", "x": 31.28, "y": 1.91, "z": 37.794, "rotationY": 180, "width": 1.46, "height": 0.77, "notices": [["Mathematics", "Sets of problems"], ["Drawing", "Bring ruled paper"]]},
                     {"name": "Geometry exercises", "x": 28.45, "y": 1.72, "z": 45.775, "rotationY": 180, "width": 1.25, "height": 0.61, "notices": [["Book I", "Propositions 1–5"], ["For Thursday", "Set out the construction"]]},
@@ -772,8 +784,8 @@
                     {"name": "Scholars return", "x": 18, "y": 3.75, "z": 37.79, "rotationY": 180, "width": 2.2, "height": 0.38, "style": "oak", "lines": ["SCHOLARS’ PASSAGE"]}
                 ],
                 "doors": [
-                    {"id": "ER-F-01", "name": "Translation door", "roomId": "ER-F-01", "axis": "z", "x": 39.2, "y": 4.86, "z": 38, "width": 1.55, "height": 2.25, "depth": 0.12, "interactionRadius": 1.65, "asset": "libraryCourtPaintedLeaf"},
-                    {"id": "ER-S-01", "name": "Natural Philosophy door", "roomId": "ER-S-01", "axis": "z", "x": 39.2, "y": 8.6, "z": 38, "width": 1.55, "height": 2.25, "depth": 0.12, "interactionRadius": 1.65, "asset": "libraryCourtOakLeaf"},
+                    {"id": "ER-F-01", "name": "Translation door", "roomId": "ER-F-01", "axis": "z", "x": 39.2, "y": 4.86, "z": 38, "width": 1.55, "height": 2.25, "depth": 0.12, "color": "#6b543d", "interactionRadius": 1.65, "asset": "libraryCourtPaintedLeaf"},
+                    {"id": "ER-S-01", "name": "Natural Philosophy door", "roomId": "ER-S-01", "axis": "z", "x": 39.2, "y": 8.6, "z": 38, "width": 1.55, "height": 2.25, "depth": 0.12, "color": "#6b543d", "interactionRadius": 1.65, "asset": "libraryCourtOakLeaf"},
                     {
                         "id": "ER-G-01",
                         "name": "Mathematics door",
@@ -808,7 +820,7 @@
         },
         {
             "id": "library-gallery",
-            "required": [[35.1, 39.3, 53, 57], [37.8, 40.3, 86.5, 90.2], [-0.5, 42.5, 30.5, 38.5], [16, 20, 38, 41], [41.6, 50.2, 33, 49.5], [38, 86, 42, 83]],
+            "required": [[35.1, 39.3, 53, 57], [37.8, 40.3, 86.5, 90.2], [-0.5, 42.5, 30.5, 38.5], [16, 20, 38, 41], [41.6, 50.2, 33, 49.5], [38, 86, 42, 83], [49.5, 67.5, 41.5, 49.0], [51.8, 76.15, 26.8, 44.55], [75.9, 80.3, 30.5, 32.78]],
             "definition": {
                 "platforms": [
                     {"name": "Entry turn floor", "x": 45.75, "y": -0.24, "z": 35.25, "width": 7.5, "height": 0.24, "depth": 3.5, "surfaceFinish": "flags"},
@@ -820,7 +832,7 @@
                     {"name": "South junction ceiling", "x": 51.75, "y": 3.55, "z": 50.0, "width": 4.5, "height": 0.22, "depth": 2.6, "surfaceColor": "#d9c9ac"},
                     {"name": "Entry south wall", "x": 45.75, "y": 0, "z": 33.5, "width": 7.5, "height": 3.55, "depth": 0.36, "surfaceColor": "#dfd3b9"},
                     {"name": "Entry north return", "x": 44.25, "y": 0, "z": 36.5, "width": 4.5, "height": 3.55, "depth": 0.36, "surfaceColor": "#dfd3b9"},
-                    {"name": "West walk east wall", "x": 49.5, "y": 0, "z": 41.1, "width": 0.36, "height": 3.55, "depth": 15.2, "surfaceColor": "#dfd3b9"},
+                    {"name": "West walk east wall", "x": 49.5, "y": 0, "z": 41.1, "width": 0.36, "height": 3.55, "depth": 15.2, "surfaceColor": "#dfd3b9", "windowOpening": {"axis": "x", "center": 45, "width": 2, "bottom": 0, "height": 2.5}},
                     {"name": "Junction south wall", "x": 51.75, "y": 0, "z": 48.7, "width": 4.5, "height": 3.55, "depth": 0.36, "surfaceColor": "#dfd3b9"},
                     {"name": "West walk high ceiling rise", "x": 48.0, "y": 3.55, "z": 58.5, "width": 3.0, "height": 2.25, "depth": 0.36, "surfaceColor": "#dfd3b9"},
                     {"name": "West walk high ceiling end", "x": 48.0, "y": 3.7, "z": 68.0, "width": 3.0, "height": 2.1, "depth": 0.36, "surfaceColor": "#dfd3b9"},
@@ -937,6 +949,7 @@
                     {"id": "old-library", "number": "33", "kind": "reading", "sign": {"x": 46.705, "y": 1.53, "z": 60.58, "rotationY": 90, "width": 1, "height": 0.34, "style": "brass"}, "bounds": {"x": 42.55, "y": 0, "z": 63.5, "width": 7.5, "depth": 9.400000000000006, "height": 5.7}}
                 ],
                 "signs": [
+                    {"name": "West Walk hall entrance", "x": 49.307, "y": 2.9, "z": 45, "rotationY": -90, "width": 1.46, "height": 0.29, "style": "oak", "lines": ["GREAT HALL"]},
                     {"name": "Library lending notice", "x": 42.7, "y": 1.73, "z": 58.706, "rotationY": 0, "width": 1.48, "height": 0.69, "notices": [["Reading hours", "Books to remain in the room"], ["Catalogue slips", "Write shelf and press number"]]},
                     {"name": "Gallery accession record", "x": 45.47, "y": 3.92, "z": 58.745, "rotationY": 0, "width": 1.24, "height": 0.51, "notices": [["Benefactors’ press", "Reference volumes"], ["Bound catalogues", "Consult at the gallery desk"]]},
                     {"name": "Library portrait plaque", "x": 38.74, "y": 2.13, "z": 64.4, "rotationY": 90, "width": 1.02, "height": 0.25, "style": "brass", "lines": ["JOHN LOCKE"]},
@@ -954,13 +967,14 @@
                     {"name": "Book Passage confirmation", "x": 52.66, "y": 2.25, "z": 48.91, "rotationY": 0, "width": 1.85, "height": 0.58, "style": "oak", "lines": ["BOOK PASSAGE · 44–45"]},
                     {"name": "Library Court return", "x": 48, "y": 2.83, "z": 47.994, "rotationY": 0, "width": 2.1, "height": 0.49, "style": "oak", "lines": ["↑ FIRST COURT"]},
                     {"name": "Gallery landmark", "x": 42.14, "y": 4.42, "z": 58.71, "rotationY": 0, "width": 2.32, "height": 0.49, "style": "oak", "lines": ["OLD LIBRARY GALLERY"]},
-                    {"name": "Library gallery stair sign", "x": 39.95, "y": 2.16, "z": 68.3, "rotationY": 180, "width": 1.95, "height": 0.49, "style": "oak", "lines": ["PUBLIC GALLERY →"]}
+                    {"name": "Library gallery stair sign", "x": 39.95, "y": 2.16, "z": 68.3, "rotationY": 180, "width": 1.95, "height": 0.49, "style": "oak", "lines": ["PUBLIC GALLERY →"]},
+                    {"name": "Great Hall via West Walk", "hangY": 5.8, "x": 48, "y": 2.95, "z": 65.3, "rotationY": 0, "width": 1.71, "height": 0.31, "style": "oak", "lines": ["↑  GREAT HALL"]}
                 ]
             }
         },
         {
             "id": "north-teaching",
-            "required": [[37.8, 40.3, 86.5, 90.2], [60, 68.2, 99.7, 106.3], [50, 68, 81.4, 99.7], [45.5, 50.2, 33, 42.5], [38, 86, 42, 83], [55.5, 60, 82.5, 84.65]],
+            "required": [[37.8, 40.3, 86.5, 90.2], [60, 68.2, 99.7, 106.3], [50, 68, 81.4, 99.7], [45.5, 50.2, 33, 42.5], [38, 86, 42, 83], [55.5, 60, 82.5, 84.65], [58.3, 69.8, 26.8, 44.55], [55.9, 58.3, 27.4, 33.8], [69.8, 72.1, 27.4, 33.8]],
             "definition": {
                 "platforms": [
                     {"name": "North range floor", "x": 62.9, "y": -0.24, "z": 72.0, "width": 32.8, "height": 0.24, "depth": 3.0, "surfaceFinish": "teachingFlags"},
@@ -1071,13 +1085,14 @@
                     {"name": "Candidates’ entrance", "x": 56.02, "y": 2.12, "z": 81.723, "rotationY": 0, "width": 1.72, "height": 0.44, "style": "oak", "lines": ["42 · LATIN", "CANDIDATES’ ENTRANCE"]},
                     {"name": "Candidates’ exit direction", "x": 59.94, "y": 2.65, "z": 81.294, "rotationY": 180, "width": 1.52, "height": 0.46, "style": "oak", "lines": ["WEST WALK", "BY CANDIDATES’ PASSAGE ↑"]},
                     {"name": "Northwest route board", "x": 47.89, "y": 3.24, "z": 73.29, "rotationY": 180, "width": 2.2, "height": 0.44, "style": "oak", "lines": ["← NORTH SCHOOLS"]},
-                    {"name": "Northeast route board", "x": 78, "y": 2.73, "z": 73.29, "rotationY": 180, "width": 2.2, "height": 0.49, "style": "oak", "lines": ["NORTH SCHOOLS →"]}
+                    {"name": "Northeast route board", "x": 78, "y": 2.73, "z": 73.29, "rotationY": 180, "width": 2.2, "height": 0.49, "style": "oak", "lines": ["NORTH SCHOOLS →"]},
+                    {"name": "Great Hall from North Teaching junction", "hangY": 3.7, "x": 63, "y": 2.68, "z": 72.4, "rotationY": 0, "width": 1.64, "height": 0.31, "style": "oak", "lines": ["←  GREAT HALL"]}
                 ]
             }
         },
         {
             "id": "book-passage",
-            "required": [[59, 69, 81.5, 105.2], [45.5, 50.2, 33, 42.5], [38, 86, 42, 83], [55.5, 60, 82.5, 84.65]],
+            "required": [[59, 69, 81.5, 105.2], [45.5, 50.2, 33, 42.5], [38, 86, 42, 83], [55.5, 60, 82.5, 84.65], [60.5, 70, 43.85, 49.0], [51.8, 76.15, 26.8, 44.55], [75.9, 80.3, 30.5, 32.78]],
             "definition": {
                 "platforms": [
                     {"name": "South covered walk floor", "x": 66.65, "y": -0.24, "z": 50.0, "width": 25.3, "height": 0.24, "depth": 2.6, "surfaceFinish": "flags"},
@@ -1089,9 +1104,7 @@
                     {"name": "East setback", "x": 83.65, "y": -0.37, "z": 58.0, "width": 8.7, "height": 0.24, "depth": 22, "surfaceColor": "#85876e"},
                     {"name": "Book Passage south wall 54", "x": 57.75, "y": 0, "z": 48.7, "width": 7.5, "height": 3.55, "depth": 0.36, "surfaceFinish": "stone"},
                     {"name": "Book Passage south wall 66.5", "x": 72.9, "y": 0, "z": 48.7, "width": 12.8, "height": 3.55, "depth": 0.36, "surfaceFinish": "stone"},
-                    {"name": "Reserved south cross-campus bay", "x": 64.0, "y": 0, "z": 48.7, "width": 5.0, "height": 3.55, "depth": 0.36, "windowOpening": {"axis": "z", "center": 64, "width": 2.5, "bottom": 1.25, "height": 1.75}, "surfaceFinish": "ashlar"},
-                    {"name": "Reserved south cross-campus bay glazing", "x": 64.0, "y": 1.25, "z": 48.7, "width": 2.5, "height": 1.75, "depth": 0.05, "surfaceColor": "#accbd1", "opacity": 0.24},
-                    {"name": "Reserved south cross-campus bay mullion", "x": 64.0, "y": 1.25, "z": 48.7, "width": 0.1, "height": 1.75, "depth": 0.09, "surfaceColor": "#79604c"},
+                    {"name": "Reserved south cross-campus bay", "x": 64.0, "y": 0, "z": 48.7, "width": 5.0, "height": 3.55, "depth": 0.36, "windowOpening": {"axis": "z", "center": 64, "width": 2.5, "bottom": 0, "height": 3}, "surfaceFinish": "ashlar"},
                     {"name": "Reserved east connection bay", "x": 79.3, "y": 0, "z": 50.35, "width": 0.36, "height": 3.7, "depth": 3.3, "windowOpening": {"axis": "x", "center": 50.35, "width": 2.05, "bottom": 1.25, "height": 1.85}, "surfaceFinish": "ashlar"},
                     {"name": "Reserved east connection bay glazing", "x": 79.3, "y": 1.25, "z": 50.35, "width": 0.05, "height": 1.85, "depth": 2.05, "surfaceColor": "#accbd1", "opacity": 0.24},
                     {"name": "Reserved east connection bay mullion", "x": 79.3, "y": 1.25, "z": 50.35, "width": 0.09, "height": 1.85, "depth": 0.1, "surfaceColor": "#79604c"},
@@ -1138,6 +1151,7 @@
                     {"id": "map-room", "number": "44", "kind": "collection", "sign": {"x": 79.095, "y": 1.53, "z": 60.62, "rotationY": -90, "width": 1, "height": 0.34, "style": "brass"}, "bounds": {"x": 82.28999999999999, "y": 0, "z": 62.5, "width": 5.420000000000002, "depth": 6.400000000000006, "height": 3.45}}
                 ],
                 "signs": [
+                    {"name": "Book Passage hall entrance", "x": 64, "y": 3.22, "z": 48.895, "rotationY": 0, "width": 1.56, "height": 0.20, "style": "oak", "lines": ["GREAT HALL"]},
                     {"name": "Map collection notice", "x": 85.094, "y": 1.73, "z": 64.95, "rotationY": -90, "width": 1.34, "height": 0.59, "notices": [["County surveys", "Keep maps flat"], ["Estate plans", "Enquire at the Book Office"]]},
                     {"name": "Binding Room", "x": 79.095, "y": 2.98, "z": 55, "rotationY": -90, "width": 1.45, "height": 0.48, "style": "oak", "lines": ["BINDING ROOM", "STAFF ONLY"]},
                     {"name": "Map Room", "x": 79.095, "y": 2.14, "z": 60.62, "rotationY": -90, "width": 1.45, "height": 0.36, "style": "oak", "lines": ["MAP ROOM"]},
@@ -1198,7 +1212,7 @@
         },
         {
             "id": "upper-schools",
-            "required": [[46.6, 50.2, 41, 64], [44.8, 80, 48, 52], [76.7, 80, 51, 63], [55.2, 67, 70.4, 82], [43, 46.5, 58, 67], [35.2, 40.3, 78, 85.3], [61.55, 64.45, 81.2, 86.5], [37.6, 68.3, 84.7, 106.3], [60.6, 65.4, 76, 81.7]],
+            "required": [[46.6, 50.2, 41, 64], [44.8, 80, 48, 52], [76.7, 80, 51, 63], [55.2, 67, 70.4, 82], [43, 46.5, 58, 67], [35.2, 40.3, 78, 85.3], [61.55, 64.45, 81.2, 86.5], [37.6, 68.3, 84.7, 106.3], [60.6, 65.4, 76, 81.7], [51.8, 75.4, 26.8, 43.9], [62.6, 65.45, 43.9, 48.7]],
             "definition": {
                 "platforms": [
                     {"name": "Entrance vestibule flags", "x": 63.0, "y": -0.24, "z": 83.75, "width": 2.6, "height": 0.24, "depth": 4.5, "surfaceColor": "#b0a08b", "surfaceFinish": "flags"},
@@ -1449,7 +1463,9 @@
                     {"name": "Ground link at stair tower", "x": 40.177, "y": 2.86, "z": 88.9, "rotationY": 90, "width": 1.95, "height": 0.35, "style": "oak", "lines": ["SERVANTS’ STAIR · G"]},
                     {"name": "Stair tower lower approach", "x": 37.977, "y": 0.66, "z": 85.55, "rotationY": 90, "width": 1.04, "height": 0.4, "style": "oak", "lines": ["STAIR TOWER", "UP TO G & U"]},
                     {"name": "Upper Gallery stair landing", "x": 54, "y": 3.84, "z": 99.522, "rotationY": 180, "width": 2.2, "height": 0.35, "style": "oak", "lines": ["UPPER GALLERY · U"]},
-                    {"name": "Upper Gallery return", "x": 37.977, "y": 4.96, "z": 98.25, "rotationY": 90, "width": 1.68, "height": 0.42, "style": "oak", "lines": ["SERVANTS’ STAIR", "↓ LOWER STORES"]}
+                    {"name": "Upper Gallery return", "x": 37.977, "y": 4.96, "z": 98.25, "rotationY": 90, "width": 1.68, "height": 0.42, "style": "oak", "lines": ["SERVANTS’ STAIR", "↓ LOWER STORES"]},
+                    {"name": "Great Hall from Cartography landing", "hangY": 6.60, "x": 61.6, "y": 5.82, "z": 98.16, "rotationY": 90, "width": 1.78, "height": 0.31, "style": "oak", "lines": ["↑ GREAT HALL"]},
+                    {"name": "Great Hall from stair foot", "x": 59.85, "y": 2.51, "z": 86.166, "rotationY": 0, "width": 1.64, "height": 0.31, "style": "oak", "lines": ["GREAT HALL  →"]}
                 ],
                 "environmentObjects": [
                     {"name": "Upper Schools fitted doors and roofs", "asset": "upperSchoolsFinishes", "x": 0, "y": 0, "z": 0, "rotationY": 0, "hideInDebug": true},
@@ -1464,6 +1480,145 @@
                     {"name": "Great hall lantern 64", "asset": "ironLantern", "x": 64, "y": 4.99, "z": 87.5, "rotationY": 0, "scale": 1}
                 ],
                 "surfaceFinishes": {"flags": {"asset": "flagstoneThreshold", "tileWidth": 3.15, "tileHeight": 3.15}, "boards": {"asset": "wornOak", "tileWidth": 1.45, "tileHeight": 3.8}, "stone": {"asset": "libraryCourtLibraryGallery", "tileWidth": 1.8, "tileHeight": 1.36, "materialName": "Reused court limestone"}, "ashlar": {"asset": "libraryCourtNorthTeaching", "tileWidth": 1.64, "tileHeight": 1.13, "materialName": "Dressed limestone"}}
+            }
+        },
+        {
+            "id": "great-hall",
+            "required": [[48.85, 79, 26.6, 48.83], [36, 50, 32, 36.5], [46.6, 49.4, 41.2, 47.8], [53.5, 79.3, 48.7, 52.0], [76.7, 79.3, 51.3, 68], [46.68, 49.32, 57.15, 68], [44.12, 46.5, 58.5, 68.5], [46.68, 79.12, 70.68, 73.32], [39.5, 49.65, 36.4, 57.4], [39.5, 49.85, 54.5, 70.7], [43.2, 53.55, 68, 80], [60.5, 65.5, 72.7, 99.1], [55.5, 60.5, 81.5, 84.65], [76.5, 85.35, 60.6, 71], [66.25, 92.8, 16.3, 33.1], [17.6, 28.8, 32.8, 38.2], [31.2, 34.4, 32.05, 34]],
+            "definition": {
+                "shortWay": {
+                    "length": 7,
+                    "mouths": [
+                        {"axis": "z", "x": 72, "y": 0, "z": 44.32, "plane": 44.5, "width": 2.25, "height": 3.42},
+                        {"axis": "x", "x": 75.82, "y": 0, "z": 35, "plane": 76, "width": 2.25, "height": 3.42}
+                    ]
+                },
+                "platforms": [
+                    {"name": "Great Hall flagstone floor", "x": 64.0, "y": -0.26, "z": 35.75, "width": 24, "height": 0.26, "depth": 17.5, "surfaceFinish": "flags"},
+                    {"name": "West lobby entrance floor", "x": 50.75, "y": -0.26, "z": 45.125, "width": 2.5, "height": 0.26, "depth": 2.25, "surfaceFinish": "flags"},
+                    {"name": "West lobby entrance ceiling", "x": 50.75, "y": 3.14, "z": 45.125, "width": 2.5, "height": 0.22, "depth": 2.25, "surfaceColor": "#c8b79a"},
+                    {"name": "West lobby return floor", "x": 50.975, "y": -0.26, "z": 42.9, "width": 2.05, "height": 0.26, "depth": 2.2, "surfaceFinish": "flags"},
+                    {"name": "West lobby return ceiling", "x": 50.975, "y": 3.14, "z": 42.9, "width": 2.05, "height": 0.22, "depth": 2.2, "surfaceColor": "#c8b79a"},
+                    {"name": "Book Passage link floor", "x": 64.0, "y": -0.26, "z": 46.6, "width": 2.5, "height": 0.26, "depth": 4.2, "surfaceFinish": "flags"},
+                    {"name": "Book Passage link ceiling", "x": 64.0, "y": 3.14, "z": 46.6, "width": 2.5, "height": 0.22, "depth": 4.2, "surfaceColor": "#c8b79a"},
+                    {"name": "West lobby north wall", "x": 50.925, "y": 0, "z": 46.125, "width": 2.49, "height": 3.36, "depth": 0.25, "surfaceFinish": "ashlar"},
+                    {"name": "West lobby outer return", "x": 52.04, "y": 0, "z": 45.25, "width": 0.26, "height": 3.36, "depth": 1.5, "surfaceFinish": "ashlar"},
+                    {"name": "West lobby inside cheek", "x": 49.815, "y": 0, "z": 43.875, "width": 0.27, "height": 3.36, "depth": 0.25, "surfaceFinish": "ashlar"},
+                    {"name": "West lobby west wall", "x": 49.825, "y": 0, "z": 42.65, "width": 0.25, "height": 3.36, "depth": 2.2, "surfaceFinish": "ashlar"},
+                    {"name": "West lobby south wall", "x": 51.06, "y": 0, "z": 41.675, "width": 2.22, "height": 3.36, "depth": 0.25, "surfaceFinish": "ashlar"},
+                    {"name": "Book link west wall", "x": 62.625, "y": 0, "z": 46.42, "width": 0.25, "height": 3.36, "depth": 4.2, "surfaceFinish": "ashlar"},
+                    {"name": "Book link east wall", "x": 65.375, "y": 0, "z": 46.42, "width": 0.25, "height": 3.36, "depth": 4.2, "surfaceFinish": "ashlar"},
+                    {"name": "West Hall south gable bay", "x": 52.18, "y": 0, "z": 30.9, "width": 0.36, "height": 7, "depth": 7.8, "surfaceFinish": "ashlar", "windowOpening": {"axis": "x", "center": 30.85, "width": 1.65, "bottom": 3.45, "height": 2.58}},
+                    {"name": "West Hall middle gable bay", "x": 52.18, "y": 0, "z": 38.025, "width": 0.36, "height": 7, "depth": 6.45, "surfaceFinish": "ashlar", "windowOpening": {"axis": "x", "center": 38.9, "width": 1.65, "bottom": 3.45, "height": 2.58}},
+                    {"name": "West Hall door bay", "x": 52.18, "y": 0, "z": 42.875, "width": 0.36, "height": 7, "depth": 3.25, "surfaceFinish": "ashlar", "windowOpening": {"axis": "x", "center": 42.7, "width": 1.95, "bottom": 0, "height": 3.14}, "archSpring": 2.35},
+                    {"name": "East Hall lower gable", "x": 75.82, "y": 0, "z": 39.25, "width": 0.36, "height": 3.55, "depth": 10.5, "surfaceFinish": "ashlar", "windowOpening": {"axis": "x", "center": 35, "width": 2.25, "bottom": 0, "height": 3.42}, "archSpring": 2.35},
+                    {"name": "East Hall upper gable", "x": 75.82, "y": 3.55, "z": 35.75, "width": 0.36, "height": 3.45, "depth": 17.5, "surfaceFinish": "ashlar", "windowOpening": {"axis": "x", "center": 35.75, "width": 3.2, "bottom": 4.0, "height": 2.65}},
+                    {"name": "South Hall bay 54.55", "x": 54.455, "y": 0, "z": 27.18, "width": 4.19, "height": 7, "depth": 0.36, "surfaceFinish": "ashlar", "windowOpening": {"axis": "z", "center": 54.55, "width": 1.88, "bottom": 2.45, "height": 3.45}},
+                    {"name": "South Hall bay 58.85", "x": 58.85, "y": 0, "z": 27.18, "width": 4.6, "height": 7, "depth": 0.36, "surfaceFinish": "ashlar", "windowOpening": {"axis": "z", "center": 58.85, "width": 1.88, "bottom": 2.45, "height": 3.45}},
+                    {"name": "South Hall bay 63.57", "x": 63.575, "y": 0, "z": 27.18, "width": 4.85, "height": 7, "depth": 0.36, "surfaceFinish": "ashlar", "windowOpening": {"axis": "z", "center": 63.57, "width": 1.88, "bottom": 2.45, "height": 3.45}},
+                    {"name": "South Hall bay 68.43", "x": 68.425, "y": 0, "z": 27.18, "width": 4.85, "height": 7, "depth": 0.36, "surfaceFinish": "ashlar", "windowOpening": {"axis": "z", "center": 68.43, "width": 1.88, "bottom": 2.45, "height": 3.45}},
+                    {"name": "South Hall bay 73.2", "x": 73.245, "y": 0, "z": 27.18, "width": 4.79, "height": 7, "depth": 0.36, "surfaceFinish": "ashlar", "windowOpening": {"axis": "z", "center": 73.2, "width": 1.88, "bottom": 2.45, "height": 3.45}},
+                    {"name": "North Hall bay 54.55", "x": 54.455, "y": 0, "z": 44.32, "width": 4.19, "height": 7, "depth": 0.36, "surfaceFinish": "ashlar", "windowOpening": {"axis": "z", "center": 54.55, "width": 1.8, "bottom": 2.45, "height": 3.45}},
+                    {"name": "North Hall bay 58.85", "x": 58.85, "y": 0, "z": 44.32, "width": 4.6, "height": 7, "depth": 0.36, "surfaceFinish": "ashlar", "windowOpening": {"axis": "z", "center": 58.85, "width": 1.8, "bottom": 2.45, "height": 3.45}},
+                    {"name": "North Hall bay 64", "x": 64.0, "y": 0, "z": 44.32, "width": 5.7, "height": 7, "depth": 0.36, "surfaceFinish": "ashlar", "windowOpening": {"axis": "z", "center": 64, "width": 2.3, "bottom": 0, "height": 3.14}, "archSpring": 2.35},
+                    {"name": "North Hall bay 68.6", "x": 68.625, "y": 0, "z": 44.32, "width": 3.55, "height": 7, "depth": 0.36, "surfaceFinish": "ashlar", "windowOpening": {"axis": "z", "center": 68.6, "width": 1.8, "bottom": 2.45, "height": 3.45}},
+                    {"name": "North Hall bay 74.65", "x": 74.62, "y": 0, "z": 44.32, "width": 2.04, "height": 7, "depth": 0.36, "surfaceFinish": "ashlar", "windowOpening": {"axis": "z", "center": 74.65, "width": 1.05, "bottom": 2.45, "height": 3.45}},
+                    {"name": "North Hall short way bay", "x": 72.0, "y": 0, "z": 44.32, "width": 3.2, "height": 7, "depth": 0.36, "surfaceFinish": "ashlar", "windowOpening": {"axis": "z", "center": 72, "width": 2.25, "bottom": 0, "height": 3.42}, "archSpring": 2.35},
+                    {"name": "West Hall south gable glazing collision", "x": 52.18, "y": 3.45, "z": 30.85, "width": 0.08, "height": 2.58, "depth": 1.65, "opacity": 0},
+                    {"name": "West Hall middle gable glazing collision", "x": 52.18, "y": 3.45, "z": 38.9, "width": 0.08, "height": 2.58, "depth": 1.65, "opacity": 0},
+                    {"name": "East Hall gable glazing collision", "x": 75.82, "y": 4.0, "z": 35.75, "width": 0.08, "height": 2.65, "depth": 3.2, "opacity": 0},
+                    {"name": "South Hall bay 54.55 glazing collision", "x": 54.55, "y": 2.45, "z": 27.18, "width": 1.88, "height": 3.45, "depth": 0.08, "opacity": 0},
+                    {"name": "South Hall bay 58.85 glazing collision", "x": 58.85, "y": 2.45, "z": 27.18, "width": 1.88, "height": 3.45, "depth": 0.08, "opacity": 0},
+                    {"name": "South Hall bay 63.57 glazing collision", "x": 63.57, "y": 2.45, "z": 27.18, "width": 1.88, "height": 3.45, "depth": 0.08, "opacity": 0},
+                    {"name": "South Hall bay 68.43 glazing collision", "x": 68.43, "y": 2.45, "z": 27.18, "width": 1.88, "height": 3.45, "depth": 0.08, "opacity": 0},
+                    {"name": "South Hall bay 73.2 glazing collision", "x": 73.2, "y": 2.45, "z": 27.18, "width": 1.88, "height": 3.45, "depth": 0.08, "opacity": 0},
+                    {"name": "North Hall bay 54.55 glazing collision", "x": 54.55, "y": 2.45, "z": 44.32, "width": 1.8, "height": 3.45, "depth": 0.08, "surfaceColor": "#a9c4cc", "opacity": 0.22},
+                    {"name": "North Hall bay 58.85 glazing collision", "x": 58.85, "y": 2.45, "z": 44.32, "width": 1.8, "height": 3.45, "depth": 0.08, "surfaceColor": "#a9c4cc", "opacity": 0.22},
+                    {"name": "North Hall bay 68.6 glazing collision", "x": 68.6, "y": 2.45, "z": 44.32, "width": 1.8, "height": 3.45, "depth": 0.08, "surfaceColor": "#a9c4cc", "opacity": 0.22},
+                    {"name": "North Hall bay 74.65 glazing collision", "x": 74.65, "y": 2.45, "z": 44.32, "width": 1.05, "height": 3.45, "depth": 0.08, "surfaceColor": "#a9c4cc", "opacity": 0.22},
+                    {"name": "Dais lower tread", "x": 54.4, "y": 0, "z": 35.025, "width": 4.08, "height": 0.16, "depth": 9.85, "surfaceFinish": "ashlar"},
+                    {"name": "Dais upper tread", "x": 54.24, "y": 0.16, "z": 35.025, "width": 3.76, "height": 0.16, "depth": 9.85, "surfaceFinish": "ashlar"},
+                    {"name": "Dais oak platform", "x": 54.08, "y": 0.32, "z": 35.025, "width": 3.44, "height": 0.16, "depth": 9.85, "surfaceFinish": "boards"},
+                    {"name": "Hearth paving", "x": 71.15, "y": 0, "z": 27.955, "width": 3.0, "height": 0.06, "depth": 1.19, "surfaceFinish": "ashlar"},
+                    {"name": "Hearth recess collision", "x": 71.15, "y": 0, "z": 27.54, "width": 2.4, "height": 2.7, "depth": 0.36, "opacity": 0},
+                    {"name": "Head table", "x": 53.665, "y": 0.48, "z": 35.125, "width": 1.03, "height": 0.83, "depth": 6.95, "opacity": 0},
+                    {"name": "South table 1", "x": 59.875, "y": 0, "z": 31.1, "width": 4.85, "height": 0.83, "depth": 1.06, "opacity": 0},
+                    {"name": "South bench 1 -1", "x": 59.875, "y": 0, "z": 30.05, "width": 4.61, "height": 0.48, "depth": 0.4, "opacity": 0},
+                    {"name": "South bench 1 1", "x": 59.875, "y": 0, "z": 32.15, "width": 4.61, "height": 0.48, "depth": 0.4, "opacity": 0},
+                    {"name": "North table 1", "x": 59.875, "y": 0, "z": 40.1, "width": 4.85, "height": 0.83, "depth": 1.06, "opacity": 0},
+                    {"name": "North bench 1 -1", "x": 59.875, "y": 0, "z": 39.05, "width": 4.61, "height": 0.48, "depth": 0.4, "opacity": 0},
+                    {"name": "North bench 1 1", "x": 59.875, "y": 0, "z": 41.15, "width": 4.61, "height": 0.48, "depth": 0.4, "opacity": 0},
+                    {"name": "South table 2", "x": 68.125, "y": 0, "z": 31.1, "width": 4.85, "height": 0.83, "depth": 1.06, "opacity": 0},
+                    {"name": "South bench 2 -1", "x": 68.125, "y": 0, "z": 30.05, "width": 4.61, "height": 0.48, "depth": 0.4, "opacity": 0},
+                    {"name": "South bench 2 1", "x": 68.125, "y": 0, "z": 32.15, "width": 4.61, "height": 0.48, "depth": 0.4, "opacity": 0},
+                    {"name": "North table 2", "x": 68.125, "y": 0, "z": 40.1, "width": 4.85, "height": 0.83, "depth": 1.06, "opacity": 0},
+                    {"name": "North bench 2 -1", "x": 68.125, "y": 0, "z": 39.05, "width": 4.61, "height": 0.48, "depth": 0.4, "opacity": 0},
+                    {"name": "North bench 2 1", "x": 68.125, "y": 0, "z": 41.15, "width": 4.61, "height": 0.48, "depth": 0.4, "opacity": 0},
+                    {"name": "East Long Way bay", "x": 75.82, "y": 0, "z": 30.5, "width": 0.36, "height": 3.55, "depth": 7.0, "surfaceFinish": "ashlar", "archSpring": 2.35, "windowOpening": {"axis": "x", "center": 31.65, "width": 2.25, "bottom": 0, "height": 3.42}},
+                    {"name": "Long Way entrance floor", "x": 81.2, "y": -0.24, "z": 31.65, "width": 10.4, "height": 0.24, "depth": 2.25, "surfaceFinish": "flags"},
+                    {"name": "Long Way entrance soffit", "x": 81.2, "y": 3.42, "z": 31.65, "width": 10.4, "height": 0.24, "depth": 2.25, "surfaceFinish": "ashlar"},
+                    {"name": "Long Way return floor", "x": 85.125, "y": -0.24, "z": 25.1875, "width": 2.55, "height": 0.24, "depth": 10.675, "surfaceFinish": "flags"},
+                    {"name": "Long Way return soffit", "x": 85.125, "y": 2.92, "z": 25.1875, "width": 2.55, "height": 0.24, "depth": 10.675, "surfaceFinish": "ashlar"},
+                    {"name": "Long Way south corner floor", "x": 85.125, "y": -0.24, "z": 18.575000000000003, "width": 2.55, "height": 0.24, "depth": 2.55, "surfaceFinish": "flags"},
+                    {"name": "Long Way south corner soffit", "x": 85.125, "y": 2.92, "z": 18.575000000000003, "width": 2.55, "height": 0.24, "depth": 2.55, "surfaceFinish": "ashlar"},
+                    {"name": "Long Way low corridor floor", "x": 77.675, "y": -0.24, "z": 18.575000000000003, "width": 12.35, "height": 0.24, "depth": 2.55, "surfaceFinish": "flags"},
+                    {"name": "Long Way low corridor soffit", "x": 77.675, "y": 2.92, "z": 18.575000000000003, "width": 12.35, "height": 0.24, "depth": 2.55, "surfaceFinish": "ashlar"},
+                    {"name": "Utility Closet floor", "x": 69.05, "y": -0.24, "z": 18.575, "width": 4.9, "height": 0.24, "depth": 3.85, "surfaceFinish": "flags"},
+                    {"name": "Utility Closet soffit", "x": 69.05, "y": 2.92, "z": 18.575, "width": 4.9, "height": 0.24, "depth": 3.85, "surfaceFinish": "ashlar"},
+                    {"name": "Equipment spur floor", "x": 89.4, "y": -0.24, "z": 24.175, "width": 6.0, "height": 0.24, "depth": 2.35, "surfaceFinish": "flags"},
+                    {"name": "Equipment spur soffit", "x": 89.4, "y": 2.92, "z": 24.175, "width": 6.0, "height": 0.24, "depth": 2.35, "surfaceFinish": "ashlar"},
+                    {"name": "Entrance south ashlar", "x": 79.925, "y": 0, "z": 30.405, "width": 7.85, "height": 3.66, "depth": 0.24, "surfaceFinish": "ashlar"},
+                    {"name": "Entrance north ashlar", "x": 81.32, "y": 0, "z": 32.894999999999996, "width": 10.64, "height": 3.66, "depth": 0.24, "surfaceFinish": "ashlar"},
+                    {"name": "Long Way change of ceiling", "x": 85.125, "y": 2.92, "z": 30.405, "width": 2.55, "height": 0.74, "depth": 0.24, "surfaceFinish": "ashlar"},
+                    {"name": "Return east north length", "x": 86.52000000000001, "y": 0, "z": 29.0625, "width": 0.24, "height": 3.66, "depth": 7.425, "surfaceFinish": "ashlar"},
+                    {"name": "Return east south length", "x": 86.52000000000001, "y": 0, "z": 20.03, "width": 0.24, "height": 3.16, "depth": 5.94, "surfaceFinish": "ashlar"},
+                    {"name": "Return west length", "x": 83.72999999999999, "y": 0, "z": 25.067500000000003, "width": 0.24, "height": 3.16, "depth": 10.435, "surfaceFinish": "ashlar"},
+                    {"name": "Low corridor north length", "x": 77.61500000000001, "y": 0, "z": 19.97, "width": 11.99, "height": 3.16, "depth": 0.24, "surfaceFinish": "ashlar"},
+                    {"name": "Low corridor south length", "x": 78.95, "y": 0, "z": 17.18, "width": 14.9, "height": 3.16, "depth": 0.24, "surfaceFinish": "ashlar"},
+                    {"name": "Equipment spur south", "x": 89.52000000000001, "y": 0, "z": 22.880000000000003, "width": 6.24, "height": 3.16, "depth": 0.24, "surfaceFinish": "ashlar"},
+                    {"name": "Equipment spur north", "x": 89.52000000000001, "y": 0, "z": 25.47, "width": 6.24, "height": 3.16, "depth": 0.24, "surfaceFinish": "ashlar"},
+                    {"name": "Equipment spur end", "x": 92.52000000000001, "y": 0, "z": 24.175, "width": 0.24, "height": 3.16, "depth": 2.35, "surfaceFinish": "ashlar"},
+                    {"name": "Utility Closet west wall", "x": 66.47999999999999, "y": 0, "z": 18.575, "width": 0.24, "height": 3.16, "depth": 4.33, "surfaceFinish": "ashlar"},
+                    {"name": "Utility Closet north wall", "x": 69.05, "y": 0, "z": 20.619999999999997, "width": 4.9, "height": 3.16, "depth": 0.24, "surfaceFinish": "ashlar"},
+                    {"name": "Utility Closet south wall", "x": 69.05, "y": 0, "z": 16.53, "width": 4.9, "height": 3.16, "depth": 0.24, "surfaceFinish": "ashlar"},
+                    {"name": "Utility Closet front wall", "x": 71.5, "y": 0, "z": 18.575, "width": 0.24, "height": 3.16, "depth": 3.85, "surfaceFinish": "ashlar", "windowOpening": {"axis": "x", "center": 18.575, "width": 1.52, "bottom": 0, "height": 2.24}},
+                    {"name": "Maintenance shelf collision", "x": 66.91, "y": 0, "z": 18.35, "width": 0.5, "height": 1.55, "depth": 2.5, "opacity": 0}
+                ],
+                "environmentObjects": [
+                    {"name": "Great Hall roof and joinery", "asset": "greatHallArchitecture", "x": 0, "y": 0, "z": 0, "hideInDebug": true},
+                    {"name": "Great Hall lantern 55.3", "asset": "ironLantern", "x": 55.3, "y": 5.98, "z": 35.75},
+                    {"name": "Great Hall lantern 61.15", "asset": "ironLantern", "x": 61.15, "y": 5.98, "z": 35.75},
+                    {"name": "Great Hall lantern 66.85", "asset": "ironLantern", "x": 66.85, "y": 5.98, "z": 35.75},
+                    {"name": "Great Hall lantern 73.65", "asset": "ironLantern", "x": 73.65, "y": 5.98, "z": 35.75},
+                    {"name": "Great Hall lantern 50.9", "asset": "ironLantern", "x": 50.9, "y": 2.68, "z": 44.25},
+                    {"name": "Great Hall lantern 64", "asset": "ironLantern", "x": 64, "y": 2.68, "z": 46.7},
+                    {"name": "Great Hall portrait 52.4 32.55", "asset": "framedPortrait", "x": 52.4, "y": 2.34, "z": 32.55, "rotationY": 90, "scale": 1.4, "hideInDebug": true},
+                    {"name": "Great Hall portrait 52.4 37.45", "asset": "framedPortrait", "x": 52.4, "y": 2.34, "z": 37.45, "rotationY": 90, "scale": 1.4, "hideInDebug": true},
+                    {"name": "Great Hall portrait 57.1 27.4", "asset": "framedPortrait", "x": 57.1, "y": 1.92, "z": 27.4, "rotationY": 0, "scale": 1.4, "hideInDebug": true},
+                    {"name": "Great Hall portrait 65.6 27.4", "asset": "framedPortrait", "x": 65.6, "y": 1.92, "z": 27.4, "rotationY": 0, "scale": 1.4, "hideInDebug": true},
+                    {"name": "Great Hall portrait 66.3 44.1", "asset": "framedPortrait", "x": 66.3, "y": 1.89, "z": 44.1, "rotationY": 180, "scale": 1.4, "hideInDebug": true},
+                    {"name": "Long Way lantern at entrance", "asset": "ironLantern", "x": 80.6, "y": 3.08, "z": 31.65, "scale": 0.72, "hideInDebug": true},
+                    {"name": "Long Way lantern at junction", "asset": "ironLantern", "x": 85.1, "y": 2.58, "z": 24.15, "scale": 0.72, "hideInDebug": true},
+                    {"name": "Long Way lantern at return", "asset": "ironLantern", "x": 77.7, "y": 2.58, "z": 18.57, "scale": 0.72, "hideInDebug": true},
+                    {"name": "Maintenance stores lantern", "asset": "ironLantern", "x": 69.15, "y": 2.58, "z": 18.57, "scale": 0.7, "hideInDebug": true}
+                ],
+                "doors": [
+                    {"id": "utility-closet", "name": "Utility Closet door", "roomId": "utility-closet", "axis": "x", "x": 71.5, "y": 0, "z": 18.575, "width": 1.50, "height": 2.23, "depth": 0.12, "color": "#765438", "interactionRadius": 1.55, "asset": "greatHallOakLeaf"}
+                ],
+                "signs": [
+                    {"name": "Hall west exit", "x": 52.377, "y": 3.43, "z": 42.7, "rotationY": 90, "width": 1.68, "height": 0.32, "style": "oak", "lines": ["WEST WALK"]},
+                    {"name": "Hall north exit", "x": 64, "y": 3.43, "z": 44.123, "rotationY": 180, "width": 1.92, "height": 0.32, "style": "oak", "lines": ["BOOK PASSAGE"]},
+                    {"name": "Short Way north sign", "x": 72, "y": 3.70, "z": 44.123, "rotationY": 180, "width": 1.68, "height": 0.32, "style": "oak", "lines": ["SHORT WAY"]},
+                    {"name": "Short Way east sign", "x": 75.623, "y": 3.70, "z": 35, "rotationY": -90, "width": 1.68, "height": 0.32, "style": "oak", "lines": ["SHORT WAY"]},
+                    {"name": "Assembly notice", "x": 65.231, "y": 1.74, "z": 46.53, "rotationY": -90, "width": 1.2, "height": 0.36, "style": "oak", "lines": ["SCHOOL ASSEMBLY"]},
+                    {"name": "Long Way choice", "x": 75.608, "y": 3.70, "z": 31.65, "rotationY": -90, "width": 2.75, "height": 0.31, "style": "oak", "lines": ["LONG WAY TO UTILITY CLOSET"]},
+                    {"name": "Utility Closet", "x": 71.638, "y": 2.60, "z": 18.575, "rotationY": 90, "width": 1.45, "height": 0.31, "style": "oak", "lines": ["UTILITY CLOSET"]}
+                ],
+                "surfaceFinishes": {"flags": {"asset": "flagstoneThreshold", "tileWidth": 3.15, "tileHeight": 3.15}, "boards": {"asset": "wornOak", "tileWidth": 1.45, "tileHeight": 3.8}, "ashlar": {"asset": "greatHallArchitecture", "materialName": "Great Hall limestone", "tileWidth": 3.2, "tileHeight": 2.2}},
+                "rooms": [
+                    {"id": "great-hall", "number": "Great Hall", "kind": "assembly", "bounds": {"x": 64, "y": 0, "z": 35.75, "width": 23.28, "height": 7, "depth": 16.78}},
+                    {"id": "utility-closet", "number": "Utility Closet", "destinationLabel": "Great Hall Utility Closet", "kind": "classroom", "bounds": {"x": 69, "y": 0, "z": 18.575, "width": 4.64, "depth": 3.72, "height": 2.92}}
+                ]
             }
         }
     ]

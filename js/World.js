@@ -97,6 +97,9 @@ class World {
             for (const object of level.objects) {
                 this.scene.add(object);
             }
+            if (level.definition.shortWay) {
+                this.shortWay = new ShortWay(level, this.scene, this.config);
+            }
         } catch (error) {
             for (const object of level.objects) {
                 this.scene.remove(object);
@@ -112,6 +115,10 @@ class World {
         const area = this.area(id);
         if (!this.active.delete(id)) {
             return;
+        }
+        if (this.shortWay?.hall.level === area.level) {
+            this.shortWay.dispose();
+            this.shortWay = null;
         }
         for (const object of area.level.objects) {
             this.scene.remove(object);
@@ -134,14 +141,27 @@ class World {
 
     updateResidency(position, now, movementReach) {
         let blockedArea = null;
+        // Prefetch both approaches before crossing. Once inside, local passage
+        // coordinates have no meaning in the ordinary school area rectangles.
+        const mouths = this.shortWay?.hall.mouths ?? [];
+        const distance = Math.min(...mouths.map(({ origin }) =>
+            Math.hypot(origin.x - position.x, origin.z - position.z)));
+        const endpoints = mouths.map(mouth => mouth.origin);
+        const requiredAnchors = this.shortWay?.localLevel ? endpoints : [position];
+        if (!this.shortWay?.localLevel && distance <= movementReach) {
+            requiredAnchors.push(...endpoints);
+        }
+        const approachAnchors = distance < 4 ? [...requiredAnchors, ...endpoints] : requiredAnchors;
+        const nearby = (anchors, regions, margin) => anchors.some(anchor =>
+            regions.some(region => withinRegion(anchor, region, margin)));
         for (const [id, area] of this.areas) {
             if (!area.required) {
                 continue;
             }
             // Include all positions the player could reach during the upcoming physics step.
-            const required = area.required.some(region => withinRegion(position, region, movementReach));
-            if (required || area.approaches.some(region => withinRegion(position, region)) ||
-                area.required.some(region => withinRegion(position, region, AREA_APPROACH_MARGIN))) {
+            const required = nearby(requiredAnchors, area.required, movementReach);
+            if (required || nearby(approachAnchors, area.approaches) ||
+                nearby(approachAnchors, area.required, AREA_APPROACH_MARGIN)) {
                 area.keepUntil = now + AREA_KEEP_MS;
                 this.streamArea(id);
             } else if (now >= (area.keepUntil ?? 0) && (area.status !== 'unloaded' || area.loadError)) {
@@ -241,7 +261,20 @@ class World {
         return true;
     }
 
+    crossThreshold(player, axis, distance) {
+        return this.shortWay ? moveThroughThreshold(this.shortWay, player, axis, distance, this) : null;
+    }
+
+    resetLocalSpace() {
+        if (this.shortWay) {
+            this.shortWay.space = this.shortWay.hall;
+        }
+    }
+
     isBlocked(position, radius, height) {
+        if (this.shortWay?.localLevel) {
+            return this.shortWay.localLevel.isBlocked(position, radius, height);
+        }
         for (const level of this.active.values()) {
             if (level.isBlocked(position, radius, height)) {
                 return true;
@@ -251,6 +284,9 @@ class World {
     }
 
     getStepHeight(position, radius, height, maxStepHeight) {
+        if (this.shortWay?.localLevel) {
+            return this.shortWay.localLevel.getStepHeight(position, radius, height, maxStepHeight);
+        }
         let highest = position.y;
         for (const level of this.active.values()) {
             highest = Math.max(highest, level.getStepHeight(position, radius, height, Infinity) ?? highest);
@@ -259,6 +295,9 @@ class World {
     }
 
     getVerticalCollision(position, targetY, radius, height) {
+        if (this.shortWay?.localLevel) {
+            return this.shortWay.localLevel.getVerticalCollision(position, targetY, radius, height);
+        }
         let contact = null;
         const nearest = targetY > position.y ? Math.min : Math.max;
         for (const level of this.active.values()) {
@@ -271,6 +310,9 @@ class World {
     }
 
     getEnteredRoomId(position) {
+        if (this.shortWay?.localLevel) {
+            return null;
+        }
         for (const level of this.active.values()) {
             const id = level.getEnteredRoomId(position);
             if (id !== null) {
@@ -281,10 +323,14 @@ class World {
     }
 
     canConfirmArrival(position) {
-        return Array.from(this.active.values()).some(level => level.canConfirmArrival(position));
+        return !this.shortWay?.localLevel &&
+            Array.from(this.active.values()).some(level => level.canConfirmArrival(position));
     }
 
     nearbyDoor(position) {
+        if (this.shortWay?.localLevel) {
+            return null;
+        }
         let nearest = null;
         for (const level of this.active.values()) {
             const door = level.getNearbyDoor(position);

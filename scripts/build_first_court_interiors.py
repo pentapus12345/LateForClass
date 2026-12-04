@@ -185,21 +185,28 @@ def build(temporary):
     cloister = finish_source(manifest['areas'], 'west-cloister', key='id')['definition']
     casing = PORTAL_CASING_WIDTH
 
-    def court_lining(label, wall, panel, trim, base, top, dado):
+    def boarded_dado(plaster, field, oak, path, top, height):
+        wall_faces(plaster, path, height, top)
+        wall_faces(field, path, 0.075, height - 0.04, 0.022, 0.82)
+        wall_faces(oak, path, 0, 0.075, 0.029, 0.82)
+        wall_faces(oak, path, height - 0.04, height, 0.033, 0.82)
+
+    def court_lining(label, wall, panel, trim, base, top, dado, line_wall=panelled_walls):
         """Fit the interior face to the same openings that define the structural wall."""
         windows = [part['windowOpening'] for part in range_platforms
                    if part['name'].startswith(f'{label} court bay ')]
-        face = platform_edge(finish_source(range_platforms, f'{label} court stair wall'), 'z', 1)
-        previous = 10.18 if label == 'Ground' else 17.18
+        face = platform_edge(finish_source(range_platforms, f'{label} court bay 31.4'), 'z', 1)
+        previous = 10.18 if label == 'Ground' else 30.53
         for opening in windows:
             left = opening['center'] - opening['width'] / 2
             right = opening['center'] + opening['width'] / 2
             bottom = opening['bottom'] - base
-            panelled_walls(wall, panel, trim, [(previous, face), (left, face)], top, dado)
-            panelled_walls(wall, panel, trim, [(left, face), (right, face)], bottom, dado)
-            wall_faces(wall, [(left, face), (right, face)], bottom + opening['height'], top)
+            line_wall(wall, panel, trim, [(previous, face), (left, face)], top, dado)
+            line_wall(wall, panel, trim, [(left, face), (right, face)], bottom, dado)
+            if bottom + opening['height'] < top:
+                wall_faces(wall, [(left, face), (right, face)], bottom + opening['height'], top)
             previous = right
-        panelled_walls(wall, panel, trim, [(previous, face), (41.82, face)], top, dado)
+        line_wall(wall, panel, trim, [(previous, face), (41.82, face)], top, dado)
 
     def room_finish(name, paths, top, wall_material=plaster, height=1, extra_plaster=(), portal=None):
         wall, panel, trim = Mesh(), Mesh(), Mesh()
@@ -293,6 +300,12 @@ def build(temporary):
     oak_ties(range_trim, 'x', 32.18, 37.82, 4.5, (13.5, 19.5, 25.5, 31.5))
     oak_ties(range_trim, 'x', platform_edge(partition, 'z', 1), 37.82, 4.5, (37.5,))
     oak_wall_plates(range_trim, [(32.2, 34.62), (40.55, 34.62)], 4.5)
+    # The slab edges are the two continuous ledgers in the lower stairwell.
+    for name, side in [('Corridor ceiling court strip', 1), ('Corridor ceiling passage strip', -1)]:
+        slab = finish_source(range_platforms, name)
+        face = platform_edge(slab, 'z', side)
+        path = [(32.2, face), (39.7, face)]
+        wall_faces(range_trim, path[::side], slab['y'], slab['y'] + slab['height'])
     group('EastRangeFinish', [('Range limewash', range_wall, plaster), ('Range panels', range_panel, dark),
                               ('Range mouldings and ceiling', range_trim, oak)])
 
@@ -305,26 +318,29 @@ def build(temporary):
         base = door['y']
         height = ceiling - base
         wall, panel, trim, frame = Mesh(), Mesh(), Mesh(), Mesh()
-        court_lining(label, wall, panel, trim, base, height, dado)
+        line_wall = panelled_walls if label == 'First' else boarded_dado
+        court_lining(label, wall, panel, trim, base, height, dado, line_wall)
         left, right = door['x'] - door['width'] / 2, door['x'] + door['width'] / 2
         head = door['height']
         for path in [
-            [(17.18, 32.18), (17.18, 37.82), (left - 0.095, 37.82)],
+            [(30.53, 32.18), (30.53, 37.82), (left - 0.095, 37.82)],
             [(right + 0.095, 37.82), (41.82, 37.82), (41.82, 32.18)],
-            [(left - 0.095, 38.18), (22.36, 38.18), (22.36, 45.82),
-             (29.29, 45.82), (29.29, 38.18), (right + 0.095, 38.18)],
+            [(left - 0.095, 38.18), (37.68, 38.18), (37.68, 43.22),
+             (41.82, 43.22), (41.82, 38.18), (right + 0.095, 38.18)],
         ]:
-            panelled_walls(wall, panel, trim, path, height, dado)
+            line_wall(wall, panel, trim, path[::-1], height, dado)
         for a, b in [(left - 0.095, left), (right, right + 0.095)]:
             passage_box(frame, (a, 0, 37.765), (b, head, 38.235), 1.2)
         passage_box(frame, (left - 0.095, head, 37.765), (right + 0.095, head + 0.095, 38.235), 1.2)
+        wall_faces(wall, [(right + 0.095, 37.82), (left - 0.095, 37.82)], head + 0.095, height)
+        wall_faces(wall, [(left - 0.095, 38.18), (right + 0.095, 38.18)], head + 0.095, height)
         if label == 'Second':
-            oak_wall_plates(trim, [(17.18, 32.18), (41.82, 32.18), (41.82, 37.82),
-                                   (17.18, 37.82), (17.18, 32.18)], height)
-            oak_ties(trim, 'x', 32.18, 37.82, height, (19, 23, 27, 31, 35, 39))
-            oak_wall_plates(trim, [(22.36, 38.18), (29.29, 38.18), (29.29, 45.82),
-                                   (22.36, 45.82), (22.36, 38.18)], height)
-            oak_ties(trim, 'z', 22.36, 29.29, height, (39.2, 42, 44.8))
+            oak_wall_plates(trim, [(30.53, 32.18), (41.82, 32.18), (41.82, 37.82),
+                                   (30.53, 37.82), (30.53, 32.18)], height)
+            oak_ties(trim, 'x', 32.18, 37.82, height, (31.4, 35.4, 39.4))
+            oak_wall_plates(trim, [(37.68, 38.18), (41.82, 38.18), (41.82, 43.22),
+                                   (37.68, 43.22), (37.68, 38.18)], height)
+            oak_ties(trim, 'z', 37.68, 41.82, height, (39.4, 41.6))
         for kind, mesh, material in [('limewash', wall, plaster), ('panels', panel, dark),
                                      ('trim', trim, oak), ('door casing', frame, frame_material)]:
             mesh.vertices = [(x, y, z + base) for x, y, z in mesh.vertices]

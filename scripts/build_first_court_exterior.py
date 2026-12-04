@@ -249,8 +249,17 @@ def lookout(meshes):
 
 def east_range_stack_roof(meshes):
     # The classroom roof meets the main north eave at z=38.31.
-    roof(Facade(17, 0, 32, 0, meshes), 0, 25.31, 11.68, 13.48, 6.31, hip=2.2)
-    roof(Facade(22, 0, 38.74, 0, meshes), -0.14, 7.83, 11.68, 13.5, 7.67, hip=1.4)
+    face = Facade(42.31, 0, 32, 180, meshes)
+    roof(face, 0, 12.16, 11.68, 13.48, 6.31, hip=2.2)
+    for deck in (4.8, 8.6):
+        course(face, 0.31, 11.96, deck - 0.12, -0.20, 0.72)
+    roof(Facade(42.30, 0, 38.74, 180, meshes), 0, 5.12, 11.68, 13.5, 4.97, hip=1.4)
+
+    # Close the view below the windows at the back of the adjoining court range.
+    passage_box(meshes['ashlar'], (30.35, -0.24, 31.82), (42, 0, 32.02), 2.45)
+    passage_box(meshes['lawn'], (25.08, -0.30, 19), (43.1, -0.20, 31.82), 3.7)
+    passage_box(meshes['ashlar'], (25.08, -0.20, 19), (43.1, 0.98, 19.3), 2.45)
+    passage_box(meshes['ashlar'], (42.80, -0.20, 19.3), (43.1, 0.98, 31.82), 2.45)
 
 
 def finishes(temporary):
@@ -304,9 +313,10 @@ def build(temporary):
 
     def court_ranges(meshes):
         range_front(Facade(25, -0.18, 17, -90, meshes), [-12, -8, -4, 0, 4, 8, 12], 'lancet', gate=0)
-        # The retained west bays end where the new structural East Range begins.
-        range_front(Facade(15, -0.18, 31, 180, meshes), [0, 4, 8], 'hall')
-        passage_box(meshes['ashlar'], (16.82, -0.18, 30.78), (17, 6.17, 31.83), 2.45)
+        range_front(Facade(15, -0.18, 31, 180, meshes), [-8, -4, 0, 4, 8], 'hall')
+        # Close the low bay between the retained court façade and the stacked range.
+        passage_box(meshes['ashlar'], (25, 0, 31.56), (30.35, 4.68, 31.82), 2.45)
+        roof(Facade(30.17, 0, 32, 180, meshes), 0, 5.17, 4.73, 6.05, 6.18, hip=0.8)
         range_front(Facade(15, -0.18, 3, 0, meshes), [-8, -4, 0, 4, 8], 'mullioned')
         court_ground(meshes)
 

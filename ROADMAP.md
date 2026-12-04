@@ -1203,3 +1203,10 @@ The variants must be authored, coherent and learnable rather than random or flic
 - After each completed milestone, record implementation and test evidence in [CHANGELOG.md](CHANGELOG.md), update status here, and propose the next milestone without beginning it.
 
 - No commits or pushes without explicit authorization.
+
+
+### Fifth class — Applied Maintenance
+
+**Status:** In Progress, playable and awaiting owner gameplay review.
+
+Cartography leads into a 34-second provisional journey to the Great Hall Utility Closet. The open-arch SHORT WAY remains an optional detour to the same hall. [Implementation and verification](docs/applied-maintenance-implementation.md)

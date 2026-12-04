@@ -135,7 +135,7 @@ class Player {
             this.velocity.z = 0;
         }
 
-        const { x: desiredX, z: desiredZ } = this.velocity;
+        let { x: desiredX, z: desiredZ } = this.velocity;
         // Interleave horizontal and vertical motion. Small steps preserve wall
         // sliding and resolve platform edges while entering or leaving a footprint.
         const distance = Math.hypot(desiredX, desiredZ) * deltaTime;
@@ -152,7 +152,12 @@ class Player {
                 this.velocity.x = desiredX;
                 this.velocity.z = desiredZ;
             }
-            this.moveHorizontally(this.velocity.x * movementTime, this.velocity.z * movementTime, level);
+            const turn = this.moveHorizontally(this.velocity.x * movementTime, this.velocity.z * movementTime, level);
+            if (hasMovementInput && turn) {
+                const cos = Math.cos(turn);
+                const sin = Math.sin(turn);
+                [desiredX, desiredZ] = [desiredX * cos + desiredZ * sin, desiredZ * cos - desiredX * sin];
+            }
             this.moveVertically(stepTime, level);
             this.velocity.x *= damping;
             this.velocity.z *= damping;
@@ -163,8 +168,11 @@ class Player {
     moveHorizontally(displacementX, displacementZ, level) {
         const { playerRadius, playerHeight, maxStepHeight } = this.config;
         const { x, z } = this.position;
-        this.moveAlongAxis('x', displacementX, level);
-        this.moveAlongAxis('z', displacementZ, level);
+        const firstTurn = this.moveAlongAxis('x', displacementX, level);
+        const nextX = firstTurn ? displacementZ * Math.sin(firstTurn) : 0;
+        const nextZ = firstTurn ? displacementZ * Math.cos(firstTurn) : displacementZ;
+        const secondTurn = this.moveAlongAxis('x', nextX, level);
+        const lastTurn = this.moveAlongAxis('z', nextZ, level);
 
         // Follow a nearby lower tread while grounded. A larger drop uses gravity.
         if (this.isGrounded && (this.position.x !== x || this.position.z !== z)) {
@@ -173,11 +181,18 @@ class Player {
             );
             this.position.y = supportY ?? this.position.y;
         }
+        return firstTurn + secondTurn + lastTurn;
     }
 
-    moveAlongAxis(axis, displacement, level) {
+    moveAlongAxis(axis, displacement, level, allowThreshold = true) {
         if (!displacement) {
-            return;
+            return 0;
+        }
+        if (allowThreshold) {
+            const turn = level.crossThreshold?.(this, axis, displacement);
+            if (turn != null) {
+                return turn;
+            }
         }
         const { playerRadius, playerHeight, maxStepHeight } = this.config;
         const position = this.position;
@@ -185,15 +200,16 @@ class Player {
         const target = previous + displacement;
         position[axis] = target;
         if (!level.isBlocked(position, playerRadius, playerHeight)) {
-            return;
+            return 0;
         }
 
         const stepY = this.isGrounded ? level.getStepHeight(position, playerRadius, playerHeight, maxStepHeight) : null;
         position[axis] = previous;
         if (stepY !== null && this.tryStepUp(axis, target, stepY, level)) {
-            return;
+            return 0;
         }
         this.velocity[axis] = 0;
+        return 0;
     }
 
     tryStepUp(axis, target, stepY, level) {

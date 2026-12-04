@@ -135,3 +135,60 @@ See `docs/absurdity-and-impossible-geography.md` for the authoritative creative 
 ## 8. Roadmap numbering note
 
 At the time of planning, the repository's older `ROADMAP.md` still reserves **Milestone 24** for 'Investigative class challenge — older names, numbers and clues'. The owner has now prioritized Stacked Teaching Ranges as the *next implemented milestone*. Preserve the older investigative challenge as **deferred and unnumbered pending roadmap reconciliation**; do not delete its content or implement it here. Because the whole file may differ locally from the publicly indexed copy, this standalone specification is the authoritative Gate A scope until the roadmap is updated from the exact current checkout. No Codex planning/rewrite of `ROADMAP.md` is required.
+
+## 9. Gate A implementation record
+
+Baseline for the geometry survey and matched screenshots was `3c37948` (accepted four-class day). The working correction continues from `565959b`, which contains the initial Gate A work. The eastern slice is awaiting visual and gameplay acceptance.
+
+### Survey and fit
+
+The ground corridor remains at `x=10…42`, `z=32…38`, with the oak boards at `y=0`. The original courtyard wall runs along `z=32.0 ± 0.18`. Its west portion and the decorative court façade continue beside the new window bays. Room 25 still sits in `x=22…30`, `z=38…46`, with its existing `y=4.1` ceiling and pointed opening at `(26, 0, 38)`. The existing lookout landing remains at `y=1.44`, about `x=34…37`, `z=40.56…42.75`.
+
+The broader draft blocked the lookout's established ray toward the bell tower. It also crossed the Mathematics roof, which projects west of its eave at `x=30.13` and reaches `y=6.12`. The final stacked footprint is the eastern corridor run `x=30.35…42`, `z=32…38`. The classroom bay occupies `x=37.32…42.18`, `z=38…43.58`, above the Map Store. This keeps both existing roofs and the lookout's checked bell-tower sightline clear.
+
+| Shared location | Ground | First | Second |
+| --- | ---: | ---: | ---: |
+| Corridor floor at `x=31.45, z=35` | Y 0 | Y 4.86 | Y 8.60 |
+| Numbered room | Existing rooms | 125 Translation | 225 Natural Philosophy |
+| Court window centers | X 31.4, 35.4, 39.4 | Same | Same |
+
+The single Public East Stair starts beside the ground corridor at `x=32.2`, `z=33.90`. Twenty-five stone treads run east to the first-floor return landing. The second flight runs west in the adjacent lane on twenty treads. The original passage remains open alongside the stair. The ground ceiling is cut to the lower flight, the second slab is cut to the upper flight, and the upper parapet and glazing are solid to the player. The closest tie beam terminates at the new stair partition. Separate lintel and casing surfaces clear the door leaves and cap the plaster. The ground and first floor reuse the fitted oak profile. The second has a simpler boarded dado, exposed ties and an instrument cabinet.
+
+Source comparison confirmed that the existing Mathematics and lookout entries, four-class and standalone schedules, checkpoints, initial areas, lighting and connection apertures match the baseline. The original Mathematics interior, lookout, Scholars' vestibule and tower variants also have identical mesh and UV buffers. The affected model variants are `CourtRanges`, `EastRangeFinish`, and the new `EastRangeStackRoof` and `EastRangeStackFinish`. The two shared GLBs use content revisions consistently across their catalog references. [School definition](../assets/schools/first-court.json) · [Exterior builder](../scripts/build_first_court_exterior.py) · [Interior builder](../scripts/build_first_court_interiors.py)
+
+The new walls and stairs use the existing East Range area and collider definitions. The taller range becomes visible sooner through the south porch and west cloister. A scoped sightline region keeps the façade resident there, and prefetch now begins on the south porch approach before the first sightline. The upper East Range windows reveal existing Gatehouse scenery, so its residency covers the overlapping window corridor coordinates. No height-dependent streaming code is required.
+
+### Matched visual review
+
+| View | Evidence |
+| --- | --- |
+| Cloister and existing lookout | Cloister [before](references/stacked-teaching-ranges/before-cloister.jpg) / [after](references/stacked-teaching-ranges/after-cloister.jpg), lookout [before](references/stacked-teaching-ranges/before-lookout.jpg) / [after](references/stacked-teaching-ranges/after-lookout.jpg), [lookout return](references/stacked-teaching-ranges/after-lookout-return.jpg) |
+| Exterior section, elevated survey camera | [Before](references/stacked-teaching-ranges/before-east-elevation.jpg) / [after](references/stacked-teaching-ranges/after-east-elevation.jpg) |
+| Same corridor X/Z and facing | Ground [before](references/stacked-teaching-ranges/before-ground.jpg) / [after](references/stacked-teaching-ranges/after-ground.jpg), [first floor](references/stacked-teaching-ranges/after-first.jpg), [second floor](references/stacked-teaching-ranges/after-second.jpg) |
+| Oblique views toward the court and tower | [First floor](references/stacked-teaching-ranges/after-first-court-oblique.jpg), [second floor](references/stacked-teaching-ranges/after-second-court-oblique.jpg) |
+| Stair and ceiling junctions | Ground approach [before](references/stacked-teaching-ranges/before-ground-stair.jpg) / [after](references/stacked-teaching-ranges/after-ground-stair.jpg), [lower flight](references/stacked-teaching-ranges/after-public-stair-mid.jpg), [turn at first landing](references/stacked-teaching-ranges/after-public-stair-first.jpg), [second-floor parapet](references/stacked-teaching-ranges/after-public-stair-top.jpg) |
+| Room 125 | [Interior](references/stacked-teaching-ranges/after-first-room.jpg), [closed leaf](references/stacked-teaching-ranges/after-first-room-door.jpg), [half-swing inspection pose](references/stacked-teaching-ranges/after-first-room-door-half.jpg), [open leaf](references/stacked-teaching-ranges/after-first-room-door-open.jpg) |
+| Room 225 | [Interior](references/stacked-teaching-ranges/after-second-room.jpg), [closed leaf](references/stacked-teaching-ranges/after-second-room-door.jpg), [half-swing inspection pose](references/stacked-teaching-ranges/after-second-room-door-half.jpg), [open leaf](references/stacked-teaching-ranges/after-second-room-door-open.jpg) |
+
+
+### Verification and measurements
+
+- **144 Node and 115 Chrome tests passed.** The geometry regressions checked foot support at all three elevations and the roof envelope. Player tests walked both flights in both directions, entered the numbered rooms and checked the glazing and parapet collisions. Chrome compared the sheltered unload views and the guaranteed-residency views at the new upper windows and the south porch.
+- The normal Chrome exploration URL began with Gatehouse and West Cloister active. Keyboard movement reached both rooms without jumping, descended to the original lookout, continued through the Library Court opening, returned to reception until East Range unloaded, and climbed again. The second-floor door retained its open state on revisit. Exploration restart returned to reception.
+- The complete four-class day passed. Active time was 15.53 s to Mathematics, 14.42 s to Latin, 27.33 s to English Composition, and 32.25 s to Cartography via the Great Stair. The fourth-leg retry, restart and deliberate clock-stall checks passed. Both standalone Mathematics routes passed and standalone Latin arrived in 28.43 of its 30 seconds.
+- The rendered survey covered 1,579 sampled viewpoints, including the stair treads and elevated windows, with **zero uncovered area owners**.
+
+The streamed exploration run used Chrome 158 at 1920 × 1080 on Apple M5 Pro with ANGLE Metal and 25 Mbit/s download plus 40 ms latency. It recorded **0 loading holds**, 6 peak active areas and East Range request-to-activation times of 376.0 ms cold and 12.8 ms on revisit. The longest active animation-frame interval was 16.8 ms. The separate Chrome presentation trace recorded 4,634 frame events, with a 34.6 ms maximum gap and 17.8 ms p95. WebGL recorded 7 program-link calls before the route and 0 during it. These are measurements from one machine.
+
+At the same upper viewpoint, the first visit and revisit both had 2,673 scene objects, 1,868 live geometries, 168 live textures and 952 colliders. Retreat released the East Range scene and returned to 987 scene objects and 375 colliders, matching boot. The World retained 19 parsed model templates after retreat, compared with 18 at startup. The renderer counters tracked 309/89 geometries/textures at boot and 361/100 after retreat. The counts at the upper viewpoint matched on revisit.
+
+### Startup and asset budget
+
+Peak cold startup resource bodies were **8,603,195 bytes**, **214,587 bytes over** the unchanged 8 MiB target. The previous Gate C peak was 8,402,369 bytes, already 13,761 bytes over. Gate A added 200,826 bytes peak. Median cold readiness was 3.16 s. The warm revisit had 36 cached resource bodies and 600 bytes in measured subresource transfer. The warm readiness time was 299 ms.
+
+| Rebuilt asset | Prior accepted bytes | Gate A bytes |
+| --- | ---: | ---: |
+| `first_court_exterior.glb` | 657,044 | 673,580 |
+| `first_court_interiors.glb` | 421,952 | 578,424 |
+
+Both exports use the established limestone, slate, oak and limewash textures. The startup increase comes from the geometry and manifest additions. The budget is still open. [Raw measurements](references/stacked-teaching-ranges/measurements.json) · [Node regression](../tests/movement/run-tests.js) · [Shared geometry and visibility regression](../tests/movement/test-first-court.js)

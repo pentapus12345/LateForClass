@@ -245,15 +245,25 @@ def library(f):
     walk_face = platform_edge(west_walk, 'x', 1)
     entry_inner = [(walk_face, 43), (walk_face, wall_end), (nib, wall_end), (nib, reveal), (42.18, reveal)]
     crossing = f.wall('Junction south wall')
-    walk_end = platform_edge(f.wall('West walk east wall'), 'z', 1)
+    east_wall = f.wall('West walk east wall')
+    walk_end = platform_edge(east_wall, 'z', 1)
+    hall_opening = east_wall['windowOpening']
+    hall_left = hall_opening['center'] - hall_opening['width'] / 2
+    hall_right = hall_opening['center'] + hall_opening['width'] / 2
     corner = platform_edge(crossing, 'x', -1)
     crossing_face = platform_edge(crossing, 'z', 1)
-    entry_outer = [(42.18, 33.68), (49.32, 33.68), (49.32, walk_end), (corner, walk_end),
+    entry_outer = [(42.18, 33.68), (49.32, 33.68), (49.32, hall_left)]
+    junction_return = [(49.32, hall_right), (49.32, walk_end), (corner, walk_end),
                    (corner, crossing_face), (54, crossing_face)]
     f.wall_path(entry_inner, 3.55, cap=.93)
     f.wall_path(entry_outer, 3.55, cap=.93)
+    f.wall_path(junction_return, 3.55, cap=.93)
+    wall_faces(f.mesh('plaster'), [(49.32, hall_left), (49.32, hall_right)],
+               hall_opening['height'], 3.55)
+    f.opening('West walk east wall', 'cut')
     for path in ([(walk_face, 47), *entry_inner[1:]], entry_outer):
         oak_wall_plates(f.mesh('trim'), path, 3.55)
+    oak_wall_plates(f.mesh('trim'), [(49.32, hall_left), *junction_return], 3.55)
     # The pointed opening belongs to East Range. Continue the dado up to both stone jambs.
     for start, end in [(33.68, 33.98), (36.02, reveal)]:
         f.wall_path([(42.18, end), (42.18, start)], 3.55, cap=.93)
@@ -476,8 +486,8 @@ def book_passage(f):
     f.arcade('x', 76.7, 1.42, 3.7, (51.3, 56.5, 62.5, 67.8), .46)
     f.box('cut', 49.5, 76.88, 1.36, 1.49, 51.08, 51.54)
     f.box('cut', 76.48, 76.91, 1.36, 1.49, 51.54, 68)
-    for name in ('Reserved east connection bay', 'Reserved south cross-campus bay'):
-        f.opening(name, 'cut', mullions=1)
+    f.opening('Reserved east connection bay', 'cut', mullions=1)
+    f.opening('Reserved south cross-campus bay', 'cut')
     for name in ('Binding Room passage wall', 'Map Room passage wall'):
         f.opening(name, 'cut', casing=.10)
     for x in (56, 61.2, 65.8, 70, 74):

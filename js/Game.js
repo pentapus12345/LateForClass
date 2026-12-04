@@ -270,6 +270,7 @@ class Game {
 
     resetRun(position = this.definition.playerStart, lookAt = this.definition.playerLookAt) {
         this.blockedArea = null;
+        this.world.resetLocalSpace();
         this.player.resetPosition(position, lookAt, this.world);
         this.session.reset();
         this.pointerLockFailed = false;
@@ -399,7 +400,11 @@ class Game {
     }
 
     render() {
-        this.runEngineWork(() => this.renderer.render(this.scene, this.player.camera));
+        this.runEngineWork(() => {
+            if (!this.world.shortWay?.render(this.renderer, this.player.camera)) {
+                this.renderer.render(this.scene, this.player.camera);
+            }
+        });
     }
 
     runEngineWork(work) {

@@ -10,7 +10,7 @@ const context = vm.createContext({
 });
 for (const file of [
     'assets/gameConfig.js', 'js/controls.js', 'js/Wall.js', 'js/SchoolDefinition.js',
-    'js/Level.js', 'js/Player.js', 'tests/short-way/Threshold.js',
+    'js/Level.js', 'js/Player.js', 'js/short-way/Threshold.js',
     'tests/short-way/ThresholdPlayer.js', 'tests/short-way/FixtureSpaces.js'
 ]) {
     vm.runInContext(fs.readFileSync(path.join(root, file), 'utf8'), context, { filename: file });

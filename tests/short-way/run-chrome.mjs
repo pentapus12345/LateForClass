@@ -7,6 +7,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 
 const profile = await mkdtemp(join(tmpdir(), 'short-way-chrome-'));
 const chrome = spawn(process.env.CHROME_BIN ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', [
+    ...(process.env.CHROME_HEADLESS ? ['--headless=new'] : []),
     '--remote-debugging-pipe', '--no-first-run', '--no-default-browser-check', '--window-size=1440,900',
     `--user-data-dir=${profile}`, 'about:blank'
 ], { stdio: ['ignore', 'ignore', 'inherit', 'pipe', 'pipe'] });
@@ -75,7 +76,12 @@ async function until(expression, name, timeout = 8000) {
         }
         await delay(12);
     }
-    throw new Error(name + ' timed out');
+    const state = await evaluate(`(() => {
+        const player = window.shortWayFixture?.player;
+        return { lock: Boolean(document.pointerLockElement), position: player?.position.toArray(),
+            space: player?.space.id, pressed: player && [...player.pressedActions] };
+    })()`);
+    throw new Error(name + ' timed out: ' + JSON.stringify(state));
 }
 
 function key(code, type) {
