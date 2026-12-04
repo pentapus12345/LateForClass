@@ -1067,7 +1067,7 @@ Record relevant startup, loading, frame-time and memory measurements using the e
 
 ### 21. Expand the connected school — Library Court and the North Teaching Range
 
-**Status** — Stage 2 architectural direction and the whole-school sign and junction audit are owner-approved. Stage 3 gameplay validation is recorded. A bounded clock correction is awaiting review, and Milestone 21 remains open for the closure decision. [Stage 3 review](docs/milestone-21-library-court.md#stage-3-final-gameplay-validation-and-closure-review)
+**Status:** Stage 1 blockout and Stage 1A navigation complexity are implemented and owner-played. Stage 2 architectural identity, streaming correction and targeted junction/doorway integration have been implemented and reported; **owner acceptance and Stage 3 final tuning/closure remain pending**. The owner reports that the connected school feels larger and that the 30-second Latin trial is hard but enjoyable to retry. [Library Court implementation and verification](docs/milestone-21-library-court.md) · [Product vision](VISION.md).
 
 **Complexity:** Large milestone, split into separately reviewed stages. The next stage is a bounded blockout modification, not a new engine project.
 
@@ -1087,8 +1087,8 @@ Record relevant startup, loading, frame-time and memory measurements using the e
 
 1. **Stage 1 — Initial Library Court blockout:** Completed and measured; the owner played Latin, finding it in about 25–30 seconds. Preserve as the comparison baseline. The new district is larger but not yet sufficiently labyrinthine. **Stage 1 mechanics accepted; route design remains open.**
 2. **Stage 1A — Navigation complexity: Implemented, owner-played.** Book-carriers' passage connects behind the Catalogue Room to the Old Library stair and west walk; candidates' passage loops behind History and enters Latin through a second door. Signed approaches deliberately disagree on the efficient route while both reaching Latin. Reported **128 Node / 100 Chrome passed**, 64 pixel-matched streaming comparisons, 0 ordinary holds, 9.2 ms traversal p95, 41.6 ms longest frame and a 6,698-byte cold-start increase from Stage 1. Tests and measurements were reported by Codex; the user personally confirmed a growing world. The full commit/documentation snapshot should be retained as the technical evidence.
-3. **Stage 2 — Library Court architectural identity and integration.** Fitted the Old Library, North Teaching Range, Book Passage, both historic passages and the courtyard reservations. Corrected streaming sightlines and frame stalls, then checked all 79 signs and surveyed 32 junctions across the six areas. The product owner accepted the architectural direction and the audit. [Architectural evidence](docs/milestone-21-library-court.md#stage-2-whole-school-sign-and-junction-audit)
-4. **Stage 3 — Final gameplay validation and closure review.** Both Mathematics routes and the 30-second Latin direct route passed, including successive sessions within one world. The review records retry, streaming and repeat traversal results, a reproduced long-stall clock mismatch and the bounded correction now under review. Unfamiliar-player timing still needs an explicit disposition. Scholars’ Passage furnishings remain deferred. [Verification and open decisions](docs/milestone-21-library-court.md#stage-3-final-gameplay-validation-and-closure-review)
+3. **Stage 2 — Library Court architectural identity + integration: implemented, owner acceptance pending.** The Old Library/gallery, North Teaching Range, Book Passage, book-carriers' route, candidates' passage and courtyard received distinct architectural finishes and selective dressing. Following the owner's report of a visible empty corridor and a loading hitch, targeted streaming sightline regions were corrected; Codex traced traversal-time shader relinking to changing active point-light counts and reported zero program links after the fix. A subsequent targeted integration pass corrected the stone threshold, junction panelling/ceiling ties, Book Office sign clearance, arcade end-wall finish and Candidates' Passage exposed corner. **Latest Codex-reported verification:** 131 Node and 104 Chrome tests passed; 1,117 sampled sightlines showed no unloaded scenery; 783 collider bounds unchanged; peak cold startup 8,338,023 bytes (under 8 MiB = 8,388,608 bytes); maximum recorded presented-frame gap 33.33 ms. These are **reported measurements, not independently repeated by the owner**. Owner visual/streaming sign-off remains the gate. Richer furniture and wall displays in Scholars' Passage remain deferred rather than a closure condition.
+4. **Stage 3 — Final tuning and milestone closure.** Use owner and, where possible, unfamiliar-player timed runs to select Latin difficulty profile (current **30-second experienced-player trial**, earlier **55-second novice comparison**), confirm unlimited retry and navigation-comprehension outcomes, verify both Mathematical and Latin paths and performance, document deferred art, and seek explicit milestone closure. Do not build new wings, physical hazards or impossible connections in milestone 21.
 
 **Recorded Stage 1A acceptance criteria (historical):** From the same entry to Library Court, there are at least **two new genuine route-choice cycles or reconnections** beyond its existing rectangular perimeter loop; each is continuous, distinct enough to learn, and explainable as a believable historic addition. A player can follow a technically correct sign into a considerably longer route and eventually understand why the sign was correct. The accessible gallery remains tempting. An unfamiliar player can still use trustworthy clues to reach Latin in time, with the deadline adjusted only after observation. A repeat visitor can navigate at least one non-obvious return more efficiently. The court remains one connected school; no newly exposed unloaded geometry, abrupt holds, collision gaps, door regressions or unexplained changing world. Automated tests establish mechanical correctness, **not** first-time comprehension or comedy.
 
@@ -1098,7 +1098,7 @@ Record relevant startup, loading, frame-time and memory measurements using the e
 
 ### 22. Repeated timed journeys — route knowledge as progression
 
-**Status** — Gate C three-class return journey implemented and awaiting owner gameplay review. [Gate B trial](docs/milestone-22-school-day-trial.md#gate-b-implementation-and-verification) · [Gate C implementation and return routes](docs/milestone-22-gate-c-third-class.md#implementation-and-verification)
+**Status:** Proposed; depends on the approved, functioning milestone 21 expansion.
 
 **Complexity:** Medium.
 
@@ -1175,6 +1175,20 @@ The variants must be authored, coherent and learnable rather than random or flic
 **Scope:** Prototype a few approved rigged animated student/staff models, simple waypoint paths and discreet ambient audio in one defined area. Measure animation, lighting and loading costs. No crowds, conversation engine or autonomous personalities.
 
 **Acceptance criteria:** People and sound improve a user-observed playtest, maintain route legibility and don't obstruct the schedule. Performance and asset lifetimes remain within measured budgets or explicitly documented exceptions.
+
+### Proposed Great Hall and SHORT WAY — early optional impossible corridor (future gates)
+
+**Status:** Product design approved; **implementation NOT approved**. This is a new future feature proposal, not an alteration to any completed milestone. Exact milestone numbering can be reconciled when the current roadmap is next updated.
+
+**Why:** A central Great Hall near Library Court, provisionally opposite Room 31, becomes a recognizable school hub with multiple *normal* connections. Its two identically signed **SHORT WAY** doorways (north and east) lead through the **same genuinely short, perfectly straight, bidirectional corridor** back into the **same hall** at a 90-degree-different entrance. Unlike the later route-dependent grand-hall configurations, this first impossible connection is stable, discoverable early and never a random door destination.
+
+**Proposed sequence (each gate requires separate approval):**
+1. Survey the exact footprint opposite Book Office / Room 31 and the existing West Walk, Book-carriers' Passage and Library Court junctions. Fit a conventional Great Hall with at least four useful exits; don't overwrite any existing routes.
+2. Validate a short, reversible, 90-degree corridor transition in an **isolated runtime fixture**, including orientation, turn-back-midway behavior, view continuity, single logical hall identity, collision and streaming. Do not pre-authorize a general spatial-engine rewrite.
+3. Integrate the two identical SHORT WAY plaques and the tested corridor into the hall; verify normal routes, both traversals, persistent hall objects, time-clock fairness and all class regressions.
+4. Only later, consider a class challenge that makes the discovered connection useful. Keep the casino/airport overlap and approach-dependent surrounding hall architecture as separate, more advanced concepts.
+
+**Detailed design:** [Great Hall and SHORT WAY](docs/great-hall-and-short-way.md); [Absurd Curriculum and Impossible Geography](docs/absurdity-and-impossible-geography.md). This **does not approve implementation** and must not interrupt the already-approved conventional stacked-floors work.
 
 ## Deferred milestones
 

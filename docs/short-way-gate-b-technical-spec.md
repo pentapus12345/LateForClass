@@ -1,9 +1,7 @@
 # LateForClass — SHORT WAY, Gate B: isolated impossible-corridor proof
 
-**Prepared:** 4 December 2026
-
-**Status:** Implementation specification for **Gate B only**; the product owner must approve the implementation result before Gate C.
-
+**Prepared:** 4 December 2026  
+**Status:** Implementation specification for **Gate B only**; the product owner must approve the implementation result before Gate C.  
 **Owner decisions:** The Great Hall's footprint, scale and ordinary layout have been accepted. The two future SHORT WAY mouths are on its **north** and **east** walls; both signs must eventually read exactly `SHORT WAY`. The passage is **genuinely short**, looks perfectly straight, is bidirectional, and returns to **the same logical hall**. Gate A's sealed walls must remain unchanged during this prototype.
 
 **Read alongside:** `AGENTS.md`, `docs/great-hall-and-short-way.md`, `docs/great-hall-gate-a-construction.md`, `docs/great-hall-implementation-plan.md`, and the current `Player`, `World`, `SchoolDefinition`, camera and renderer code. The checked-out source is authoritative; uploaded or public snapshots may be older.
@@ -142,26 +140,3 @@ Return, concisely:
 5. Files modified and clear statement that Great Hall campaign walls, four scheduled classes, and commits/pushes were untouched.
 
 No staged gate escalation, extra features or unsolicited refactoring.
-
-## 10. Gate B implementation and verification record
-
-With the project served by `python3 -m http.server 8090`, open
-[the standalone fixture](http://localhost:8090/tests/short-way/). Click **Enter the hall**. Walk through either N or E and continue straight or turn back inside the passage. Use **E** at the clock to switch its marker and **R** to reset the fixture.
-
-The fixture keeps one hall scene and one seven-metre passage scene. `Threshold.js` defines each reciprocal frame and signed capsule crossing. `ThresholdPlayer.js` reuses Player input, pose and vertical physics and Level collision. It maps the unused horizontal stride and velocity before completing the step on the receiving side. `ApertureRenderer.js` renders the receiving scene from a transformed camera, clips at the receiving plane and samples the result on the doorway. An eye on the threshold has no projected doorway polygon, so the renderer tests that narrow case with a per-pixel ray mask. The mask keeps both halves of a sideways view live.
-
-| Review view | Chrome captures |
-| --- | --- |
-| Both hall apertures | [One frame with N and E](references/short-way-gate-b/both-mouths.jpg) |
-| Hall approaches | [N](references/short-way-gate-b/hall-north.jpg) · [E](references/short-way-gate-b/hall-east.jpg) · [N oblique](references/short-way-gate-b/north-oblique.jpg) · [E oblique](references/short-way-gate-b/east-oblique.jpg) |
-| Passage looking into the same hall | [Near](references/short-way-gate-b/passage-near.jpg) · [Far](references/short-way-gate-b/passage-far.jpg) |
-| Passage midpoint | [Toward N](references/short-way-gate-b/midpoint-north.jpg) · [Toward E](references/short-way-gate-b/midpoint-east.jpg) |
-| Matching seam views | [Before](references/short-way-gate-b/east-before-seam.jpg) · [On the plane](references/short-way-gate-b/east-on-seam.jpg) · [After](references/short-way-gate-b/east-after-seam.jpg) |
-| Sideways at the same crossing | [Before](references/short-way-gate-b/sideways-before.jpg) · [On the plane](references/short-way-gate-b/sideways-on-seam.jpg) · [After](references/short-way-gate-b/sideways-after.jpg) |
-
-- **Six new Node tests** passed with `node --test tests/short-way/run-tests.js`. They cover inverse mapping, preserved step remainder and airborne state, stationary and tangential motion, jamb clearance, repeated seam reversals, both directions and all three retreat depths.
-- **Four automated Chrome check groups** passed with `node tests/short-way/run-chrome.mjs`. They used Pointer Lock, real walking and mouse input, both entrances, six turn-backs and ten reciprocal circuits with the same marker. The first-person pixel check covered before, exactly on, and after the east threshold. The two comparisons averaged **0.15** and **0.13** levels of difference on an 8-bit channel. Both doorway views remained live in the same hall frame.
-- At **1440 × 900** on Apple M5 Pro / ANGLE Metal, the 40-crossing trace measured **16.67 ms maximum** and **16.67 ms p95** between compositor presentation events across 3,326 samples. Renderer submission was **0.80 ms p95** and **1.10 ms maximum**. Axial traversal used at most three render passes per frame. The simultaneous two-mouth view used five passes with 153 draw calls. The fixture transferred **685,722 B** cold, including the vendored Three.js, and used no model downloads.
-- Secondary views are capped at three nested apertures and 960 × 720 pixels. The measured targets were **960 × 600**. Six color/depth targets represent roughly **26.4 MiB** of attachments at that size, assuming four bytes each for color and depth. No measured walking frame reached the recursion cutoff. The reduced-resolution views have slight edge aliasing. This fixture keeps both local spaces resident and draws opaque geometry. Campaign integration would need to bound destination residency and test the Great Hall's materials, sightlines, and render cost.
-- The existing campaign suites passed **145 Node and 116 Chrome tests**. Normal day-page startup transferred **8,649,030 B cold** and **1,235 B warm**, identical to the Great Hall baseline for both loads. The cold readiness sample was **3.17 s**, and cached readiness was **287 ms**. Gate B adds no script, model or rendering work to the campaign bootstrap.
-- Separate Chrome playthroughs passed the full four-class day and full restart, Cartography deadline and retry checks, both standalone Mathematics routes, and standalone Latin. Untimed exploration from reception through West Walk activated the Great Hall and allowed a restart with zero fixture requests.

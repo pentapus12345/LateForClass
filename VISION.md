@@ -81,6 +81,14 @@ The school is **architecturally and bureaucratically absurd from the outset**; w
 - Humor comes partly from institutional normality persisting amid absurdity: a timetable, directional plaque or official notice treats an impossible wing as entirely routine.
 - Avoid relying on jump scares, arbitrary randomness or deliberately confusing controls. Mystery and mild unease are welcome; horror is not the primary identity.
 
+### Early impossible connection — the Great Hall's SHORT WAY
+
+- The school may contain one **subtle, deterministic impossible connection from the beginning**, even though stronger transformations come later. The first proposed example is the Great Hall near Library Court, provisionally opposite Room 31. It should be optional to discover during early classes.
+- The hall is a distinctive, legitimate hub with several ordinary routes. Its north and east exits both carry the **exact same sign: SHORT WAY**. They are the endpoints of **one genuinely short, perfectly straight, bidirectional passage**. Walking straight out of the north door returns through the east door **of the same hall**, and vice versa, despite the 90-degree incompatibility of those entrances.
+- The passage must **not** be long, winding, one-way, a conspicuous glowing portal, or a disguised duplicate of the hall. Its name is amusing because it is literally accurate. Most school geometry remains trustworthy; the rule is stable and learnable, with no unexplained orientation jumps or reset of hall state.
+- This small early topological contradiction is separate from the **later** route-dependent transformations of a recognizable Grand Hall's surrounding wings, and from route-dependent casino/airport places at overlapping coordinates. Those more advanced mechanics are not authorized for immediate implementation.
+- See [Great Hall and SHORT WAY design](docs/great-hall-and-short-way.md) and [Absurd Curriculum and Impossible Geography](docs/absurdity-and-impossible-geography.md). The location and existing-area fit require an actual geometric survey before the hall is built.
+
 ## 6. Navigation and information design
 
 - Use coherent, **discoverable room- and building-numbering conventions** as the default. A convention should help players infer locations from the environment; exceptional wings may deliberately have different, learnable rules.
