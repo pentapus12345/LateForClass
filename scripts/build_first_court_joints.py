@@ -14,7 +14,7 @@ sys.dont_write_bytecode = True
 from build_vaulted_bays import Mesh, OUTPUT, SEGMENTS, elevation, door_material
 from architectural_finishes import (
     FIRST_COURT_MANIFEST, OAK_CAP_DEPTH, PORTAL_CASING_WIDTH, PORTAL_WALL_HALF_DEPTH,
-    WALL_FINISH_OFFSET, finish_quad, finish_source, passage_box, portal_edges, portal_wall, wall_faces,
+    WALL_FINISH_OFFSET, finish_quad, finish_source, passage_box, platform_edge, portal_edges, portal_wall, wall_faces,
 )
 from build_collegiate_bay import material_with_image
 
@@ -105,6 +105,11 @@ def cloister_faces(masonry, area, profiles):
     center, radius = opening['center'], opening['width'] / 2
     masonry_opening(masonry, 5, (center - radius, center + radius), .18, 4,
                     opening['height'], 3.7, east_face=False)
+    inner_x = platform_edge(stair_gate, 'x', 1)
+    for a, b in [(center - radius, 0), (4, center + radius)]:
+        wall_faces(masonry, [(inner_x, a), (inner_x, b)], 0, 4.2, period=2.4)
+    wall_faces(masonry, [(inner_x, center + radius), (inner_x, center - radius)],
+               opening['height'], 4.2, period=2.4)
     finish_quad(masonry, [(4.82, center - radius, .003), (5.18, center - radius, .003),
                           (5.18, center + radius, .003), (4.82, center + radius, .003)], (0, 1), 2.4)
 

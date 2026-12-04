@@ -56,22 +56,33 @@ def opening(face, center, base, width, height, rise, kind, depth, top):
     spring = base + height - rise
     samples = head(left, right, spring, rise)
     inset = depth + (0.38 if kind == 'louvre' else 0.31)
+    # The inhabited ranges have a separate inner masonry leaf at depth 0.18.
+    # Keep the glazing recessed and carry the sill and reveals to that leaf.
+    reveal = 0.18 if kind == 'clear glass' else inset
     surround = 0.09 if kind != 'gate' else 0.14
     for a, b in [(left - surround, left), (right, right + surround)]:
         face.box('dressings', (a, depth - 0.08, base), (b, depth + 0.008, spring))
     for (x, y), (u, v) in zip(samples, samples[1:]):
         face.quad('ashlar', [(x, depth, y), (u, depth, v), (u, depth, top), (x, depth, top)])
-        face.quad('dressings', [(x, inset, y), (u, inset, v), (u, depth, v), (x, depth, y)], (0, 1))
+        face.quad('dressings', [(x, reveal, y), (u, reveal, v), (u, depth, v), (x, depth, y)], (0, 1))
+        if kind == 'clear glass' and rise:
+            crown = base + height
+            # Match the interior ashlar's world-space course projection across
+            # the rectangular inner leaf and the curved window head.
+            corners = [face.point(point) for point in
+                       [(u, reveal, v), (x, reveal, y), (x, reveal, crown), (u, reveal, crown)]]
+            face.meshes['ashlar'].quad(corners, [(z / 2.45, h / 2.45) for _, z, h in corners])
         face.quad('dressings', [(x, depth - 0.08, y), (u, depth - 0.08, v),
                                 (u, depth - 0.08, v + surround), (x, depth - 0.08, y + surround)])
         face.quad('dressings', [(x, depth - 0.08, y + surround), (u, depth - 0.08, v + surround),
                                 (u, depth, v + surround), (x, depth, y + surround)], (0, 1))
         face.quad(kind, [(x, inset, base), (u, inset, base), (u, inset, v), (x, inset, y)])
-    face.quad('dressings', [(left, depth, base), (left, inset, base),
-                            (left, inset, spring), (left, depth, spring)], (1, 2))
-    face.quad('dressings', [(right, inset, base), (right, depth, base),
-                            (right, depth, spring), (right, inset, spring)], (1, 2))
-    face.box('dressings', (left - 0.10, depth - 0.15, base - 0.115), (right + 0.10, inset, base))
+    face.quad('dressings', [(left, depth, base), (left, reveal, base),
+                            (left, reveal, spring), (left, depth, spring)], (1, 2))
+    face.quad('dressings', [(right, reveal, base), (right, depth, base),
+                            (right, depth, spring), (right, reveal, spring)], (1, 2))
+    sill_top, sill_depth = (base + 0.014, reveal + 0.025) if kind == 'clear glass' else (base, reveal)
+    face.box('dressings', (left - 0.10, depth - 0.15, base - 0.115), (right + 0.10, sill_depth, sill_top))
     if kind == 'louvre':
         for y in np.arange(base + 0.16, spring - 0.02, 0.23):
             face.quad('oak', [(left, inset - 0.09, y), (right, inset - 0.09, y),
@@ -87,7 +98,16 @@ def opening(face, center, base, width, height, rise, kind, depth, top):
         lights = 3 if width > 1.2 else 2
         for i in range(1, lights):
             u = left + width * i / lights
-            face.field('dressings', u - 0.026, u + 0.026, base, spring, inset - 0.075)
+            a, b = u - 0.026, u + 0.026
+            if kind == 'clear glass' and rise:
+                # Seat the inner mullion against the arch soffit at both edges.
+                stations, heights = zip(*samples)
+                near_y, far_y = np.interp([a, b], stations, heights)
+                front = inset - 0.075
+                face.quad('dressings', [(a, front, base), (b, front, base),
+                                        (b, front, far_y), (a, front, near_y)])
+            else:
+                face.field('dressings', a, b, base, spring, inset - 0.075)
         for y in (base + height * 0.43, base + height * 0.68):
             face.field('dressings', left, right, y, y + 0.032, inset - 0.066)
     return left, right
@@ -166,8 +186,9 @@ def range_front(face, centers, style, gate=None, inhabited=False):
         storey(face, left, right, 0, split, lower)
         storey(face, left, right, split, eave, upper)
         face.box('ashlar', (left, 0.46, 0), (right, 0.65, eave - 0.018))
+    end_depth = 0.132 if inhabited else 0.46
     for x, edge in [(left, left + 0.14), (right, right - 0.14)]:
-        face.box('ashlar', (min(x, edge), -0.219, 0), (max(x, edge), 0.46, eave - 0.02))
+        face.box('ashlar', (min(x, edge), -0.219, 0), (max(x, edge), end_depth, eave - 0.02))
     for x in (u + 2 for u in centers[:-1]):
         face.box('ashlar', (x - 0.13, -0.35, 0.12), (x + 0.13, -0.218, eave - 0.17))
     course(face, left, right, 0.09, -0.22, 0.82)

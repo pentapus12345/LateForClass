@@ -8,6 +8,29 @@ file paths and test status from the time of the change.
 
 ## [Unreleased]
 
+### 2026-12-05 — Finish the reconstructed Court turning bays
+
+- Reused the Scholars’ Passage oak and limewash for the South and East Court corridors. Framed the broad partition returns at Rooms 16/116, 17/117, 18/118 and 20/120, faced their narrow setbacks in oak and fitted timber-bounded plaster soffits at the two larger turns.
+- Seated 30 existing lanterns against their actual ceilings. Their mounting stems had pierced the floor above, and their housings were partly buried at the upper ceilings.
+- Rebuilt both builders and verified the loaded GLB response hashes in cache-disabled Chrome. The inhabited finish pack is now `eec22be4feff` (371,632 bytes, up 30,712). The exterior and general interior packs rebuilt byte-identically.
+- Matched four owner views using the visible corners. In the primary Room 117 pair, 14.5% of the game frame and 30.9% of the return crop changed by more than 12 levels in an RGB channel. Passed 150 Node and 121 shared Chrome regressions. The streamed keyboard check passed at both Languages and Natural History entrances on both floors, with zero loading holds.
+
+### 2026-12-04 — Fit the South and East Court partition returns
+
+- Carried the existing limewash, oak dado and wall plates around the exposed ends at Rooms 16/116, 17/117, 18/118 and 20/120. Used the actual division and partition edges to finish the two faces of each setback. Seated the corridor timbers around the rear corner and across the first-floor ceiling step.
+- Aligned the inner lancet crowns with the adjoining masonry courses and extended the mullions to the arch soffits. The changes use the existing finish models and leave the structural bounds, collision and timetable intact.
+- Checked matched first-person views of the reported approaches, both ranges, the glazing and both stair junctions. An isolated Chrome keyboard run confirmed collision at Room 117 and checked both Languages and Natural History classrooms on both floors with zero streaming holds. Passed 150 Node and 121 Chrome regressions.
+
+### 2026-12-04 — Repair the reconstructed First Court stairways and finishes
+
+- Aligned the Reception stair's south enclosure with the tread edge. The previous wall projected 15 cm into the flight and stopped an off-centre player on the first tread.
+- Gave the north link a level turning landing before its first riser. The old entrance exposed the sides of two treads and could require a 35.64 cm rise against the 35 cm player step limit.
+- Removed ground-floor wall lining that projected into the north flight and gave its landing and threshold one visible surface each. Fitted the reconstructed partitions with oak and limewash facing into the corridors, dressed the porch return, joined the ceiling trim to the walls, and finished the Reception balustrades and courtyard window reveals.
+- Added two stair regressions that failed on the committed geometry. The room and loop regression now walks from the normal spawn with standard player dimensions and movement processed in frame-sized steps.
+- The streamed keyboard walkthrough completed the loop both ways, used all ten reconstructed rooms, and verified retreat, re-entry and restart with zero loading holds. Live scene objects returned to the startup count on retreat, with 21 parsed model templates retained on the revisit.
+- Passed 150 Node and 121 Chrome movement regressions and the standalone SHORT WAY fixture. The rendered visibility sweep found zero uncovered sightlines at 2,477 sampled positions. The full five-class day passed in Chrome with zero loading holds, including deadline, retry and Restart Day checks.
+- Cold startup transferred 8,764,751 B, up 30,798 B and still over the 8 MiB target. Warm startup transferred 1,235 B on both builds. The repaired walkthrough measured 17.92 ms p95 and 46.92 ms maximum between presented frames. The committed comparison used the passable centreline and measured 17.23 ms p95 and 57.66 ms maximum.
+
 ### 2026-12-04 — Make the South and East Court Ranges inhabitable
 
 - Opened two full storeys behind the original five South Court bays and seven East Court bays. Added Rooms 16–20 and 116–120, real glazing and a furnished Reading Room. The original East Court gate remains closed below its occupied upper bay.

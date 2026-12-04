@@ -14,9 +14,9 @@ from build_vaulted_bays import Mesh, OUTPUT
 from build_collegiate_bay import material_with_image
 from build_first_court_joints import finish
 from architectural_finishes import (
-    FIRST_COURT_MANIFEST, PORTAL_CASING_WIDTH, finish_source, oak_ties, oak_wall_plates, panelled_walls,
+    FIRST_COURT_MANIFEST, OAK_CAP, PORTAL_CASING_WIDTH, finish_quad, finish_source, oak_ties, oak_wall_plates, panelled_walls,
     passage_box, platform_edge, portal_wall, reuse_wall_material, runner_material, runner_strip, scholars_materials,
-    scholars_panelling, wall_faces,
+    scholars_panelling, wall_edges, wall_faces,
 )
 
 
@@ -156,6 +156,48 @@ def chalk_letter(mesh, letter, x, y, size):
             chalk_line(mesh, start, end, size * 0.075)
 
 
+def frame_court_return(mesh, path, dado_cap, ceiling):
+    """Frame the plaster bays and face the two narrow ends of a stepped partition."""
+    rail = 0.075
+    top = ceiling - 0.26
+    for start, end, near, far in wall_edges(path):
+        delta = np.subtract(end, start)
+        length = np.linalg.norm(delta)
+        first = np.add(start, np.multiply(near, .033))
+        last = np.add(end, np.multiply(far, .033))
+        uv = (0 if start[0] != end[0] else 1, 2)
+        if length < 0.4:
+            finish_quad(mesh, [(*first, dado_cap), (*last, dado_cap), (*last, top), (*first, top)], uv, .82)
+            continue
+
+        # Reuse the dado's mitre at the stepped corner and leave the limewash
+        # visible between the framing members. The wall plate is the top rail.
+        normal = ((start[1] - end[1]) / length, (end[0] - start[0]) / length)
+        finish_quad(mesh, [(*first, dado_cap), (*last, dado_cap),
+                           (*last, dado_cap + rail), (*first, dado_cap + rail)], uv, .82)
+        studs = max(1, round(length / 1.1))
+        for index in range(studs + 1):
+            station = index / studs
+            a = max(0, station - rail / length)
+            b = min(1, station + rail / length)
+            left = first if index == 0 else np.add(start, delta * a) + np.multiply(normal, .033)
+            right = last if index == studs else np.add(start, delta * b) + np.multiply(normal, .033)
+            finish_quad(mesh, [(*left, dado_cap + rail), (*right, dado_cap + rail),
+                               (*right, top), (*left, top)], uv, .82)
+
+
+def court_ceiling_bay(limewash, timber, x0, x1, z0, z1, height, girder_x, tie_stations):
+    """Fit a plaster soffit and timbers between the living range's existing walls."""
+    soffit = height - .009
+    finish_quad(limewash, [(x0, z0, soffit), (x1, z0, soffit),
+                           (x1, z1, soffit), (x0, z1, soffit)], (0, 1), 1.8)
+    west, east = girder_x - .115, girder_x + .115
+    passage_box(timber, (west, height - .225, z0), (east, height, z1), .82)
+    for z in tie_stations:
+        for a, b in [(x0, west), (east, x1)]:
+            passage_box(timber, (a, height - .185, z - .08), (b, height, z + .08), .82)
+
+
 def build(temporary):
     bpy.ops.object.select_all(action='SELECT')
     bpy.ops.object.delete(use_global=False)
@@ -198,15 +240,27 @@ def build(temporary):
                    if part['name'].startswith(f'{label} court bay ')]
         face = platform_edge(finish_source(range_platforms, f'{label} court bay 31.4'), 'z', 1)
         previous = 10.18 if label == 'Ground' else 30.53
+        if label == 'Ground':
+            left_wall, head, right_wall = [
+                finish_source(range_platforms, f'East Range transition {name}')
+                for name in ['left wall', 'ground arch head', 'right wall']
+            ]
+            start = platform_edge(left_wall, 'x', -1)
+            line_wall(wall, panel, trim, [(previous, face), (start, face)], top, dado)
+            # The ground arch and its two low cheeks support the new stair above.
+            # Carry their finishes only as high as the masonry they are fixed to.
+            for part in (left_wall, head, right_wall):
+                a = platform_edge(part, 'x', -1)
+                b = platform_edge(part, 'x', 1)
+                if part['y'] == 0:
+                    line_wall(wall, panel, trim, [(a, face), (b, face)], part['height'], dado)
+                else:
+                    wall_faces(wall, [(a, face), (b, face)], part['y'], part['y'] + part['height'])
+            previous = platform_edge(right_wall, 'x', 1)
         for opening in windows:
             left = opening['center'] - opening['width'] / 2
             right = opening['center'] + opening['width'] / 2
             bottom = opening['bottom'] - base
-            if label == 'Ground' and previous == 10.18:
-                passage_left, passage_right = 27.99, 29.61
-                line_wall(wall, panel, trim, [(previous, face), (passage_left, face)], top, dado)
-                wall_faces(wall, [(passage_left, face), (passage_right, face)], 2.47, top)
-                previous = passage_right
             line_wall(wall, panel, trim, [(previous, face), (left, face)], top, dado)
             line_wall(wall, panel, trim, [(left, face), (right, face)], bottom, dado)
             if bottom + opening['height'] < top:
@@ -301,8 +355,9 @@ def build(temporary):
     portal_wall(range_wall, east_range, profiles, exit_head, -1, 4.5)
     portal_wall(range_wall, east_range, profiles, exit_head, 1, 3.55)
     wall_faces(range_wall, [(10.18, 35.15), (10.18, 32.85)], 3.61, 4.5)
-    oak_wall_plates(range_trim, [(10.18, 32.18), (41.82, 32.18), (41.82, 37.82), (37, 37.82),
-                                 (37, 38), (34, 38), (34, 37.82), (10.18, 37.82), (10.18, 32.18)], 4.5)
+    oak_wall_plates(range_trim, [(30.35, 32.18), (41.82, 32.18), (41.82, 37.82), (37, 37.82),
+                                 (37, 38), (34, 38), (34, 37.82), (10.18, 37.82), (10.18, 32.18),
+                                 (25, 32.18)], 4.5)
     oak_ties(range_trim, 'x', 32.18, 37.82, 4.5, (13.5, 19.5, 31.5))
     oak_ties(range_trim, 'x', 33.83, 37.82, 4.5, (25.5,))
     oak_ties(range_trim, 'x', platform_edge(partition, 'z', 1), 37.82, 4.5, (37.5,))
@@ -360,6 +415,10 @@ def build(temporary):
     court_parts = []
     for label, base, south_top, east_top in [('G', 0, 2.67, 2.67), ('F', 2.9, 5.3, 5.56)]:
         wall, panel, trim = Mesh(), Mesh(), Mesh()
+        ceiling = Mesh()
+        # The exposed divisions turn back toward the courtyard glazing. Each
+        # links to its partition through the two faces of the existing setback.
+        finished_division_faces = {}
         for part in range_platforms:
             name = part['name']
             if not name.endswith(' corridor partition') or f'Court {label} Room' not in name:
@@ -372,9 +431,48 @@ def build(temporary):
             high = platform_edge(part, tangent, 1)
             near = opening['center'] - opening['width'] / 2 - .08
             far = opening['center'] + opening['width'] / 2 + .08
-            point = (lambda u: (u, face)) if normal == 'z' else (lambda u: (face, u))
-            for a, b in [(low, near), (far, high)]:
-                panelled_walls(wall, panel, trim, [point(a), point(b)], part['height'], .78)
+            def point(u, on=face):
+                return (u, on) if normal == 'z' else (on, u)
+
+            # Increasing station points into the partition on the corridor side.
+            # The two faces therefore use opposite winding and independent finishes.
+            room_face = platform_edge(part, normal, 1 if normal == 'z' else -1)
+            room = int(name.split()[4]) % 100
+            low_return, high_return = [], []
+            if room in (16, 17, 18, 20):
+                at_low = room in (16, 18)
+                side = -1 if at_low else 1
+                division_end = {16: 'west', 17: 'east', 18: 'south', 20: 'north'}[room]
+                division = finish_source(range_platforms,
+                                         name.replace('corridor partition', f'{division_end} division'))
+                end = low if at_low else high
+                outer = platform_edge(division, tangent, side)
+                # Both ends use the same three faces, with opposite winding.
+                courtyard = 2.82 if normal == 'z' else 25.18
+                path = [point(end, room_face), point(outer, room_face), point(outer, courtyard)]
+                if at_low:
+                    low_return = path
+                else:
+                    high_return = path[::-1]
+                finished_division_faces[division['name']] = side
+
+            scholars_panelling(wall, panel, trim, [[point(near), point(low), *low_return],
+                                                 [*high_return, point(high), point(far)]], part['height'])
+            if low_return:
+                frame_court_return(trim, [point(low), *low_return], OAK_CAP, part['height'])
+            if high_return:
+                frame_court_return(trim, [*high_return, point(high)], OAK_CAP, part['height'])
+            wall_faces(wall, [point(far), point(near)], 2.20, part['height'])
+            left = opening['center'] - opening['width'] / 2
+            right = opening['center'] + opening['width'] / 2
+            for a, b in [(low, left), (right, high)]:
+                wall_faces(wall, [point(a, room_face), point(b, room_face)], 0, part['height'])
+            wall_faces(wall, [point(left, room_face), point(right, room_face)], 2.12, part['height'])
+            wall_faces(trim, [point(left, room_face), point(left)], 0, 2.12)
+            wall_faces(trim, [point(right), point(right, room_face)], 0, 2.12)
+            finish_quad(trim, [(*point(left), 2.118), (*point(right), 2.118),
+                               (*point(right, room_face), 2.118), (*point(left, room_face), 2.118)], (0, 1), 1.8)
+            oak_wall_plates(trim, [*high_return, point(high), point(low), *low_return], part['height'])
             # The oak architrave meets each jamb without narrowing the opening.
             for a, b, bottom, top in [(near, near + .08, 0, 2.12),
                                       (far - .08, far, 0, 2.12),
@@ -384,11 +482,66 @@ def build(temporary):
                     passage_box(trim, (a, bottom, front), (b, top, face), 1.2)
                 else:
                     passage_box(trim, (face, bottom, a), (front, top, b), 1.2)
-        oak_ties(trim, 'x', -5.22, -1.83, south_top - base, (12.0, 16.0, 20.0, 24.0))
+        for part in range_platforms:
+            if f'Court {label} Room' not in part['name'] or not part['name'].endswith(' division'):
+                continue
+            x0, x1 = (platform_edge(part, 'x', side) for side in (-1, 1))
+            z0, z1 = (platform_edge(part, 'z', side) for side in (-1, 1))
+            if part['name'].startswith('South'):
+                z0, z1 = -1.47, 2.82
+                faces = [[(x1, z1), (x1, z0)], [(x0, z0), (x0, z1)]]
+            else:
+                x0, x1 = 25.18, 30.18
+                faces = [[(x0, z1), (x1, z1)], [(x1, z0), (x0, z0)]]
+            if part['name'] in finished_division_faces:
+                faces.pop(0 if finished_division_faces[part['name']] > 0 else 1)
+            for path in faces:
+                wall_faces(wall, path, 0, part['height'])
+        rear = [(5.18, 0), (5.18, -5.22), (33.82, -5.22)]
+        if south_top == east_top:
+            oak_wall_plates(trim, [*rear, (33.82, 31.46)], south_top - base)
+        else:
+            oak_wall_plates(trim, [*rear, (33.82, 3.0)], south_top - base)
+            oak_wall_plates(trim, [(33.82, 3.07), (33.82, 31.46)], east_top - base)
+            # The header bears on the wall plates and closes the ceiling step.
+            passage_box(trim, (30.18, south_top - base - .26, 3.0),
+                        (33.715, east_top - base, 3.07), 1.2)
+        oak_ties(trim, 'x', -5.22, -1.83, south_top - base, (13.0, 16.0, 20.0, 24.0))
         oak_ties(trim, 'z', 30.54, 33.82, east_top - base, (7.0, 11.0, 15.0, 19.0, 23.0, 27.0))
-        for kind, mesh, material in [('plaster', wall, plaster), ('dado', panel, dark), ('joinery', trim, oak)]:
+        # The wider turning bays span between the partition and masonry walls.
+        # Align the principal timbers with the East Court corridor partition.
+        court_ceiling_bay(ceiling, trim, 25.03, 33.82, -5.22, 3.0,
+                          south_top - base, 30.54, (.55, 2.22))
+        # Frame the plaster-to-board seam across the main South Court corridor.
+        oak_ties(trim, 'x', -5.22, -1.32, south_top - base, (25.03,))
+        court_ceiling_bay(ceiling, trim, 25.18, 33.82, 29.18, 31.46,
+                          east_top - base, 30.54, (30.33,))
+        # The north beam seats over the masonry head. Keep the rail above the
+        # 2.48 m stair opening upstairs and the 2.47 m ground-floor opening.
+        passage_box(trim, (25.18, east_top - base - .16, 31.38),
+                    (33.715, east_top - base, 31.46), 1.2)
+        for kind, mesh, material in [('plaster', wall, passage_plaster), ('dado', panel, passage_field),
+                                     ('joinery', trim, passage_trim), ('bay soffits', ceiling, passage_plaster)]:
             mesh.vertices = [(x, y, z + base) for x, y, z in mesh.vertices]
             court_parts.append((f'Inhabited Court {label} {kind}', mesh, material))
+    guard = Mesh()
+    for side, strip in [('gallery', 'south strip'), ('court', 'court edge')]:
+        rail = finish_source(range_platforms, f'Reception stair {side} guard')
+        floor = finish_source(range_platforms, f'South Court first floor {strip}')
+        east = platform_edge(rail, 'x', 1)
+        west = platform_edge(rail, 'x', -1)
+        near = platform_edge(rail, 'z', -1)
+        far = platform_edge(rail, 'z', 1)
+        bottom, top = rail['y'], rail['y'] + rail['height']
+        passage_box(guard, (west, bottom, near), (east, bottom + .085, far), .92)
+        passage_box(guard, (west, top - .10, near), (east, top, far), .92)
+        for x in np.linspace(west + .041, east - .041, 28):
+            passage_box(guard, (x - .041, bottom + .085, near + .012),
+                        (x + .041, top - .10, far - .012), .8)
+        path = [(west, far), (east, far)] if side == 'gallery' else [(east, near), (west, near)]
+        wall_faces(guard, path, floor['y'], bottom, depth=.003, period=.92)
+    court_parts.append(('Reception stair oak balustrades and fascias', guard, oak))
+
     # Keep the new room finishes on demand with the area that owns them.
     court_root = group('InhabitedCourtFinish', court_parts)
     court_objects = [court_root, *court_root.children]

@@ -1370,22 +1370,52 @@ function registerFirstCourtTests(test, manifest, levelsUrl) {
                 'The slate projects into the teaching floors or extends past its supporting walls');
         }));
 
+    function walkCourtWaypoint(player, world, x, z, y) {
+        const dx = x - player.position.x;
+        const dz = z - player.position.z;
+        player.turnCamera(Math.atan2(-dx, -dz) - player.yaw, 0);
+        player.pressAction('moveForward');
+        let remaining = Math.hypot(dx, dz) / GAME_CONFIG.moveSpeed;
+        while (remaining > 1e-8) {
+            const frame = Math.min(remaining, 1 / 60);
+            player.update(frame, world);
+            remaining -= frame;
+        }
+        player.clearInput();
+        check(Math.hypot(x - player.position.x, z - player.position.z) < .04 &&
+            (y === undefined || Math.abs(y - player.position.y) < .04),
+            'Walk blocked before ' + [x, z, y] + ' at ' +
+            [player.position.x, player.position.z, player.position.y]);
+    }
+
+    const receptionApproach = [[-15.8, 1.98, 0], [2.45, 2, 0]];
+    const courtStairChecks = [
+        {
+            name: 'Reception stair from the inside edge of the porch opening',
+            route: [...receptionApproach, [4, 1.12], [10.9, 1.12, 2.9], [4, 1.12, 0]]
+        },
+        {
+            name: 'North stair from the east jamb of the upper approach',
+            route: [...receptionApproach, [4, 1.6], [10.9, 1.6, 2.9], [10.9, -3.5], [32, -3.5],
+                [32, 30.5], [26.68, 30.5], [26.68, 32.96, 2.9], [31.45, 32.96, 4.86],
+                [26.68, 32.96, 2.9], [26.68, 30.5, 2.9]]
+        }
+    ];
+    for (const { name, route } of courtStairChecks) {
+        test(name, () => withSchool(world => {
+            const player = new Player(GAME_CONFIG);
+            player.resetPosition(manifest.playerStart, null, world);
+            for (const point of route) {
+                walkCourtWaypoint(player, world, ...point);
+            }
+        }));
+    }
+
     test('The inhabited South and East Court ranges connect Reception and Public East Stair on two levels', () =>
         withSchool(world => {
             const player = new Player(GAME_CONFIG);
-            player.resetPosition({ x: 4, y: 0, z: 1.6 }, null, world);
-            function walk(x, z, level) {
-                const dx = x - player.position.x;
-                const dz = z - player.position.z;
-                player.turnCamera(Math.atan2(-dx, -dz) - player.yaw, 0);
-                player.pressAction('moveForward');
-                player.update(Math.hypot(dx, dz) / GAME_CONFIG.moveSpeed, world);
-                player.clearInput();
-                player.update(.12, world);
-                check(Math.hypot(player.position.x - x, player.position.z - z) < .04 &&
-                    Math.abs(player.position.y - level) < .04, 'Blocked route at ' + [x, z, level] +
-                    ' ended at ' + [player.position.x, player.position.z, player.position.y]);
-            }
+            player.resetPosition(manifest.playerStart, null, world);
+            const walk = (...point) => walkCourtWaypoint(player, world, ...point);
             function visitRooms(floor, y) {
                 for (const [index, x] of [14.25, 21].entries()) {
                     walk(x, -3.5, y);
@@ -1407,16 +1437,17 @@ function registerFirstCourtTests(test, manifest, levelsUrl) {
                     walk(32, z, y);
                 }
             }
-            const south = [[10.78, 1.6, 2.9], [10.78, -3.5, 2.9], [32, -3.5, 2.9]];
-            const east = [[32, 30.5, 2.9], [25.82, 30.5, 2.9], [25.82, 32.96, 2.9],
+            const south = [[10.9, 1.12, 2.9], [10.9, -3.5, 2.9], [32, -3.5, 2.9]];
+            const east = [[32, 30.5, 2.9], [26.68, 30.5, 2.9], [26.68, 32.96, 2.9],
                 [31.45, 32.96, 4.86], [31.45, 35, 4.86]];
             const stair = [[40.42, 35, 4.86], [40.42, 33.9, 4.86], [31.45, 33.9, 0], [31.45, 35, 0]];
-            const ground = [[14, 34, 0], [2.45, 34, 0], [2.45, 1.6, 0], [4, 1.6, 0]];
+            const ground = [[14, 34, 0], [2.45, 34, 0], [2.45, 1.6, 0], [4, 1.12, 0]];
+            for (const point of [...receptionApproach, ground.at(-1)]) walk(...point);
             for (const point of south.slice(0, 2)) walk(...point);
             visitRooms('F', 2.9);
             for (const point of [...east, ...stair, ...ground]) walk(...point);
             for (const point of [...south, ...east, ...stair, ...ground].slice(0, -1).reverse()) walk(...point);
-            walk(4, 1.6, 0);
+            walk(4, 1.12, 0);
             walk(5.68, 1.6, 0);
             walk(5.68, -3.5, 0);
             visitRooms('G', 0);
