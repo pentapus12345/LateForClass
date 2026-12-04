@@ -384,10 +384,19 @@ def build(temporary):
         court_lining(label, wall, panel, trim, base, height, dado, line_wall)
         left, right = door['x'] - door['width'] / 2, door['x'] + door['width'] / 2
         head = door['height']
+        east_gable = finish_source(range_platforms, f'{label} east gable')
+        entrance = east_gable.get('windowOpening')
+        east_return = [(41.82, 37.82), (41.82, 32.18)]
+        if entrance:
+            near = entrance['center'] - entrance['width'] / 2
+            far = entrance['center'] + entrance['width'] / 2
+            east_return[-1] = (41.82, far)
+            line_wall(wall, panel, trim, [(41.82, near), (41.82, 32.18)], height, dado)
+            wall_faces(wall, [(41.82, far), (41.82, near)], entrance['height'], height)
         for path in [
             *([[(30.53, 32.18), (30.53, 37.82), (left - 0.095, 37.82)]] if label == 'Second' else
               [[(30.53, 33.82), (30.53, 37.82), (left - 0.095, 37.82)]]),
-            [(right + 0.095, 37.82), (41.82, 37.82), (41.82, 32.18)],
+            [(right + 0.095, 37.82), *east_return],
             [(left - 0.095, 38.18), (37.68, 38.18), (37.68, 43.22),
              (41.82, 43.22), (41.82, 38.18), (right + 0.095, 38.18)],
         ]:

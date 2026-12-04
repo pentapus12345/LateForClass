@@ -20,12 +20,15 @@ function areaRooms(definition) {
 }
 
 function validStreamingRegion(region) {
-    return Array.isArray(region) && region.length === 4 && region.every(Number.isFinite) &&
-        region[0] < region[1] && region[2] < region[3];
+    return Array.isArray(region) && (region.length === 4 || region.length === 6) &&
+        region.every(Number.isFinite) && region[0] < region[1] && region[2] < region[3] &&
+        (region.length === 4 || region[4] < region[5]);
 }
 
-function withinRegion({ x, z }, [minX, maxX, minZ, maxZ], margin = 0) {
-    return x >= minX - margin && x <= maxX + margin && z >= minZ - margin && z <= maxZ + margin;
+function withinRegion({ x, y, z }, [minX, maxX, minZ, maxZ, minY, maxY], margin = 0) {
+    // Windows on stacked floors can need different scenery at the same plan coordinates.
+    return x >= minX - margin && x <= maxX + margin && z >= minZ - margin && z <= maxZ + margin &&
+        (minY === undefined || (y >= minY - margin && y <= maxY + margin));
 }
 
 // Both ends of a connection use the same world-space aperture.

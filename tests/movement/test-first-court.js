@@ -357,13 +357,18 @@ function registerFirstCourtTests(test, manifest, levelsUrl) {
                             level.swingDoor(door, 1);
                         }
                     }
-                    for (const [x, y, z] of [[2.81, 0, 3.70], [4.23, 0, 17.08], [2.5, 0, 33.5], [18, 0, 38.4], [48, 0, 35],
+                    const uncovered = [];
+                    for (const [x, y, z] of [
+                        [44, 8.6, 35], [48.6, 8.6, 35], [48.6, 8.6, 28], [48.6, 8.6, 23.2],
+                        [48.6, 8.6, 18.75], [48.6, 8.6, 13.2], [48.6, 8.6, 7.75],
+                        [36.25, 8.6, 22.7], [36.25, 8.6, 26], [36.25, 8.6, 7.3], [36.25, 8.6, 19.15],
+                        [38.6, 8.6, 27.8], [34.6, 2.9, 15.3], [41.2, 5.75, 15.3], [2.81, 0, 3.70], [4.23, 0, 17.08], [2.5, 0, 33.5], [18, 0, 38.4], [48, 0, 35],
                         [31.75, 4.86, 32.5], [31.75, 8.6, 32.5], [39.92, 8.6, 34.2],
                         [48, 0, 39], [64.45, 0, 75.8], [58, 0, 84], [45.3, 2.4, 62],
                         [48, 0, 45], [64, 0, 50], [50.85, 0, 42.7], [64, 0, 46.8],
                         [64, 0, 35.75], [71.9, 0, 39], [55.1, .48, 35.15]]) {
                         const optional = [...world.areas].filter(([, area]) =>
-                            !area.required.some(region => withinRegion({ x, z }, region))).map(([id]) => id);
+                            !area.required.some(region => withinRegion({ x, y, z }, region))).map(([id]) => id);
                         for (const h of [1.6, 2.55]) {
                             for (const [dx, dz] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) {
                                 camera.position.set(x, y + h, z);
@@ -376,14 +381,28 @@ function registerFirstCourtTests(test, manifest, levelsUrl) {
                                 capture(resident);
                                 check(renderer.info.programs.length === programs,
                                     'Retirement compiled a new shader for the same view at ' + [x, z]);
-                                check(full.every((value, i) => Math.abs(value - resident[i]) <= 1),
-                                    'Visible unloaded area at ' + [x, y + h, z, dx, dz]);
                                 for (const id of optional) {
                                     world.activateArea(id);
+                                }
+                                if (!full.every((value, i) => Math.abs(value - resident[i]) <= 1)) {
+                                    const view = [x, y + h, z, dx, dz];
+                                    const previous = uncovered.length;
+                                    for (const id of optional) {
+                                        world.deactivateArea(id);
+                                        capture(resident);
+                                        if (!full.every((value, i) => Math.abs(value - resident[i]) <= 1)) {
+                                            uncovered.push(id + ' at ' + view);
+                                        }
+                                        world.activateArea(id);
+                                    }
+                                    if (uncovered.length === previous) {
+                                        uncovered.push(optional.join(', ') + ' together at ' + view);
+                                    }
                                 }
                             }
                         }
                     }
+                    check(!uncovered.length, 'Visible unloaded areas: ' + uncovered.join('; '));
                 } finally {
                     renderer.setRenderTarget(null);
                     target.dispose();
@@ -695,7 +714,7 @@ function registerFirstCourtTests(test, manifest, levelsUrl) {
     test('All school rooms have unique public labels and only classrooms are schedulable', () =>
         withSchool((world, scene) => {
             const numbers = [...world.roomNumbers.values()].sort().join(',');
-            check(numbers === '116,117,118,119,12,120,125,13,14,15,16,17,18,19,20,225,24,25,26,31,32,33,41,42,43,44,45,G1,Great Hall,U1,U2,Utility Closet',
+            check(numbers === '116,117,118,119,12,120,125,13,14,15,16,17,18,19,20,225,226,227,228,24,25,26,31,32,33,41,42,43,44,45,G1,Great Hall,U1,U2,Utility Closet',
                 'Unexpected room schedule: ' + numbers);
             for (const [id, number] of world.roomNumbers) {
                 const title = id === 'great-hall' ? 'West Walk hall entrance' :
@@ -730,7 +749,8 @@ function registerFirstCourtTests(test, manifest, levelsUrl) {
                 }
                 check(valid === ['GH-G-02', 'ER-G-01', 'ER-F-01', 'ER-S-01', 'north-history', 'north-latin', 'north-greek',
                     'upper-writing', 'upper-cartography', 'utility-closet',
-                    'SC-G-01', 'SC-G-02', 'EC-G-01', 'EC-G-02', 'EC-G-03', 'SC-F-01', 'SC-F-02', 'EC-F-01', 'EC-F-02', 'EC-F-03'].includes(roomId),
+                    'SC-G-01', 'SC-G-02', 'EC-G-01', 'EC-G-02', 'EC-G-03', 'SC-F-01', 'SC-F-02', 'EC-F-01', 'EC-F-02', 'EC-F-03',
+                    'HT-S-226', 'HT-S-227', 'HT-S-228'].includes(roomId),
                     'Wrong schedule eligibility for ' + roomId);
             }
             const invalid = JSON.parse(JSON.stringify(manifest));
@@ -1387,6 +1407,41 @@ function registerFirstCourtTests(test, manifest, levelsUrl) {
             'Walk blocked before ' + [x, z, y] + ' at ' +
             [player.position.x, player.position.z, player.position.y]);
     }
+
+    test('High Teaching Wing connects its occupied floor and independent stair in both directions', () =>
+        withSchool((world, scene) => {
+            const hall = world.area('great-hall');
+            check(hall.required.some(region => withinRegion({ x: 48.6, y: 8.6, z: 18.75 }, region)) &&
+                !hall.required.some(region => withinRegion({ x: 48.6, y: 0, z: 18.75 }, region)),
+                'The high-floor sightline changed residency at ground level');
+            const player = new Player(GAME_CONFIG);
+            const walk = points => {
+                for (const [x, z, y] of points) {
+                    walkCourtWaypoint(player, world, x, z, y);
+                }
+            };
+            player.resetPosition({ x: 40, y: 8.6, z: 35 }, null, world);
+            walk([[48.5, 35, 8.6], [48.5, 22.7, 8.6], [36.5, 22.7, 8.6], [48.5, 22.7, 8.6]]);
+            for (const [number, z] of [[226, 9.4], [227, 18.7], [228, 26]]) {
+                walk([[48.5, z, 8.6], [47.42, z, 8.6]]);
+                check(world.openDoor(player.position), 'Door did not open for Room ' + number);
+                walk([[43, z, 8.6]]);
+                check(world.getEnteredRoomId(player.position) === 'HT-S-' + number,
+                    'Room entry was not recognized for Room ' + number);
+                walk([[48.5, z, 8.6]]);
+            }
+            walk([[48.5, 15.95, 8.6], [41.2, 15.95, 5.75], [32.8, 15.95, 2.9],
+                [32.8, 14.65, 2.9], [41.2, 14.65, 5.75], [48.5, 14.65, 8.6],
+                [48.5, 35, 8.6], [40, 35, 8.6]]);
+            check(world.isBlocked({ x: 50.46, y: 9.86, z: 18.75 },
+                GAME_CONFIG.playerRadius, GAME_CONFIG.playerHeight), 'East window did not protect the drop');
+            const roof = scene.getObjectByName('High Teaching roof and fittings');
+            const slate = roof.getObjectByName('HighTeachingWing_slate');
+            const bounds = new THREE.Box3().setFromObject(slate);
+            check(Math.abs(bounds.min.z - 4.7) < .01 && Math.abs(bounds.max.z - 38) < .01 &&
+                bounds.min.y >= 11.66 && bounds.max.y > 14,
+            'The slate roof misses the supported footprint or extends across another range');
+        }));
 
     const receptionApproach = [[-15.8, 1.98, 0], [2.45, 2, 0]];
     const courtStairChecks = [

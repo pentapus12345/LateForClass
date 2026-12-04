@@ -1,5 +1,6 @@
 """Build the First Court exterior skins on the approved footprints."""
 
+import json
 from math import cos, pi, sin
 from pathlib import Path
 import sys
@@ -13,7 +14,10 @@ sys.dont_write_bytecode = True
 from build_collegiate_bay import finish_tile
 from build_courtyard import pointed_head
 from build_first_court_joints import finish, sampled_stone
-from architectural_finishes import passage_box
+from architectural_finishes import (
+    FIRST_COURT_MANIFEST, finish_source, oak_ties, oak_wall_plates, passage_box, platform_edge,
+    scholars_materials, scholars_panelling,
+)
 from build_vaulted_bays import Mesh, OUTPUT
 
 
@@ -129,9 +133,9 @@ def course(face, left, right, height, depth, scale=1):
                  (right, depth + 0.05, height + high * scale))
 
 
-def roof(face, left, right, eave, ridge, back, hip=1.1, gable_end=False):
+def roof(face, left, right, eave, ridge, back, hip=1.1, gable_end=False, front=-0.43):
     """One closed slate roof per run, with plane-matched end slopes."""
-    front, peak = -0.43, (back - 0.43) / 2
+    peak = (back + front) / 2
     a, b = (left, front, eave), (right, front, eave)
     c, d = (right, back, eave), (left, back, eave)
     p, q = (left + hip, peak, ridge), (right if gable_end else right - hip, peak, ridge)
@@ -366,6 +370,61 @@ def build(temporary):
     export_group('LookoutFacing', lookout)
     export_group('EastRangeStackRoof', east_range_stack_roof)
     bpy.ops.export_scene.gltf(filepath=str(OUTPUT / 'first_court_exterior.glb'), export_format='GLB')
+
+    # Keep the new range in its own bundle so the Reception exterior can
+    # continue to load independently of the upper school.
+    def high_teaching_wing(meshes):
+        # The two hipped roofs meet at an eaves line over the cross-range wall.
+        roof(Facade(35.28, 0, 4.7, -90, meshes), 0, 23.9, 11.67, 14.18, 15.32, hip=3.0)
+        roof(Facade(50.60, 0, 28.6, 180, meshes), 0, 8.29, 11.68, 13.20, 9.4, hip=1.75, front=0)
+        for z, left, right in [(4.7, 35.28, 50.6), (38, 42.31, 50.6)]:
+            facing = 180 if z == 4.7 else 0
+            edge = left if facing == 0 else right
+            face = Facade(edge, 0, z, facing, meshes)
+            for deck in (4.86, 8.60):
+                course(face, 0, right - left, deck - .13, -.02)
+        face = Facade(50.6, 0, 38, 90, meshes)
+        for deck in (4.86, 8.60):
+            course(face, 0, 33.3, deck - .13, -.02)
+        for z in (5.04, 10.5, 15.9, 21.6, 27, 32.1, 37.48):
+            passage_box(meshes['dressings'], (50.6, 0, z - .26), (50.85, 4.75, z + .26), 1.2)
+            passage_box(meshes['dressings'], (50.6, 4.75, z - .19), (50.77, 8.48, z + .19), 1.2)
+
+        # Fit the corridor lining to the actual door cuts. Keeping the opening
+        # owned by the wall leaves the usable threshold width intact.
+        manifest = json.loads(FIRST_COURT_MANIFEST.read_text())
+        east_range = finish_source(manifest['areas'], 'east-range', key='id')['definition']
+        oak = meshes['Wing oak mouldings']
+        for title in ('Drawing Studio', 'Seminar Room', 'Survey Room'):
+            wall = finish_source(east_range['platforms'], f'High Teaching {title} corridor wall')
+            x = platform_edge(wall, 'x', 1)
+            z0, z1 = (platform_edge(wall, 'z', side) for side in (-1, 1))
+            opening = wall['windowOpening']
+            a, b = (opening['center'] + side * opening['width'] / 2 for side in (-1, 1))
+            scholars_panelling(meshes['Wing limewash'], meshes['Wing recessed oak'], oak,
+                               [[(x, z1), (x, b + .08)], [(x, a - .08), (x, z0)]], 2.93)
+            for low, high in [(a - .08, a), (b, b + .08)]:
+                passage_box(oak, (x, 0, low), (x + .043, 2.22, high), .85)
+            passage_box(oak, (x, 2.22, a - .08), (x + .043, 2.30, b + .08), .85)
+        oak_wall_plates(oak, [(46.82, 28.31), (46.82, 4.99)], 2.93)
+        oak_wall_plates(oak, [(50.31, 4.99), (50.31, 37.71), (42.47, 37.71)], 2.93)
+        oak_ties(oak, 'z', 46.82, 50.31, 2.93, (6.2, 11.4, 17.0, 23.8))
+        oak_wall_plates(oak, [(42.47, 32.18), (42.47, 28.6)], 2.93)
+        oak_ties(oak, 'z', 42.47, 50.31, 2.93, (29.35,))
+        for label in ('Wing limewash', 'Wing recessed oak', 'Wing oak mouldings'):
+            mesh = meshes[label]
+            mesh.vertices = [(x, z, y + 8.60) for x, z, y in mesh.vertices]
+        for name in ('High Teaching stair lantern 1', 'High Teaching stair lantern 2'):
+            lantern = finish_source(east_range['environmentObjects'], name)
+            x, stem = lantern['x'], lantern['y'] + .68
+            passage_box(oak, (x - .11, stem, 14.19), (x + .11, stem + .18, 16.41), .82)
+
+    bpy.ops.object.select_all(action='SELECT')
+    bpy.ops.object.delete(use_global=False)
+    materials.update(zip(('Wing limewash', 'Wing recessed oak', 'Wing oak mouldings'),
+                         scholars_materials(temporary)))
+    export_group('HighTeachingWing', high_teaching_wing)
+    bpy.ops.export_scene.gltf(filepath=str(OUTPUT / 'high_teaching_wing.glb'), export_format='GLB')
 
 
 if __name__ == '__main__':

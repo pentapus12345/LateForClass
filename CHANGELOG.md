@@ -8,6 +8,14 @@ file paths and test status from the time of the change.
 
 ## [Unreleased]
 
+### 2026-12-05 — Connect the High Teaching Wing
+
+- Opened the East Range gable at Y=8.60 m into a new roofed teaching wing. Its main corridor adds 34.42 m of unique centreline circulation, with a further 12.66 m through the West Window Gallery branch. Rooms 226–228 are accessible through working doors.
+- Added an independent two-flight stair from the high corridor to the East Court first floor at Y=2.90 m, with an intermediate landing at Y=5.75 m. The lower doorway opens onto the existing route to Reception. The Public East Stair and ground-level West Walk continue to serve their original routes.
+- Scoped additional window and stair sightline residency to the relevant elevations. Extended the full-versus-resident Chrome panorama check to the new junction, gallery, classrooms and stair.
+- Verified the existing bell-tower viewpoints and recorded the changed skyline behind East Court. Rebuilt the fitted interior bundle and separate on-demand wing asset. Cold startup transfer rose from 8,764,701 to 8,798,971 bytes, still above the existing 8 MiB target.
+- Passed 151 Node and 122 Chrome regressions, the five-class browser playthrough and the standalone SHORT WAY fixture. Normal keyboard traversal completed both loops, entered all three new rooms, unloaded the range and re-entered using its cached model. The loop recorded zero loading holds, 16.8 ms p95 and 33.3 ms maximum between animation callbacks.
+
 ### 2026-12-05 — Finish the reconstructed Court turning bays
 
 - Reused the Scholars’ Passage oak and limewash for the South and East Court corridors. Framed the broad partition returns at Rooms 16/116, 17/117, 18/118 and 20/120, faced their narrow setbacks in oak and fitted timber-bounded plaster soffits at the two larger turns.
