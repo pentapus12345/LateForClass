@@ -1137,8 +1137,17 @@ function registerFirstCourtTests(test, manifest, levelsUrl) {
             const level = world.active.get('great-hall');
             check(level && !world.canOpenDoor(player.position), 'West entrance is not an open arch');
             await walk(hallAisle.slice(0, 3));
-            await walk([[54.7, 35.15]]);
+            await walk([[55.16, 35.15]]);
             check(Math.abs(player.position.y - .48) < .01, 'Dais did not support the player');
+            const blocked = (x, y, z) => world.isBlocked({ x, y, z },
+                GAME_CONFIG.playerRadius, GAME_CONFIG.playerHeight);
+            for (const [x, y, z] of [[52.95, .48, 35.1], [54.28, .48, 35.1],
+                [60, 0, 31.33], [69, 0, 41], [68.75, 0, 27.82]]) {
+                check(blocked(x, y, z), 'Missing fitted Hall collision at ' + [x, y, z]);
+            }
+            for (const [x, z] of [[64, 31.33], [64, 39.65], [60, 35.15], [69, 42.87], [73.5, 31.65]]) {
+                check(!blocked(x, 0, z), 'Hall furniture intrudes into circulation at ' + [x, z]);
+            }
             await walk([[56.9, 35.15], ...hallAisle.slice(3)]);
             check(world.getEnteredRoomId(player.position) === 'great-hall', 'Hall identity missing');
             check(!world.canOpenDoor(player.position), 'Book Passage entrance is not an open arch');
@@ -1208,6 +1217,52 @@ function registerFirstCourtTests(test, manifest, levelsUrl) {
             await world.streamArea(hallId);
             check(world.shortWay !== shortWay && world.shortWay.hall.mouths.length === 2,
                 'Hall reload lost its open apertures');
+        } finally {
+            world.dispose();
+        }
+    });
+
+    test('The Hall decorations stay on demand and the honours cabinet clears West Walk', async () => {
+        const world = new World(schoolFromManifest(manifest), GAME_CONFIG, levelsUrl);
+        const scene = new THREE.Scene();
+        const cabinetName = 'West Walk honours cabinet';
+        const asset = manifest.modelCatalog.greatHallHonoursCabinet.model;
+        const loaded = () => [...world.cache.templates.keys()].filter(url => url.endsWith(asset)).length;
+        try {
+            world.attach(scene, new LightingManager(scene, { shadowMap: {} }));
+            for (const id of world.initialAreaIds) {
+                await world.streamArea(id);
+            }
+            check(!loaded() && !scene.getObjectByName(cabinetName), 'Hall décor loaded at startup');
+            await world.streamArea('library-gallery');
+            await world.streamArea('great-hall');
+            const cabinet = scene.getObjectByName(cabinetName);
+            const hall = world.active.get('great-hall');
+            const fitted = hall.solids.filter(solid => solid.id.includes('/placement/' + encodeURIComponent(cabinetName)));
+            const bounds = new THREE.Box3().setFromObject(cabinet);
+            check(loaded() === 1 && fitted.length === 1 && Math.abs(fitted[0].minX - bounds.min.x) < .001 &&
+                Math.abs(fitted[0].maxZ - bounds.max.z) < .001 && bounds.max.z < 43.10 && bounds.min.x > 48.87,
+                'The case collider or its clearance differs from the visible cabinet');
+            check(!hall.solids.some(solid => solid.id.includes('/placement/') &&
+                /College|tapestry|Portrait|banner/.test(decodeURIComponent(solid.id))),
+                'A flat decoration added a collider');
+            const player = new Player(GAME_CONFIG);
+            player.resetPosition({ x: 48, y: 0, z: 40 }, { x: 48, y: 1.6, z: 45 }, world);
+            player.pressAction('moveForward');
+            player.update(5 / GAME_CONFIG.moveSpeed, world);
+            check(player.position.z > 44.95 && player.isGrounded && world.openDoor(player.position),
+                'The cabinet blocked the West Walk approach to the Book Office');
+            player.clearInput();
+            player.turnCamera(Math.PI / 2 - player.yaw, 0);
+            player.pressAction('moveForward');
+            player.update(2.24 / GAME_CONFIG.moveSpeed, world);
+            check(world.getEnteredRoomId(player.position) === 'book-office', 'Book Office access changed');
+            world.unloadArea('great-hall');
+            check(!scene.getObjectByName(cabinetName), 'Hall décor remained in the scene after unloading');
+            await world.streamArea('great-hall');
+            check(scene.getObjectByName('Portrait of the natural philosopher') &&
+                scene.getObjectByName(cabinetName) !== cabinet && loaded() === 1,
+                'The same cached Hall décor failed to reappear on re-entry');
         } finally {
             world.dispose();
         }
