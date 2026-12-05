@@ -1095,6 +1095,62 @@ function registerFirstCourtTests(test, manifest, levelsUrl) {
         }));
     }
 
+    test('Great Hall firebox has continuous dark returns behind the stone surround', () =>
+        withSchool((world, scene) => {
+            scene.updateMatrixWorld(true);
+            const joinery = scene.getObjectByName('Great Hall roof and joinery');
+            const ray = (origin, direction) => new THREE.Raycaster(new THREE.Vector3(...origin), direction.normalize())
+                .intersectObject(joinery, true);
+            for (const side of [-1, 1]) {
+                const origin = [53.29, 1.31, 35.10 + side * .82];
+                const direction = new THREE.Vector3(-.5, 0, side * .22);
+                const hits = ray(origin, direction);
+                check(hits[0]?.object.material.name === 'soot' && Math.abs(hits[0].point.x - 52.79) < .002,
+                    'Exposed masonry in firebox cheek ' + side);
+                check(!hits.slice(1).some(hit => Math.abs(hit.distance - hits[0].distance) < .001),
+                    'Coincident firebox cheek surfaces ' + side);
+            }
+            const crown = ray([52.90, 1.79, 35.22], new THREE.Vector3(0, 1, 0))[0];
+            const back = ray([53.30, 2.39, 35.22], new THREE.Vector3(-1, 0, 0))[0];
+            check(crown?.object.material.name === 'soot' && Math.abs(crown.point.y - 2.54) < .02,
+                'Missing firebox arch lining');
+            check(back?.object.material.name === 'fireback' && Math.abs(back.point.x - 52.429) < .002,
+                'Missing firebox back at the arch');
+        }));
+
+    test('Great Hall south gallery lights clear the railing and fit the two wall faces', () =>
+        withSchool((world, scene) => {
+            const hall = manifest.areas.find(area => area.id === 'great-hall').definition;
+            const rail = hall.platforms.find(platform => platform.name === 'South viewing gallery front');
+            const bays = hall.platforms.filter(wall => wall.name.startsWith('South Hall bay ') && wall.windowOpening);
+            const meshes = [];
+            scene.updateMatrixWorld(true);
+            scene.traverseVisible(object => {
+                if (object.isMesh && !object.material.transparent) {
+                    meshes.push(object);
+                }
+            });
+
+            check(bays.length === 5, 'Expected five south gallery window bays');
+            for (const bay of bays) {
+                const { center, width, bottom, height } = bay.windowOpening;
+                check(bottom > rail.y + rail.height + .5 && bottom + height < bay.height,
+                    bay.name + ' intersects the railing or the wall head');
+                const pane = hall.platforms.find(wall => wall.name === bay.name + ' glazing collision');
+                check(pane?.x === center && pane.z === bay.z && pane.y === bottom &&
+                    pane.width === width && pane.height === height, bay.name + ' has mismatched glazing collision');
+                for (const [z, direction] of [[26.7, 1], [27.7, -1]]) {
+                    const ray = new THREE.Raycaster(new THREE.Vector3(center - .24, bottom + .52, z),
+                        new THREE.Vector3(0, 0, direction), 0, .8);
+                    const hit = ray.intersectObjects(meshes)[0];
+                    check(hit?.object.material.name === 'opal' && Math.abs(hit.point.z - bay.z) < .02,
+                        bay.name + ' has obstructed or missing glazing from Z=' + z);
+                }
+                check(world.isBlocked({ x: center, y: 3.05, z: bay.z },
+                    GAME_CONFIG.playerRadius, GAME_CONFIG.playerHeight), bay.name + ' still has a low opening');
+            }
+        }));
+
     test('Great Hall streams through both public arches and supports the dais on re-entry', async () => {
         const world = new World(schoolFromManifest(manifest), GAME_CONFIG, levelsUrl);
         const scene = new THREE.Scene();

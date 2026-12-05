@@ -71,32 +71,59 @@ def hearth(f):
     center, base, spring, rise, radius = 35.10, .48, 1.76, .79, 1.04
     back, front = 52.353, 53.132
     left, right = center-1.66, center+1.66
-    for low, high in ((left, center-radius), (center+radius, right)):
-        f.box('cut', back, front, base, spring, low, high)
-        f.box('freestone', back-.003, front+.06, base, base+.22, low-.045, high+.032)
-    # Segmental lining and individual voussoirs follow the same opening.
-    for i in range(16):
-        theta, following = pi*i/16, pi*(i+1)/16
-        z0, z1 = (center+radius*cos(angle) for angle in (theta, following))
-        y0, y1 = (spring+rise*sin(angle) for angle in (theta, following))
-        oz0, oz1 = (center+(radius+.24)*cos(angle) for angle in (theta, following))
-        oy0, oy1 = (spring+(rise+.24)*sin(angle) for angle in (theta, following))
-        quad(f, 'soot', [(back,y1,z1),(back,y0,z0),(front,y0,z0),(front,y1,z1)])
-        quad(f, 'cut', [(front,oy1,oz1),(front,2.98,oz1),(front,2.98,oz0),(front,oy0,oz0)])
-        x = front+.055
-        quad(f, 'freestone' if i % 7 != 0 else 'carvedStone',
-             [(x,y1,z1),(x,oy1,oz1),(x,oy0,oz0),(x,y0,z0)])
-        quad(f, 'freestone', [(front,y1,z1),(front,y0,z0),(x,y0,z0),(x,y1,z1)])
-    for low, high in ((left, center-radius-.24), (center+radius+.24, right)):
-        f.box('cut', back, front, spring, 2.98, low, high)
-    for z in (center-radius, center+radius):
-        side = 1 if z > center else -1
-        low, high = sorted((z, z+side*.255))
-        f.box('freestone', back, front+.05, base+.22, spring, low, high)
+    face = front + .055
+    lining_back = back + .076
+    outer_radius = radius + .24
+    floor = base + .16
+    inner = [(spring + rise*sin(pi*i/24), center + radius*cos(pi*i/24))
+             for i in range(25)]
+    outer = [(spring + (rise+.24)*sin(pi*i/24), center + outer_radius*cos(pi*i/24))
+             for i in range(25)]
+
+    def rectangle(finish, x, low_y, high_y, low_z, high_z):
+        quad(f, finish, [(x, low_y, low_z), (x, high_y, low_z),
+                         (x, high_y, high_z), (x, low_y, high_z)])
+
+    # The jamb, arch and lining share the same opening edge at every depth.
+    for side in (-1, 1):
+        z = center + side*radius
+        outer_z = center + side*outer_radius
+        edge = left if side < 0 else right
+        low, high = sorted((outer_z, edge))
+        rectangle('cut', front, base, 2.98, low, high)
+        low, high = sorted((z, outer_z))
+        rectangle('freestone', face, base, spring, low, high)
         for elevation in (.71, 1.61):
-            f.box('carvedStone', front-.024, front+.073, elevation, elevation+.105, low-.03, high+.03)
-    f.box('fireback', back+.014, back+.075, base, 2.64, center-radius, center+radius)
-    f.box('soot', back+.05, front+.045, base+.009, base+.27, center-radius, center+radius)
+            f.box('carvedStone', face, face+.025, elevation, elevation+.09, low, high)
+        for plane, direction, low_y, high_y in ((edge, side, base, 2.98), (outer_z, side, base, spring)):
+            points = [(back if plane == edge else front, low_y, plane),
+                      (front if plane == edge else face, low_y, plane),
+                      (front if plane == edge else face, high_y, plane),
+                      (back if plane == edge else front, high_y, plane)]
+            quad(f, 'cut' if plane == edge else 'freestone', points if direction > 0 else points[::-1])
+        for finish, a, b, low_y in (('soot', lining_back, front, floor),
+                                     ('freestone', front, face, base)):
+            points = [(a, low_y, z), (b, low_y, z), (b, spring, z), (a, spring, z)]
+            quad(f, finish, points if side < 0 else points[::-1])
+
+    def strip(finish, a, b, p, q, reverse=False):
+        points = [(a,*p), (a,*q), (b,*q), (b,*p)]
+        quad(f, finish, points[::-1] if reverse else points)
+
+    for i in range(24):
+        p, q = inner[i:i+2]
+        op, oq = outer[i:i+2]
+        strip('soot', lining_back, front, p, q)
+        strip('freestone', front, face, p, q)
+        strip('freestone', front, face, op, oq, reverse=True)
+        quad(f, 'carvedStone' if i % 8 == 0 else 'freestone',
+             [(face,*q), (face,*oq), (face,*op), (face,*p)])
+        quad(f, 'cut', [(front,*oq), (front,2.98,oq[1]), (front,2.98,op[1]), (front,*op)])
+        quad(f, 'fireback', [(lining_back,spring,q[1]), (lining_back,*q),
+                            (lining_back,*p), (lining_back,spring,p[1])])
+    rectangle('fireback', lining_back, floor, spring, center-radius, center+radius)
+    f.box('soot', lining_back, front, base, floor, center-radius, center+radius)
+    f.box('carvedStone', front, face+.095, base, floor, center-radius, center+radius)
     f.box('freestone', back, front+.225, 2.98, 3.10, left-.20, right+.20)
     f.box('carvedStone', back, front+.198, 3.10, 3.29, left-.17, right+.17)
     f.box('freestone', back, front+.29, 3.29, 3.385, left-.24, right+.24)
@@ -121,15 +148,68 @@ def hearth(f):
         quad(f, 'cut', edge if side < 0 else edge[::-1])
     for elevation in (4.12, 6.12):
         f.box('freestone', back, flue+.055, elevation, elevation+.085, center-half-.035, center+half+.035)
-    for offset in (-.64, .64):
-        f.box('iron',52.63,53.04,base+.27,base+.56,center+offset-.034,center+offset+.034)
-    for z in (-.56,-.35,-.11,.12,.36,.57):
-        f.box('iron',52.62,53.01,base+.43,base+.472,center+z-.017,center+z+.017)
-    f.box('iron',52.97,53.013,base+.48,base+.609,center-.69,center+.69)
-    for i in range(9):
-        z = center-.53+.13*i
-        f.box('char',52.65+.029*(i%3),52.94,base+.47,base+.54+(i%2)*.065,z-.073,z+.059)
-        flame(f, 52.81-.037*(i%3), base+.53, z, .13+.044*(i%4), .30+.08*(i%5))
+    fire_bed(f, floor, center)
+
+
+def fire_bed(f, floor, center):
+    # Thin wrought-iron andirons frame a low, irregular pile of split fuel.
+    for offset in (-.62, .62):
+        z = center+offset
+        f.box('iron', 52.56, 52.99, floor, floor+.055, z-.025, z+.025)
+        f.box('iron', 52.945, 52.997, floor+.055, floor+.265, z-.024, z+.024)
+    for x in (52.61, 52.86):
+        f.box('iron', x-.024, x+.024, floor+.066, floor+.118, center-.69, center+.69)
+
+    for x, z, turn, length, size, height in (
+        (52.66,-.11,-.04,.98,.068,.125), (52.86,.08,.06,1.14,.080,.155),
+        (52.73,-.28,.21,.76,.070,.246), (52.74,.30,-.25,.70,.065,.228),
+    ):
+        def ring(end):
+            points = []
+            for i in range(9):
+                angle = 2*pi*i/9
+                radius = size*(1+.14*cos(3*angle+turn))
+                points.append((x+end*sin(turn)+radius*cos(angle),
+                               floor+height+radius*sin(angle), center+z+end*cos(turn)))
+            return points
+
+        a, b = ring(-length/2), ring(length/2)
+        for i in range(9):
+            j = (i+1)%9
+            quad(f, 'char' if i%3 else 'emberDark', [a[i], a[j], b[j], b[i]])
+        for end in (a,b):
+            midpoint = tuple(sum(point[k] for point in end)/9 for k in range(3))
+            for i, point in enumerate(end):
+                quad(f, 'char' if i%3 else 'emberDark',
+                     [midpoint, point, end[(i+1)%9], midpoint])
+
+    for i in range(25):
+        z = center + (((i*17)%29)/28-.5)*1.24
+        x = 52.55+((i*7)%17)/16*.35
+        size = .016+.006*(i%4)
+        round_profile(f, 'emberDark' if i%4 else 'emberWarm', x, floor+.044, z,
+                      [(0,size),(.027,size*.84),(.036,size*.33)], 5)
+
+    for x,z,y,width,height,lean in (
+        (52.67,-.45,.135,.085,.38,-.083), (52.73,-.26,.19,.103,.54,.10),
+        (52.84,-.07,.14,.115,.45,-.125), (52.70,.10,.16,.112,.64,.089),
+        (52.81,.29,.15,.096,.42,.092), (52.69,.42,.135,.092,.34,-.065),
+        (52.88,.02,.145,.085,.26,-.047), (52.89,-.36,.13,.062,.26,.063),
+    ):
+        profile = [(0,.44),(.15,.95),(.37,.78),(.58,.63),(.76,.39),(.90,.19),(1,.006)]
+
+        def flame_ring(level, radius, i):
+            angle = 2*pi*i/8
+            sweep = lean*level + sin(level*pi*1.6)*width*.27
+            return (x+.055*level+width*.66*radius*cos(angle),
+                    floor+y+height*level, center+z+sweep+width*radius*sin(angle))
+
+        for (low, heel), (high, tip) in zip(profile, profile[1:]):
+            for i in range(8):
+                points = [flame_ring(low,heel,i+1), flame_ring(low,heel,i),
+                          flame_ring(high,tip,i), flame_ring(high,tip,i+1)]
+                f.mesh('hearthFlame').quad([(px,-pz,py) for px,py,pz in points],
+                                           [(.5,low), (.5,low), (.5,high), (.5,high)])
 
 
 def round_profile(f, finish, x, y, z, profile, sides=8):
@@ -298,8 +378,6 @@ def dressing(f):
         chandelier(f,x,35.75,radius,y,count)
     window_hanging(f,54.55,44.14,-1,1.80,6.18,2.88,0,True)
     window_hanging(f,68.60,44.14,-1,1.80,6.18,2.93,1,True)
-    window_hanging(f,63.57,27.36,1,1.88,6.08,3.26,1,True)
-    window_hanging(f,68.43,27.36,1,1.88,6.07,3.37,0)
     window_hanging(f,30.85,52.36,1,1.65,6.24,3.52,0,True,along_gable=True)
     window_hanging(f,38.90,52.36,1,1.65,6.24,3.61,0,True,along_gable=True)
     for platform in f.walls:

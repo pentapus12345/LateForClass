@@ -18,6 +18,12 @@ from architectural_finishes import (
 from build_library_court import Finish, door_leaf, solid_material
 from build_vaulted_bays import OUTPUT
 from great_hall_furnishings import dressing, hearth, joinery
+from great_hall_gallery import (
+    chest, gallery_blank, gallery_lights, hall_hangings, under_gallery, woven_heraldry,
+)
+
+
+SOUTH_CORBELS = (54.3, 57.8, 61.3, 64.8, 68.3, 71.8, 73.6)
 
 
 def roof_and_trusses(f):
@@ -36,6 +42,7 @@ def roof_and_trusses(f):
                       (right, -end, height_b + rise), (right, -start, height_a + rise)]
             uv = [(x / 2.4, -z / 1.6) for x, z, _ in points]
             if finish == 'soffit':
+                uv = [((x-52)/24, (-z-south)/(north-south)) for x,z,_ in points]
                 points.reverse()
                 uv.reverse()
             f.mesh(finish).quad(points, uv)
@@ -171,7 +178,7 @@ def gallery_joinery(f):
         y, top = wall['y'], wall['y'] + wall['height']
         if name.endswith('deck'):
             if name.startswith('South'):
-                for x in (54.3, 57.8, 61.3, 64.8, 68.3, 71.8, 73.6):
+                for x in SOUTH_CORBELS:
                     f.box('cut', x-.14, x+.14, y-.51, y-.19, z0, z0+.76)
                     f.box('trim', x-.085, x+.085, y-.20, y, z0, z1+.018)
             else:
@@ -233,15 +240,21 @@ def hall(f, definition):
         if wall.get('opacity') == 0 and (' table' in name or ' bench' in name or
                                         name.endswith((' chair', ' sideboard'))):
             joinery(f, wall)
+        if name.endswith(' chest'):
+            chest(f, wall)
         if 'windowOpening' not in wall:
             continue
         if 'archSpring' in wall:
             arch(f, wall)
+        elif name.startswith('South Hall bay '):
+            gallery_lights(f, wall)
         else:
             f.opening(name,'cut',casing=.115,depth=.054)
             if wall['windowOpening']['bottom'] and name != 'Hall east balcony portal':
                 glazing(f,wall)
     gallery_joinery(f)
+    gallery_blank(f)
+    under_gallery(f, SOUTH_CORBELS)
     # The outdoor elevations read as blind masonry at these bays. The
     # outward-only backs sit beyond the threshold clip planes.
     for mouth in definition['shortWay']['mouths']:
@@ -257,7 +270,7 @@ def hall(f, definition):
         f.mesh('cut').quad(points, uv)
     # Fitted oak boarding below the windows, terminating at each door.
     runs = [
-        [(52.36,27.36),(75.64,27.36),(75.64,30.383)],
+        [(75.64,27.36),(75.64,30.383)],
         [(75.64,32.917),(75.64,33.733)],
         [(75.64,36.267),(75.64,44.14),(73.267,44.14)],
         [(70.733,44.14),(65.292,44.14)],
@@ -285,6 +298,7 @@ def hall(f, definition):
         f.box('iron',52.474,52.50,center_y-.014,center_y+y+.014,center_z-.014,center_z+z+.014)
     maintenance_fittings(f)
     dressing(f)
+    hall_hangings(f)
     f.group('GreatHall')
 
 
@@ -310,42 +324,108 @@ def woven_cloth(temporary):
     return cloth
 
 
+
+def soffit_material(temporary):
+    # Author three quiet pools of reflected candlelight as an emissive map.
+    # No scene light count changes as the Hall crosses a residency boundary.
+    material = reuse_wall_material('Aged lime plaster', 'Great Hall roof boards', temporary, (.27,.18,.112), .39)
+    shader = material.node_tree.nodes.get('Principled BSDF')
+    node = shader.inputs['Base Color'].links[0].from_node
+    source = node.image
+    width, height = source.size
+    texels = np.empty(width*height*4,dtype=np.float32)
+    source.pixels.foreach_get(texels)
+    texels = texels.reshape(height,width,4)
+    row,column = np.mgrid[0:160,0:288]
+    x = 52+(column+.5)*24/288
+    z = 27+(row+.5)*17.5/160
+    boards = texels[((z/1.6)%1*height).astype(int),((x/2.4)%1*width).astype(int)].copy()
+    warm = np.zeros(x.shape,dtype=np.float32)
+    for center in (58.5,64.15,70.05):
+        warm += np.exp(-((x-center)/2.35)**2-((z-35.75)/2.04)**2)
+    emission = np.ones_like(boards)
+    emission[:,:,:3] = warm[...,None]*np.array([.43,.162,.051])
+    for name,pixels,socket in (('Quiet oak roof lining',boards,'Base Color'),
+                               ('Reflected chandelier light',emission,'Emission Color')):
+        image = bpy.data.images.new(name,width=288,height=160)
+        image.pixels.foreach_set(pixels.ravel())
+        image.filepath_raw = str(Path(temporary)/(name+'.jpg'))
+        image.file_format = 'JPEG'
+        image.save(quality=87)
+        if socket == 'Emission Color':
+            node = material.node_tree.nodes.new('ShaderNodeTexImage')
+        node.image = bpy.data.images.load(image.filepath_raw)
+        material.node_tree.links.new(node.outputs['Color'],shader.inputs[socket])
+    shader.inputs['Emission Strength'].default_value = .54
+    return material
+
+def hearth_flame_material(temporary):
+    material = solid_material('Hearth flame', (1, 1, 1))
+    levels = np.linspace(0, 1, 64)
+    stops = (0, .19, .50, .78, 1)
+    colors = ((.61,.095,.012), (1,.70,.18), (.98,.36,.046), (.81,.15,.018), (.57,.052,.008))
+    gradient = np.ones((64, 4, 4), dtype=np.float32)
+    for channel in range(3):
+        gradient[:, :, channel] = np.interp(levels, stops, [color[channel] for color in colors])[:, None]
+    image = bpy.data.images.new('Hearth flame gradient', width=4, height=64)
+    image.pixels.foreach_set(gradient.ravel())
+    image.filepath_raw = str(Path(temporary)/'Hearth flame gradient.png')
+    image.file_format = 'PNG'
+    image.save()
+    shader = material.node_tree.nodes.get('Principled BSDF')
+    node = material.node_tree.nodes.new('ShaderNodeTexImage')
+    node.image = bpy.data.images.load(image.filepath_raw)
+    node.extension = 'EXTEND'
+    for socket in ('Base Color', 'Emission Color'):
+        material.node_tree.links.new(node.outputs['Color'], shader.inputs[socket])
+    shader.inputs['Emission Strength'].default_value = .88
+    return material
+
+
 def build(temporary):
     bpy.ops.object.select_all(action='SELECT')
     bpy.ops.object.delete(use_global=False)
     _, oak, trim = scholars_materials(temporary)
     materials = dict(oak=oak, trim=trim, cloth=woven_cloth(temporary))
-    materials['cut'] = reuse_wall_material('Weathered masonry','Great Hall limestone',temporary,(.73,.67,.56),.33)
-    materials['soffit'] = reuse_wall_material('Aged lime plaster','Great Hall roof boards',temporary,(.41,.29,.19),.5)
+    materials['cut'] = reuse_wall_material('Weathered masonry','Great Hall limestone',temporary,(.56,.476,.372),.49)
+    materials['soffit'] = soffit_material(temporary)
+    materials['heraldry'] = woven_heraldry(temporary)
+    materials['hearthFlame'] = hearth_flame_material(temporary)
+    materials['blindOak'] = trim.copy()
+    materials['blindOak'].name = 'Exterior gallery shutter oak'
+    materials['blindOak'].use_backface_culling = True
     for name,color in (
+        ('opal',(.42,.48,.47)), ('lead',(.17,.22,.217)),
         ('roof',(.095,.116,.127)),('glassLight',(.39,.51,.53)),('glassShade',(.30,.43,.46)),
         ('iron',(.035,.032,.027)),('brass',(.45,.29,.1)),
         ('clockRim',(.27,.168,.055)),('clockFace',(.79,.67,.45)),
         ('freestone',(.59,.47,.33)),('carvedStone',(.40,.305,.213)),
-        ('soot',(.08,.052,.034)),('fireback',(.103,.061,.039)),('char',(.073,.046,.031)),
+        ('soot',(.096,.066,.046)),('fireback',(.077,.048,.032)),('char',(.091,.052,.032)),
+        ('emberDark',(.24,.043,.012)), ('emberWarm',(.96,.32,.06)),
         ('flame',(.82,.18,.022)),('flameCore',(.95,.55,.092)),
         ('wax',(.82,.70,.48)),('pewter',(.52,.54,.51)),('linen',(.68,.53,.36)),
         ('parchment',(.81,.70,.49)),('ink',(.26,.135,.067)),('leather',(.28,.076,.066)),
         ('stoneware',(.30,.36,.25)),('bread',(.52,.265,.098)),('crumb',(.77,.52,.27)),
     ):
         materials[name] = solid_material(name,color)
+    materials['shutterIron'] = materials['iron'].copy()
+    materials['shutterIron'].name = 'Exterior gallery shutter iron'
+    materials['shutterIron'].use_backface_culling = True
     # Author the warm lift in these finishes so Hall residency cannot change
     # the point-light count used to compile shaders for the rest of the school.
     for name, color, strength in (
-        ('flame', (1, .22, .025), 1.1),
-        ('flameCore', (1, .70, .23), 1.1),
-        ('freestone', (.44, .17, .063), .24),
+        ('opal', (.34, .43, .47), .38),
+        ('emberDark', (.54, .063, .010), .19),
+        ('emberWarm', (1, .32, .055), 1.20),
+        ('flame', (1, .26, .034), 1.7),
+        ('flameCore', (1, .71, .29), 1.85),
+        ('freestone', (.50, .184, .064), .30),
         ('carvedStone', (.33, .108, .025), .18),
         ('wax', (.66, .40, .16), .08),
     ):
         shader = materials[name].node_tree.nodes.get('Principled BSDF')
         shader.inputs['Emission Color'].default_value = (*color, 1)
         shader.inputs['Emission Strength'].default_value = strength
-    soffit = materials['soffit']
-    shader = soffit.node_tree.nodes.get('Principled BSDF')
-    soffit.node_tree.links.new(shader.inputs['Base Color'].links[0].from_socket,
-                              shader.inputs['Emission Color'])
-    shader.inputs['Emission Strength'].default_value = .18
     materials['pewter'].node_tree.nodes.get('Principled BSDF').inputs['Metallic'].default_value = .22
     manifest = json.loads(FIRST_COURT_MANIFEST.read_text())
     definition = finish_source(manifest['areas'],'great-hall',key='id')['definition']

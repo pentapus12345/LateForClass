@@ -8,6 +8,21 @@ file paths and test status from the time of the change.
 
 ## [Unreleased]
 
+### 2026-12-05 — Repair the Great Hall dais fireplace
+
+- Rebuilt the firebox around a shared jamb and arch profile. The lower stone boxes and their trim previously exposed masonry at the inner cheeks. The new surround meets dark cheeks, a continuous arch lining, a fitted back and a raised hearth beneath the existing mantel. The fireplace collision footprint stayed in place.
+- Replaced the uniform flame row with curved, layered emissive flame meshes rooted in split logs over a low ember bed and wrought-iron supports. The flames are static and use one shared gradient texture. The updated Hall model (`2976c9673ecf`) is 2,866,056 B, up 68,112 B on demand.
+- Captured six matched headless Chrome views including close, oblique, floor-level and both balcony angles. Checked that both cheeks resolve to a single dark surface along the problem sightlines and that the crown and back are present. Passed 157 Node and 128 shared Chrome tests. The first full Chrome run timed out waiting for results. A fresh-profile rerun passed.
+
+### 2026-12-05 — Recompose the Great Hall south gallery wall
+
+- Recut five south-wall openings at Y=4.87–6.43 m, at least 0.60 m above the existing balustrade. Fitted leaded twin lights, stone reveals and sills on both faces, and moved the glazing colliders with the apertures. An exterior-facing recessed timber shutter closes the outward view of the impossible doorway while its interior view still follows the portal. Removed the two repeated portraits caught beneath the deck and retained the three fictional scholars.
+- Fitted continuous dark oak with carved pilasters, skirting and a wall plate aligned to the gallery supports. Hung three folded heraldic banners from the fascia and two rod-mounted tapestries above Book Passage and LONG WAY. Added a linen chest and a plate chest clear of the main aisles. Kept the dais, heraldry, hearth tapestry, honours cabinet and refectory furniture.
+- Tinted the Hall masonry and roof lining, strengthened the existing hearth and candle materials, and baked three warm reflections into the soffit. The new south glass gives diffuse daylight. Hall lighting uses emissive materials and the existing scene lighting.
+- The versioned Hall model (`7b54e84b046c`) is 2,797,944 B on demand, up 412,280 B. The Hall mesh has 42,204 triangles and 33 material batches, up from 37,664 and 28. In 17 matched Chrome views at 1920 × 1080, median CPU render time changed by −0.2 to +0.1 ms with the same portal pass counts. Cold startup transferred 8,817,695 B, down 51 B and still above the 8 MiB target. Warm startup transferred 1,235 B. Both starts deferred the Hall models.
+- Captured matching interior and exterior elevations, both balcony views, approaches, and the dais. The exterior uses an inspection camera outside playable space. A focused geometry test verifies light openings, both visible faces and matching glazing colliders. A normal keyboard run crossed both balconies in both directions, attempted the guarded jump, landed from the east balcony, continued through SHORT WAY and checked LONG WAY, unloading and return. Across 12,468 animation callback intervals the run had zero loading holds, with a 16.7 ms p95 and a 66.7 ms maximum.
+- Passed 156 Node and 127 headless Chrome regressions, plus six Node and four Chrome checks for the standalone SHORT WAY fixture. Completed the five-class day, including deadline, retry and Restart Day checks. Applied Maintenance took 25.92 s with zero loading holds. The first standalone fixture and English Composition walkthrough attempts hit traversal timeouts. Both passed on fresh-profile reruns with the same code and routes.
+
 ### 2026-12-05 — Furnish the Great Hall for ceremony and dining
 
 - Rebuilt the hearth in the west dais wall with a 2.08 m opening, a 3.80 m carved mantel and a chimney breast fitted to the existing roof. Remounted the college arms above it and placed the clock in the adjoining bay. Restored the oak panelling at the former hearth and retained the tapestry there as a service-bay hanging.
