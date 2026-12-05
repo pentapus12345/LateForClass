@@ -14,6 +14,8 @@ sys.dont_write_bytecode = True
 from build_collegiate_bay import finish_tile
 from build_courtyard import pointed_head
 from build_first_court_joints import finish, sampled_stone
+from build_great_hall import arch
+from build_library_court import Finish
 from architectural_finishes import (
     FIRST_COURT_MANIFEST, finish_source, oak_ties, oak_wall_plates, passage_box, platform_edge,
     scholars_materials, scholars_panelling,
@@ -276,8 +278,11 @@ def lookout(meshes):
     passage_box(dressings, (30.2, 4.487, 37.97), (33.85, 4.61, 38.28), 1.7)
     passage_box(ashlar, (30.187, -0.13, 38.191), (30.251, 0.24, 45.99), 2.45)
     passage_box(ashlar, (30.253, -0.13, 38.19), (33.848, 0.24, 38.251), 2.45)
-    for a, b in [(38.0, 38.278), (42.36, 42.75)]:
-        passage_box(ashlar, (33.813, 2.40, a), (33.852, 6.35, b), 2.45)
+    manifest = json.loads(FIRST_COURT_MANIFEST.read_text())
+    definition = finish_source(manifest['areas'], 'east-range', key='id')['definition']
+    fitted = Finish(definition, {})
+    fitted.meshes['cut'] = meshes['arcade stone']
+    arch(fitted, fitted.wall('Lookout balcony portal'))
 
 
 def east_range_stack_roof(meshes):

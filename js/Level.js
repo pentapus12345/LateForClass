@@ -63,7 +63,8 @@ class Level {
         for (const room of this.rooms) {
             if (room.sign) {
                 const label = `Room ${room.number ?? room.id}`;
-                this.addSign(scene, { ...room.sign, name: label, lines: [label] });
+                const plaque = /^[A-Z]-\d{3}$/.test(room.number) ? room.number : label;
+                this.addSign(scene, { ...room.sign, name: label, lines: [plaque] });
             }
         }
         for (const sign of this.definition.signs ?? []) {
@@ -349,15 +350,15 @@ class Level {
     }
 
     addSign(scene, { name, lines, notices, x, y, z, rotationY = 180, width = 0.88, height = 0.33,
-        backgroundColor = '#82d8ac', style, hangY }) {
+        backgroundColor = '#82d8ac', style, hangY, secondaryFrom }) {
         const canvas = document.createElement('canvas');
-        canvas.width = 512;
+        canvas.width = secondaryFrom === undefined ? 512 : 1024;
         canvas.height = Math.round(canvas.width * height / width);
         const context = canvas.getContext('2d');
         if (notices) {
             this.drawNoticeboard(context, canvas, name, notices);
         } else {
-            this.drawSign(context, canvas, lines, backgroundColor, style);
+            this.drawSign(context, canvas, lines, backgroundColor, style, secondaryFrom);
         }
 
         const geometry = new THREE.PlaneGeometry(width, height);
@@ -382,7 +383,7 @@ class Level {
         this.addObject(scene, plaque);
     }
 
-    drawSign(context, canvas, lines, backgroundColor, style) {
+    drawSign(context, canvas, lines, backgroundColor, style, secondaryFrom) {
         const appearance = SIGN_STYLES[style];
         context.fillStyle = appearance?.edge ?? backgroundColor;
         context.fillRect(0, 0, canvas.width, canvas.height);
@@ -394,11 +395,16 @@ class Level {
         }
         context.fillStyle = appearance?.ink ?? '#15202b';
         const lineHeight = canvas.height / (lines.length + 1);
-        const fontSize = style === 'brass' ? Math.min(104, lineHeight) : Math.min(76, Math.floor(lineHeight * 0.82));
+        const fontSize = secondaryFrom !== undefined ? Math.floor(lineHeight * .92) :
+            style === 'brass' ? Math.min(104, lineHeight) : Math.min(76, Math.floor(lineHeight * 0.82));
         context.font = `bold ${fontSize}px ${appearance?.font ?? 'Arial'}`;
         context.textAlign = 'center';
         context.textBaseline = 'middle';
         for (const [index, line] of lines.entries()) {
+            if (index === secondaryFrom) {
+                context.fillStyle = '#dcc4a1';
+                context.font = `${Math.floor(fontSize * .8)}px ${appearance?.font ?? 'Arial'}`;
+            }
             context.fillText(line, canvas.width / 2, (index + 1) * lineHeight, canvas.width - 32);
         }
     }

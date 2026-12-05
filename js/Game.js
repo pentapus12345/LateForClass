@@ -47,8 +47,12 @@ class Game {
             const challengeId = params.get('challenge');
             const challenge = manifest.challenges && Object.hasOwn(manifest.challenges, challengeId)
                 ? manifest.challenges[challengeId] : manifest.challenge;
+            const destination = school.areas.flatMap(area => areaRooms(area.definition))
+                .find(room => room.id === challenge.schedule?.roomId);
             levelDefinition = {
                 ...levelDefinition, ...(explore ? {} : challenge),
+                ...(!explore && destination?.destinationLabel
+                    ? { schedule: { ...challenge.schedule, destinationLabel: destination.destinationLabel } } : {}),
                 playerStart: manifest.playerStart,
                 playerLookAt: manifest.playerLookAt,
                 skyColor: manifest.skyColor,
@@ -81,7 +85,7 @@ class Game {
         this.ui.configure({
             title: levelDefinition.id === STARTING_LEVEL_ID ? 'Late For Class' : levelDefinition.name,
             message: levelDefinition.instructions ?? (schedule
-                ? `${schedule.className} starts at ${schedule.startTime} in Room ${this.destinationNumber}.`
+                ? `${schedule.className} starts at ${schedule.startTime} in ${schedule.destinationLabel ?? `Room ${this.destinationNumber}`}.`
                 : `${HALLWAY_OBJECTIVE}.`),
             destinationNumber: this.destinationNumber,
             schedule: this.session.schedule,

@@ -1,7 +1,7 @@
 const THRESHOLD_EPSILON = 1e-7;
 
 class Threshold {
-    constructor({ space, x, y = 0, z, normalX, normalZ, width, height }) {
+    constructor({ space, x, y = 0, z, normalX, normalZ, width, height, spring }) {
         this.space = space;
         this.origin = new THREE.Vector3(x, y, z);
         this.normal = new THREE.Vector3(normalX, 0, normalZ).normalize();
@@ -9,6 +9,7 @@ class Threshold {
         this.up = new THREE.Vector3(0, 1, 0);
         this.width = width;
         this.height = height;
+        this.spring = spring;
     }
 
     connect(other) {
@@ -39,8 +40,11 @@ class Threshold {
         const fraction = Math.max(0, -before / (after - before));
         const point = start.clone().lerp(end, fraction);
         const local = point.clone().sub(this.origin);
-        return Math.abs(local.dot(this.right)) + radius <= this.width / 2 + THRESHOLD_EPSILON &&
-            local.y >= -THRESHOLD_EPSILON && local.y + height <= this.height + THRESHOLD_EPSILON
+        const side = Math.abs(local.dot(this.right)) + radius;
+        const crown = this.spring === undefined ? this.height : this.spring +
+            (this.height - this.spring) * Math.sqrt(Math.max(0, 1 - (2 * side / this.width) ** 2));
+        return side <= this.width / 2 + THRESHOLD_EPSILON &&
+            local.y >= -THRESHOLD_EPSILON && local.y + height <= crown + THRESHOLD_EPSILON
             ? { point, fraction } : null;
     }
 
@@ -58,13 +62,14 @@ function moveThroughThreshold(link, player, axis, distance, collision) {
     const start = player.position;
     const end = start.clone();
     end[axis] += distance;
-    for (const mouth of link.space.mouths) {
+    for (const mouth of link.space.apertureMouths ?? link.space.mouths) {
         const hit = mouth.crossing(start, end, playerRadius, playerHeight);
         if (!hit || collision.isBlocked(hit.point, playerRadius, playerHeight)) {
             continue;
         }
         const arrival = mouth.mapPoint(hit.point);
-        if (mouth.destination.space.level.isBlocked(arrival, playerRadius, playerHeight)) {
+        if (mouth.ready?.() === false ||
+            (mouth.destination.collision ?? mouth.destination.space.level).isBlocked(arrival, playerRadius, playerHeight)) {
             player.velocity[axis] = 0;
             return 0;
         }

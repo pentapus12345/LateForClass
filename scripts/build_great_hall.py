@@ -133,7 +133,8 @@ def arch(f, wall):
     opening = wall['windowOpening']
     axis, center = opening['axis'], opening['center']
     half = opening['width'] / 2
-    top, spring = opening['height'], wall['archSpring']
+    bottom = opening['bottom']
+    top, spring = bottom + opening['height'], wall['archSpring']
     axis_width = wall['width' if axis == 'x' else 'depth']
     inner, outer = wall[axis] - axis_width / 2, wall[axis] + axis_width / 2
     # Let the casing sit proud of the stone faces, keeping the space
@@ -159,9 +160,9 @@ def arch(f, wall):
                     (center+half-reveal, center+half+ring_width)]
     for a, b in casing_outer:
         if axis == 'z':
-            f.box('cut',a,b,0,spring,inner,outer)
+            f.box('cut',a,b,bottom,spring,inner,outer)
         else:
-            f.box('cut',inner,outer,0,spring,a,b)
+            f.box('cut',inner,outer,bottom,spring,a,b)
 
     profile = [(center + half*t, spring + (top-spring)*sqrt(1-t*t)) for t in
                (i / 8 - 1 for i in range(17))]
@@ -169,6 +170,39 @@ def arch(f, wall):
         for face, reverse in ((inner, True), (outer, False)):
             quad([(a,low,face),(b,high,face),(b,top+.11,face),(a,top+.11,face)], reverse)
         quad([(a,low,inner),(b,high,inner),(b,high,outer),(a,low,outer)], reveal=True)
+
+
+def gallery_joinery(f):
+    for wall in f.walls:
+        name = wall['name']
+        if not name.startswith(('South viewing gallery ', 'East jump gallery ')):
+            continue
+        x0, x1 = (platform_edge(wall, 'x', side) for side in (-1, 1))
+        z0, z1 = (platform_edge(wall, 'z', side) for side in (-1, 1))
+        y, top = wall['y'], wall['y'] + wall['height']
+        if name.endswith('deck'):
+            if name.startswith('South'):
+                for x in (54.3, 57.8, 61.3, 64.8, 68.3, 71.8, 73.6):
+                    f.box('cut', x-.14, x+.14, y-.51, y-.19, z0, z0+.76)
+                    f.box('trim', x-.085, x+.085, y-.20, y, z0, z1+.018)
+            else:
+                for z in (39.02, 41.0, 43.0):
+                    f.box('cut', x1-.76, x1, y-.54, y-.19, z-.14, z+.14)
+                    f.box('trim', x0-.018, x1, y-.20, y, z-.085, z+.085)
+        elif wall.get('opacity') == 0:
+            f.box('trim', x0, x1, y+.075, y+.15, z0, z1)
+            f.box('trim', x0, x1, top-.10, top, z0, z1)
+            along_x = x1-x0 > z1-z0
+            start, end = (x0, x1) if along_x else (z0, z1)
+            posts = max(2, round((end-start)/.22) + 1)
+            for i in range(posts):
+                center = start + .035 + (end-start-.07)*i/(posts-1)
+                thickness = .045 if i in (0, posts-1) else .028
+                a, b = center-thickness, center+thickness
+                if along_x:
+                    f.box('oak', a, b, y, top-.10, z0+.025, z1-.025)
+                else:
+                    f.box('oak', x0+.025, x1-.025, y, top-.10, a, b)
 
 
 def maintenance_fittings(f):
@@ -215,8 +249,9 @@ def hall(f, definition):
             arch(f, wall)
         else:
             f.opening(name,'cut',casing=.115,depth=.054)
-            if wall['windowOpening']['bottom']:
+            if wall['windowOpening']['bottom'] and name != 'Hall east balcony portal':
                 glazing(f,wall)
+    gallery_joinery(f)
     # The outdoor elevations read as blind masonry at these bays. The
     # outward-only backs sit beyond the threshold clip planes.
     for mouth in definition['shortWay']['mouths']:

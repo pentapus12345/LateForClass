@@ -1101,7 +1101,7 @@ test('Library Court Latin uses the shared school, exact deadline and normal retr
     assert.deepEqual(errors, []);
     const start = elements.get('start-button');
     start.dispatchEvent(new Event('click'));
-    assert.equal(elements.get('schedule-room').textContent, 'Room 42');
+    assert.equal(elements.get('schedule-room').textContent, 'H-002 · Latin');
     assert.equal(elements.get('school-time').textContent, '09:30');
     frames.shift()(29999);
     assert.equal(elements.get('start-screen').hidden, true);
@@ -1111,7 +1111,7 @@ test('Library Court Latin uses the shared school, exact deadline and normal retr
     assert.equal(elements.get('school-time').textContent, '09:30');
     assert.equal(renderers[0].camera.position.z, -13);
     const fallback = await loadGame(response, '?level=4&challenge=constructor');
-    assert.equal(fallback.elements.get('schedule-room').textContent, 'Room 25');
+    assert.equal(fallback.elements.get('schedule-room').textContent, 'S-001 · Mathematics');
     const explore = await loadGame(response, '?level=4&mode=explore&challenge=latin');
     assert.equal(explore.elements.get('schedule-panel').hidden, true);
 });
@@ -1223,7 +1223,7 @@ test('day mode keeps one world and restores lesson departures on retries', async
     tick(100);
     assert.equal(elements.get('screen-title').textContent, 'Latin attended');
     assert.equal(elements.get('announcement-class').textContent, 'English Composition');
-    assert.equal(elements.get('announcement-room').textContent, 'Room 14');
+    assert.equal(elements.get('announcement-room').textContent, 'G-003 · Schoolroom');
     assert.deepEqual([...tally()], ['attended', 'attended', 'upcoming', 'upcoming', 'upcoming']);
     const checkLatinDeparture = () => {
         sameWorld();
@@ -1263,7 +1263,7 @@ test('day mode keeps one world and restores lesson departures on retries', async
     sameWorld();
     assert.equal(elements.get('screen-title').textContent, 'English Composition attended');
     assert.equal(elements.get('announcement-class').textContent, 'Cartography');
-    assert.equal(elements.get('announcement-room').textContent, 'Upper Schools U2');
+    assert.equal(elements.get('announcement-room').textContent, 'U-102 · Cartography');
     assert.equal(elements.get('announcement-bell').textContent, 'Be seated before 14:12');
     assert.equal(game.session.snapshot(game.lastMovementAt).arrivedRoomId, 'GH-G-02');
     assert.deepEqual([...tally()], ['attended', 'attended', 'attended', 'upcoming', 'upcoming']);
@@ -1293,7 +1293,7 @@ test('day mode keeps one world and restores lesson departures on retries', async
         tick(1);
         assert.equal(clock(), '14:12');
         assert.equal(start.textContent, 'Retry Cartography');
-        assert.equal(elements.get('announcement-room').textContent, 'Upper Schools U2');
+        assert.equal(elements.get('announcement-room').textContent, 'U-102 · Cartography');
         assert.deepEqual([...tally()], ['attended', 'attended', 'attended', 'active', 'upcoming']);
         click(start);
         checkCartographyDeparture();
@@ -1342,14 +1342,13 @@ test('day mode keeps one world and restores lesson departures on retries', async
     assert.deepEqual(errors, []);
 });
 
-test('First Court consistently presents a renumbered classroom and can schedule either teaching room', async () => {
-    for (const [id, number, door, inside] of [
-        ['ER-G-01', '25a', { x: 26, y: 0, z: 37 }, { x: 26, y: 0, z: 40 }],
-        ['GH-G-02', '14', { x: -19.35, y: 0, z: 16 }, { x: -16.75, y: 0, z: 16 }]
+test('First Court presents approved plaques, ranges and standalone destinations', async () => {
+    for (const [id, number, title, door, inside] of [
+        ['ER-G-01', 'S-001', 'Mathematics', { x: 26, y: 0, z: 37 }, { x: 26, y: 0, z: 40 }],
+        ['GH-G-02', 'G-003', 'Schoolroom', { x: -19.35, y: 0, z: 16 }, { x: -16.75, y: 0, z: 16 }]
     ]) {
         const manifest = JSON.parse(read('assets/schools/first-court.json'));
         manifest.challenge.schedule.roomId = id;
-        manifest.areas[2].definition.rooms.find(room => room.id === 'ER-G-01').number = '25a';
         let game;
         const { elements, frames, errors, renderers } = await loadGame({ ok: true, json: async () => ({ levels }) },
             '?level=4', new Map(), localModelResponse, page => {
@@ -1366,11 +1365,11 @@ test('First Court consistently presents a renumbered classroom and can schedule 
         if (id === 'ER-G-01') {
             await game.world.streamArea('east-range');
         }
-        const label = 'Room ' + number;
-        const plaque = renderers[0].scene.children.find(object => object.name === label);
-        assert.equal(plaque.material.map.image.text, label);
+        const label = `${number} · ${title}`;
+        const plaque = renderers[0].scene.children.find(object => object.name === 'Room ' + number);
+        assert.equal(plaque.material.map.image.text, number);
         const range = renderers[0].scene.children.find(object => object.name === 'Cross passage directions');
-        assert.ok(range.material.map.image.lines.includes('Rooms 25a–26'));
+        assert.ok(range.material.map.image.lines.includes('Rooms S-001–S-002'));
         assert.equal(elements.get('schedule-room').textContent, label);
         assert.ok(elements.get('screen-message').textContent.includes(label));
         const start = elements.get('start-button');

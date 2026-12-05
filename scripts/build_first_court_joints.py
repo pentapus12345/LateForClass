@@ -249,14 +249,6 @@ def build(temporary):
                 wall_faces(masonry, path, bottom, top, depth=0, period=2.4)
             finish_quad(masonry, [(16.602, 37.812, 3.348), (19.398, 37.812, 3.348),
                                    (19.398, 38.188, 3.348), (16.602, 38.188, 3.348)], (0, 1), 2.4)
-            wall_faces(masonry, [(34.06, 42.57), (34.06, 38)], 0, 2.4, period=2.4)
-            for path, bottom, top in [
-                ([(34.06, 42.57), (34.06, 42.36)], 2.4, 6.35),
-                ([(34.06, 38.28), (34.06, 38)], 2.4, 6.35),
-                ([(34.06, 42.57), (34.06, 38)], 6.35, 7.6),
-            ]:
-                wall_faces(masonry, path, bottom, top, period=2.4)
-
         for label, mesh, material in [('stone joints', masonry, stone), ('north gable', white, plaster),
                                        ('arrival gable', south, arrival),
                                        ('soffit', soffit, oak), ('recess paving', ground, paving)]:

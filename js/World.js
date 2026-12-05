@@ -98,7 +98,7 @@ class World {
                 this.scene.add(object);
             }
             if (level.definition.shortWay) {
-                this.shortWay = new ShortWay(level, this.scene, this.config);
+                this.shortWay = new ShortWay(level, this.scene, this.config, this.school.doorways, this);
             }
         } catch (error) {
             for (const object of level.objects) {
@@ -151,7 +151,23 @@ class World {
         if (!this.shortWay?.localLevel && distance <= movementReach) {
             requiredAnchors.push(...endpoints);
         }
-        const approachAnchors = distance < 4 ? [...requiredAnchors, ...endpoints] : requiredAnchors;
+        const approachAnchors = distance < 4 ? [...requiredAnchors, ...endpoints] : [...requiredAnchors];
+        const doorwayRequired = new Set();
+        const doorwayApproaches = new Set();
+        if (!this.shortWay?.localLevel) {
+            for (const pair of this.school.doorways ?? []) {
+                for (const [index, source] of pair.entries()) {
+                    const destination = pair[1 - index];
+                    if (withinRegion(position, source.view, movementReach)) {
+                        doorwayRequired.add(destination.areaId);
+                        approachAnchors.push(destination);
+                    } else if (withinRegion(position, source.view, AREA_APPROACH_MARGIN)) {
+                        doorwayApproaches.add(destination.areaId);
+                        approachAnchors.push(destination);
+                    }
+                }
+            }
+        }
         const nearby = (anchors, regions, margin) => anchors.some(anchor =>
             regions.some(region => withinRegion(anchor, region, margin)));
         for (const [id, area] of this.areas) {
@@ -159,8 +175,8 @@ class World {
                 continue;
             }
             // Include all positions the player could reach during the upcoming physics step.
-            const required = nearby(requiredAnchors, area.required, movementReach);
-            if (required || nearby(approachAnchors, area.approaches) ||
+            const required = doorwayRequired.has(id) || nearby(requiredAnchors, area.required, movementReach);
+            if (required || doorwayApproaches.has(id) || nearby(approachAnchors, area.approaches) ||
                 nearby(approachAnchors, area.required, AREA_APPROACH_MARGIN)) {
                 area.keepUntil = now + AREA_KEEP_MS;
                 this.streamArea(id);

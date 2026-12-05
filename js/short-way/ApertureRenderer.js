@@ -9,18 +9,14 @@ class ApertureRenderer {
         this.size = new THREE.Vector2();
         // The default r128 renderbuffer uses 16-bit depth. At the seam's
         // short near plane that loses the separation between distant trims.
-        const depthTextureSupported = renderer.capabilities.isWebGL2 ||
+        this.depthTextureSupported = renderer.capabilities.isWebGL2 ||
             renderer.extensions.has('WEBGL_depth_texture');
         this.layers = Array.from({ length: APERTURE_DEPTH }, () => ({
             camera: new THREE.PerspectiveCamera(),
-            targets: [0, 1].map(() => new THREE.WebGLRenderTarget(1, 1, {
-                minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter,
-                depthTexture: depthTextureSupported
-                    ? new THREE.DepthTexture(1, 1, THREE.UnsignedIntType) : null
-            }))
+            targets: []
         }));
         for (const space of spaces) {
-            for (const mouth of space.mouths) {
+            for (const mouth of space.apertureMouths ?? space.mouths) {
                 const material = new THREE.ShaderMaterial({
                     clipping: true,
                     uniforms: {
@@ -30,7 +26,8 @@ class ApertureRenderer {
                         cameraWorld: { value: new THREE.Matrix4() },
                         eye: { value: new THREE.Vector3() },
                         normal: { value: mouth.normal }, right: { value: mouth.right },
-                        opening: { value: new THREE.Vector2(mouth.width / 2, mouth.height) }
+                        opening: { value: new THREE.Vector2(mouth.width / 2, mouth.height) },
+                        spring: { value: mouth.spring ?? mouth.height }
                     },
                     vertexShader: `
                         uniform bool nearMask;
@@ -51,6 +48,7 @@ class ApertureRenderer {
                         uniform vec3 normal;
                         uniform vec3 right;
                         uniform vec2 opening;
+                        uniform float spring;
                         #include <clipping_planes_pars_fragment>
                         void main() {
                             #include <clipping_planes_fragment>
@@ -60,12 +58,16 @@ class ApertureRenderer {
                                 float outward = dot(ray, normal);
                                 if (outward <= 0.0) discard;
                                 vec3 hit = eye + ray * max(0.0, -dot(eye, normal) / outward);
-                                if (abs(dot(hit, right)) > opening.x || hit.y < 0.0 || hit.y > opening.y) discard;
+                                float side = dot(hit, right) / opening.x;
+                                float head = spring + (opening.y - spring) * sqrt(max(0.0, 1.0 - side * side));
+                                if (abs(side) > 1.0 || hit.y < 0.0 || hit.y > head) discard;
                             }
                             gl_FragColor = texture2D(view, uv);
                         }`
                 });
-                const mesh = new THREE.Mesh(new THREE.PlaneGeometry(mouth.width, mouth.height), material);
+                const geometry = mouth.spring === undefined ? new THREE.PlaneGeometry(mouth.width, mouth.height)
+                    : this.archGeometry(mouth);
+                const mesh = new THREE.Mesh(geometry, material);
                 mesh.position.copy(mouth.origin).addScaledVector(mouth.up, mouth.height / 2);
                 mesh.rotation.y = Math.atan2(-mouth.normal.x, -mouth.normal.z);
                 mesh.frustumCulled = false;
@@ -79,13 +81,26 @@ class ApertureRenderer {
         }
     }
 
+    archGeometry({ width, height, spring }) {
+        const profile = new THREE.Shape();
+        const half = width / 2;
+        profile.moveTo(-half, -height / 2);
+        profile.lineTo(half, -height / 2);
+        for (let i = 0; i <= 16; i++) {
+            const side = 1 - i / 8;
+            profile.lineTo(half * side, spring + (height - spring) * Math.sqrt(1 - side * side) - height / 2);
+        }
+        profile.closePath();
+        return new THREE.ShapeGeometry(profile);
+    }
+
     dispose() {
         for (const { targets } of this.layers) {
             targets.forEach(target => target.dispose());
         }
-        for (const { scene, mouths } of this.spaces) {
-            for (const { surface, nearSurface } of mouths) {
-                scene.remove(surface, nearSurface);
+        for (const space of this.spaces) {
+            for (const { surface, nearSurface } of space.apertureMouths ?? space.mouths) {
+                space.scene.remove(surface, nearSurface);
                 surface.geometry.dispose();
                 nearSurface.geometry.dispose();
                 surface.material.dispose();
@@ -96,12 +111,24 @@ class ApertureRenderer {
     resize() {
         this.renderer.getDrawingBufferSize(this.size);
         const scale = Math.min(1, 960 / this.size.x, 720 / this.size.y);
+        this.targetWidth = Math.max(1, Math.round(this.size.x * scale));
+        this.targetHeight = Math.max(1, Math.round(this.size.y * scale));
         for (const { targets } of this.layers) {
             for (const target of targets) {
-                target.setSize(Math.max(1, Math.round(this.size.x * scale)),
-                    Math.max(1, Math.round(this.size.y * scale)));
+                target.setSize(this.targetWidth, this.targetHeight);
             }
         }
+    }
+
+    viewTarget(layer, index) {
+        if (!layer.targets[index]) {
+            const depthTexture = this.depthTextureSupported
+                ? new THREE.DepthTexture(this.targetWidth, this.targetHeight, THREE.UnsignedIntType) : null;
+            layer.targets[index] = new THREE.WebGLRenderTarget(this.targetWidth, this.targetHeight, {
+                minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthTexture
+            });
+        }
+        return layer.targets[index];
     }
 
     render(space, camera) {
@@ -122,8 +149,10 @@ class ApertureRenderer {
     draw(space, camera, projection, target, entrance, bounds, depth) {
         camera.updateMatrixWorld(true);
         const views = new Map();
-        for (const [index, mouth] of space.mouths.entries()) {
-            if (mouth === entrance || mouth.distance(camera.position) > THRESHOLD_EPSILON) {
+        const mouths = space.apertureMouths ?? space.mouths;
+        for (const mouth of mouths) {
+            if (mouth === entrance || mouth.distance(camera.position) > THRESHOLD_EPSILON ||
+                mouth.ready?.() === false || mouth.visibleFrom?.(camera.position) === false) {
                 continue;
             }
             const nearMask = depth === 0 && this.useNearMask(mouth, camera);
@@ -142,12 +171,12 @@ class ApertureRenderer {
             remote.rotation.y += mouth.yaw;
             remote.projectionMatrix.copy(projection);
             remote.updateMatrixWorld(true);
-            const view = layer.targets[index];
+            const view = this.viewTarget(layer, views.size);
             this.draw(mouth.destination.space, remote, projection, view, mouth.destination, aperture, depth + 1);
             views.set(mouth, { target: view, nearMask });
         }
 
-        for (const mouth of space.mouths) {
+        for (const mouth of mouths) {
             const view = views.get(mouth);
             mouth.surface.visible = Boolean(view && !view.nearMask);
             mouth.nearSurface.visible = Boolean(view?.nearMask);

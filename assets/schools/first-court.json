@@ -37,7 +37,7 @@
             },
             {
                 "id": "cartography", "className": "Cartography", "roomId": "upper-cartography", "startTime": "14:12",
-                "announcementRoom": "Upper Schools U2", "endTime": "14:45",
+                "endTime": "14:45",
                 "departure": {
                     "position": {"x": 63, "y": 3.24, "z": 101.4},
                     "lookAt": {"x": 63, "y": 4.84, "z": 98.4},
@@ -71,36 +71,36 @@
         {"name": "Candidates’ corner light", "type": "point", "position": {"x": 44.4, "y": 2.36, "z": 80.8}, "intensity": 0.57, "distance": 5, "color": "#ffdda8"}
     ]},
     "modelCatalog": {
-        "greatHallArchitecture": {"model": "models/runtime/architecture/great_hall.glb?v=6cefce421862", "modelVariant": "GreatHall", "collidable": false},
-        "greatHallOakLeaf": {"model": "models/runtime/architecture/great_hall.glb?v=6cefce421862", "modelVariant": "HallOakLeaf", "collidable": false},
+        "greatHallArchitecture": {"model": "models/runtime/architecture/great_hall.glb?v=bbdfdf3841bd", "modelVariant": "GreatHall", "collidable": false},
+        "greatHallOakLeaf": {"model": "models/runtime/architecture/great_hall.glb?v=bbdfdf3841bd", "modelVariant": "HallOakLeaf", "collidable": false},
         "highTeachingWing": {"model": "models/runtime/architecture/high_teaching_wing.glb?v=b5c7214cd220", "modelVariant": "HighTeachingWing", "collidable": false},
-        "eastRangeStackRoof": {"model": "models/runtime/architecture/first_court_exterior.glb?v=bce89713fd1f", "modelVariant": "EastRangeStackRoof", "collidable": false},
+        "eastRangeStackRoof": {"model": "models/runtime/architecture/first_court_exterior.glb?v=68b6c79d46b2", "modelVariant": "EastRangeStackRoof", "collidable": false},
         "inhabitedCourtFinish": {"model": "models/runtime/architecture/inhabited_court_finish.glb?v=eec22be4feff", "modelVariant": "InhabitedCourtFinish", "collidable": false},
         "eastRangeStackFinish": {"model": "models/runtime/architecture/first_court_interiors.glb?v=8136a58da448", "modelVariant": "EastRangeStackFinish", "collidable": false},
-        "lowerStoresFinishes": {"model": "models/runtime/architecture/library_court.glb?v=75ac267de5c1", "modelVariant": "LowerStores", "collidable": false},
-        "upperSchoolsFinishes": {"model": "models/runtime/architecture/library_court.glb?v=75ac267de5c1", "modelVariant": "UpperSchools", "collidable": false},
-        "libraryCourtLibraryGallery": {"model": "models/runtime/architecture/library_court.glb?v=75ac267de5c1", "modelVariant": "LibraryGallery", "collidable": false},
-        "libraryCourtNorthTeaching": {"model": "models/runtime/architecture/library_court.glb?v=75ac267de5c1", "modelVariant": "NorthTeaching", "collidable": false},
-        "libraryCourtBookPassage": {"model": "models/runtime/architecture/library_court.glb?v=75ac267de5c1", "modelVariant": "BookPassage", "collidable": false},
-        "libraryCourtOakLeaf": {"model": "models/runtime/architecture/library_court.glb?v=75ac267de5c1", "modelVariant": "OakLeaf", "collidable": false},
-        "libraryCourtPaintedLeaf": {"model": "models/runtime/architecture/library_court.glb?v=75ac267de5c1", "modelVariant": "PaintedLeaf", "collidable": false},
+        "lowerStoresFinishes": {"model": "models/runtime/architecture/library_court.glb?v=941555729fc3", "modelVariant": "LowerStores", "collidable": false},
+        "upperSchoolsFinishes": {"model": "models/runtime/architecture/library_court.glb?v=941555729fc3", "modelVariant": "UpperSchools", "collidable": false},
+        "libraryCourtLibraryGallery": {"model": "models/runtime/architecture/library_court.glb?v=941555729fc3", "modelVariant": "LibraryGallery", "collidable": false},
+        "libraryCourtNorthTeaching": {"model": "models/runtime/architecture/library_court.glb?v=941555729fc3", "modelVariant": "NorthTeaching", "collidable": false},
+        "libraryCourtBookPassage": {"model": "models/runtime/architecture/library_court.glb?v=941555729fc3", "modelVariant": "BookPassage", "collidable": false},
+        "libraryCourtOakLeaf": {"model": "models/runtime/architecture/library_court.glb?v=941555729fc3", "modelVariant": "OakLeaf", "collidable": false},
+        "libraryCourtPaintedLeaf": {"model": "models/runtime/architecture/library_court.glb?v=941555729fc3", "modelVariant": "PaintedLeaf", "collidable": false},
         "pointedOakDoor": {"model": "models/runtime/architecture/pointed_oak_door.glb"},
-        "masonryRoomArch": {"model": "models/runtime/architecture/first_court_joints.glb?v=ede1f4945be4", "modelVariant": "PointedRoomPortal"},
+        "masonryRoomArch": {"model": "models/runtime/architecture/first_court_joints.glb?v=95680bdbadd1", "modelVariant": "PointedRoomPortal"},
         "vaultBay": {"model": "models/runtime/architecture/vault_bay.glb"},
         "stairPortalCap": {"model": "models/runtime/architecture/stair_portal_cap.glb"},
         "flagstoneThreshold": {"model": "models/runtime/architecture/flagstone_threshold.glb"},
         "wornOak": {"model": "models/runtime/architecture/worn_oak.glb"},
-        "courtRanges": {"model": "models/runtime/architecture/first_court_exterior.glb?v=bce89713fd1f", "modelVariant": "CourtRanges", "collidable": false},
-        "courtTower": {"model": "models/runtime/architecture/first_court_exterior.glb?v=bce89713fd1f", "modelVariant": "CourtTower", "collidable": false},
-        "cloisterFacing": {"model": "models/runtime/architecture/first_court_exterior.glb?v=bce89713fd1f", "modelVariant": "CloisterFacing", "collidable": false},
-        "arrivalYard": {"model": "models/runtime/architecture/first_court_exterior.glb?v=bce89713fd1f", "modelVariant": "ArrivalYard", "collidable": false},
-        "lookoutFacing": {"model": "models/runtime/architecture/first_court_exterior.glb?v=bce89713fd1f", "modelVariant": "LookoutFacing", "collidable": false},
+        "courtRanges": {"model": "models/runtime/architecture/first_court_exterior.glb?v=68b6c79d46b2", "modelVariant": "CourtRanges", "collidable": false},
+        "courtTower": {"model": "models/runtime/architecture/first_court_exterior.glb?v=68b6c79d46b2", "modelVariant": "CourtTower", "collidable": false},
+        "cloisterFacing": {"model": "models/runtime/architecture/first_court_exterior.glb?v=68b6c79d46b2", "modelVariant": "CloisterFacing", "collidable": false},
+        "arrivalYard": {"model": "models/runtime/architecture/first_court_exterior.glb?v=68b6c79d46b2", "modelVariant": "ArrivalYard", "collidable": false},
+        "lookoutFacing": {"model": "models/runtime/architecture/first_court_exterior.glb?v=68b6c79d46b2", "modelVariant": "LookoutFacing", "collidable": false},
         "studentChair": {"model": "models/runtime/lfc_student_chair.glb", "rotationOffset": -180},
         "studentDesk": {"model": "models/runtime/first-court/lfc_student_desk.glb"},
         "woodenDisplayShelves": {"model": "models/runtime/first-court/lfc_wooden_display_shelves.glb"},
-        "gatehouseJoints": {"model": "models/runtime/architecture/first_court_joints.glb?v=ede1f4945be4", "modelVariant": "GatehouseJoints", "collidable": false},
-        "cloisterJoints": {"model": "models/runtime/architecture/first_court_joints.glb?v=ede1f4945be4", "modelVariant": "CloisterJoints", "collidable": false},
-        "eastRangeJoints": {"model": "models/runtime/architecture/first_court_joints.glb?v=ede1f4945be4", "modelVariant": "EastRangeJoints", "collidable": false},
+        "gatehouseJoints": {"model": "models/runtime/architecture/first_court_joints.glb?v=95680bdbadd1", "modelVariant": "GatehouseJoints", "collidable": false},
+        "cloisterJoints": {"model": "models/runtime/architecture/first_court_joints.glb?v=95680bdbadd1", "modelVariant": "CloisterJoints", "collidable": false},
+        "eastRangeJoints": {"model": "models/runtime/architecture/first_court_joints.glb?v=95680bdbadd1", "modelVariant": "EastRangeJoints", "collidable": false},
         "teacherDesk": {"model": "models/runtime/first-court/lfc_teacher_desk.glb"},
         "standingChalkboard": {"model": "models/runtime/first-court/lfc_standing_chalkboard.glb"},
         "readingChair": {"model": "models/runtime/first-court/lfc_green_hallway_chair.glb"},
@@ -125,6 +125,10 @@
         "ironLantern": {"model": "models/runtime/architecture/iron_lantern.glb", "collidable": false}
     },
     "doorProfiles": {"pointedOak": {"width": 1.8, "openingBounds": {"width": 1.8, "depth": 0.802, "height": 1.65}, "rise": [0, 0.115, 0.211, 0.293, 0.368, 0.434, 0.493, 0.548, 0.6, 0.548, 0.493, 0.434, 0.368, 0.293, 0.211, 0.115, 0]}},
+    "doorways": [
+        [{"areaId": "east-range", "x": 33.847, "y": 1.44, "z": 41.3, "normalX": -1, "normalZ": 0, "width": 1.48, "height": 2.6, "spring": 2.12, "view": [33.5, 39.0, 33.65, 42.75, -0.1, 3.8]}, {"areaId": "great-hall", "x": 56.68, "y": 3.05, "z": 27.008, "normalX": 0, "normalZ": -1, "width": 1.48, "height": 2.6, "spring": 2.12, "view": [52, 76, 26.8, 44.5, 0, 7.1]}],
+        [{"areaId": "upper-schools", "x": 56.65, "y": 0, "z": 85.858, "normalX": 0, "normalZ": -1, "width": 1.55, "height": 2.25, "view": [48, 61.5, 85.6, 97, -0.1, 2.7]}, {"areaId": "great-hall", "x": 75.991, "y": 3.78, "z": 39.8, "normalX": 1, "normalZ": 0, "width": 1.55, "height": 2.25, "view": [52, 76.1, 27, 44.5, 0, 7.1]}]
+    ],
     "connections": [
         {"from": "gatehouse", "to": "west-cloister", "aperture": {"axis": "x", "plane": -6, "min": 1, "max": 3, "floor": 0, "ceiling": 3.4},
             "approachFrom": [-23, -5, -16, 7], "approachTo": [-7, 5.5, 0, 27]},
@@ -331,7 +335,7 @@
                     {"name": "Porter on duty", "x": -25.37, "y": 1.7, "z": -6.795, "rotationY": 0, "width": 1.21, "height": 0.38, "style": "oak", "lines": ["PLEASE WAIT HERE"]},
                     {"name": "Copywork and recitation", "x": -12.1, "y": 1.76, "z": 19.794, "rotationY": 180, "width": 1.13, "height": 0.57, "notices": [["Copywork", "Fair copy by Friday"], ["Recitation", "Read from the lectern"]]},
                     {"name": "Collection hours", "x": -23.26, "y": 1.85, "z": 0.79, "rotationY": 180, "width": 1.5, "height": 0.64, "style": "oak", "lines": ["COLLECTIONS", "Parcels before morning class"]},
-                    {"name": "Reception directions", "x": -14.15, "y": 2.57, "z": 3.77, "rotationY": 180, "width": 3.8, "height": 0.95, "style": "oak", "lines": ["SCHOLARS’ PASSAGE  →", "←  WEST CLOISTER", "LIBRARY COURT VIA EAST RANGE"]},
+                    {"name": "Reception directions", "x": -14.15, "y": 2.55, "z": 3.77, "rotationY": 180, "width": 3.8, "height": 1.52, "style": "oak", "lines": ["THE COLLEGE · DIRECTIONS", "COURT SCHOOLS · C-001–C-105 ←", "SCIENCES · S-001–S-201 ←", "LIBRARY & COLLECTIONS · L-001–L-005 ←", "HUMANITIES · H-001–H-003 VIA LIBRARY COURT", "GREAT HALL VIA WEST WALK"], "secondaryFrom": 4},
                     {"name": "West cloister fingerboard", "x": -7.7, "y": 1.95, "z": 3.77, "rotationY": 180, "width": 2.7, "height": 0.76, "style": "oak", "lines": ["←  WEST CLOISTER"], "roomRange": ["cloakroom", "map-store"]},
                     {"name": "Scholars passage head", "x": -19.8, "y": 3.56, "z": 3.78, "rotationY": 180, "width": 2.1, "height": 0.45, "style": "oak", "lines": ["SCHOLARS’ PASSAGE"]},
                     {"name": "Lodge name", "x": -21.79, "y": 2.14, "z": -1.2, "rotationY": 90, "width": 1.45, "height": 0.35, "style": "oak", "lines": ["PORTER’S LODGE"]},
@@ -393,16 +397,16 @@
                 ],
                 "surfaceFinishes": {"flags": {"asset": "flagstoneThreshold", "tileWidth": 3.15, "tileHeight": 3.15}, "boards": {"asset": "wornOak", "tileWidth": 1.45, "tileHeight": 3.8}},
                 "rooms": [
-                    {"id": "porters-lodge", "number": "12", "kind": "lodge", "sign": {"x": -21.79, "y": 1.72, "z": -1.2, "width": 1.05, "height": 0.39, "style": "brass", "rotationY": 90}},
-                    {"id": "bursar", "number": "13", "kind": "office", "sign": {"x": -21.06, "y": 1.72, "z": 11.77, "width": 1.05, "height": 0.39, "style": "brass", "rotationY": 90}},
+                    {"id": "porters-lodge", "number": "G-001", "kind": "lodge", "sign": {"x": -21.79, "y": 1.72, "z": -1.2, "width": 1.05, "height": 0.39, "style": "brass", "rotationY": 90}},
+                    {"id": "bursar", "number": "G-002", "kind": "office", "sign": {"x": -21.06, "y": 1.72, "z": 11.77, "width": 1.05, "height": 0.39, "style": "brass", "rotationY": 90}},
                     {
                         "id": "GH-G-02",
-                        "number": "14",
+                        "number": "G-003", "destinationLabel": "G-003 · Schoolroom",
                         "kind": "classroom",
                         "sign": {"x": -18.54, "y": 1.72, "z": 14.32, "width": 1.05, "height": 0.39, "style": "brass", "rotationY": -90},
                         "bounds": {"x": -14.8, "y": 0, "z": 16, "width": 6.3, "depth": 7.1, "height": 3.8}
                     },
-                    {"id": "reading-room", "number": "15", "kind": "reading", "sign": {"x": -14.26, "y": 1.72, "z": 33.85, "width": 1.05, "height": 0.39, "style": "brass", "rotationY": 90}}
+                    {"id": "reading-room", "number": "G-004", "kind": "reading", "sign": {"x": -14.26, "y": 1.72, "z": 33.85, "width": 1.05, "height": 0.39, "style": "brass", "rotationY": 90}}
                 ]
             }
         },
@@ -500,7 +504,7 @@
                     {"name": "Cloakroom bench", "type": "bench", "x": -2.35, "y": 0, "z": 25.25, "rotationY": 0}
                 ],
                 "signs": [
-                    {"name": "Reception approach stair board","x": 4.8,"y": 2.9,"z": 1.62,"rotationY": -90,"width": 1.41,"height": 0.39,"style": "oak","lines": ["COURT RANGE STAIR ↑"]},
+                    {"name": "Reception approach stair board", "x": 4.8, "y": 2.94, "z": 1.62, "rotationY": -90, "width": 2.2, "height": 0.65, "style": "oak", "lines": ["COURT SCHOOLS · FIRST FLOOR ↑", "C-101–C-105", "OTHER FIRST FLOORS ARE ELSEWHERE"], "secondaryFrom": 2},
                     {"name": "Courtyard gate date plaque", "x": 24.771, "y": 3.065, "z": 17, "rotationY": -90, "width": 0.59, "height": 0.27, "style": "brass", "lines": ["1674"]},
                     {"name": "Cloakroom house pegs", "x": -4.302, "y": 2.62, "z": 23.0, "rotationY": 90, "width": 1.48, "height": 0.39, "style": "oak", "lines": ["HOUSE PEGS", "Leave wet coats here"]},
                     {"name": "Cloister foundation plaque", "x": 0.202, "y": 1.72, "z": 27.5, "rotationY": 90, "width": 0.92, "height": 0.31, "style": "brass", "lines": ["FOUNDATION WALK"]},
@@ -527,7 +531,7 @@
                     }
                 ],
                 "surfaceFinishes": {"flags": {"asset": "flagstoneThreshold", "tileWidth": 3.15, "tileHeight": 3.15}},
-                "rooms": [{"id": "cloakroom", "number": "24", "kind": "cloakroom", "sign": {"x": 0.22, "y": 1.72, "z": 21.17, "width": 1.05, "height": 0.39, "style": "brass", "rotationY": 90}}]
+                "rooms": [{"id": "cloakroom", "number": "G-005", "kind": "cloakroom", "sign": {"x": 0.22, "y": 1.72, "z": 21.17, "width": 1.05, "height": 0.39, "style": "brass", "rotationY": 90}}]
             }
         },
         {
@@ -934,15 +938,10 @@
                     {"name": "Gallery stair tread 6", "x": 35.5, "y": -0.25, "z": 39.76, "width": 3, "height": 1.33, "depth": 0.32, "surfaceColor": "#c9b9a1", "surfaceFinish": "flags"},
                     {"name": "Gallery stair tread 7", "x": 35.5, "y": -0.25, "z": 40.08, "width": 3, "height": 1.51, "depth": 0.32, "surfaceColor": "#c9b9a1", "surfaceFinish": "flags"},
                     {"name": "Gallery stair tread 8", "x": 35.5, "y": -0.25, "z": 40.4, "width": 3, "height": 1.69, "depth": 0.32, "surfaceColor": "#c9b9a1", "surfaceFinish": "flags"},
-                    {"name": "Gallery lookout landing", "x": 35.5, "y": -0.25, "z": 41.655, "width": 3, "height": 1.69, "depth": 2.19, "surfaceColor": "#c9b9a1", "surfaceFinish": "flags"},
+                    {"name": "Gallery lookout landing", "x": 35.53, "y": -0.25, "z": 41.655, "width": 2.94, "height": 1.69, "depth": 2.19, "surfaceColor": "#c9b9a1", "surfaceFinish": "flags"},
                     {"name": "Stair east wall", "x": 37.0, "y": 0, "z": 40.375, "width": 0.36, "height": 7.6, "depth": 4.75, "surfaceColor": "#eadfc8"},
                     {"name": "Stair north wall", "x": 35.5, "y": 0, "z": 42.75, "width": 3, "height": 7.6, "depth": 0.36, "surfaceColor": "#eadfc8"},
-                    {"name": "Lookout sill", "x": 33.955, "y": 0, "z": 40.375, "width": 0.21, "height": 2.4, "depth": 4.75, "surfaceColor": "#c9b9a1"},
-                    {"name": "Lookout north reveal", "x": 33.955, "y": 2.4, "z": 42.555, "width": 0.21, "height": 5.2, "depth": 0.39, "surfaceColor": "#c9b9a1"},
-                    {"name": "Lookout south reveal", "x": 33.955, "y": 2.4, "z": 38.14, "width": 0.21, "height": 5.2, "depth": 0.28, "surfaceColor": "#c9b9a1"},
-                    {"name": "Lookout header", "x": 33.955, "y": 6.35, "z": 40.32, "width": 0.21, "height": 1.25, "depth": 4.08, "surfaceColor": "#c9b9a1"},
-                    {"name": "Lookout glazing", "x": 33.98, "y": 2.4, "z": 40.32, "width": 0.04, "height": 3.95, "depth": 4.08, "surfaceColor": "#b4c5c4", "opacity": 0.11},
-                    {"name": "Lookout glazing mullion", "x": 33.98, "y": 2.4, "z": 40.32, "width": 0.12, "height": 3.95, "depth": 0.09, "surfaceColor": "#bc9d73"},
+                    {"name": "Lookout balcony portal", "x": 33.955, "y": 0, "z": 40.375, "width": 0.21, "height": 7.6, "depth": 4.75, "surfaceFinish": "ashlar", "archSpring": 3.56, "windowOpening": {"axis": "x", "center": 41.3, "width": 1.48, "bottom": 1.44, "height": 2.6}},
                     {"name": "Upper gallery floor", "x": 36.625, "y": 4.9, "z": 40.4, "width": 0.75, "height": 0.22, "depth": 4.2, "surfaceColor": "#75503a"},
                     {"name": "Upper gallery handrail", "x": 36.23, "y": 6.04, "z": 40.385, "width": 0.16, "height": 0.12, "depth": 4.13, "surfaceColor": "#75503a"},
                     {"name": "Upper gallery baluster 1", "x": 36.23, "y": 5.12, "z": 38.32, "width": 0.12, "height": 0.92, "depth": 0.09, "surfaceColor": "#75503a"},
@@ -1188,7 +1187,8 @@
                     {"name": "Seminar Room title", "x": 46.85, "y": 10.48, "z": 20.24, "rotationY": 90, "width": 1.15, "height": 0.38, "style": "oak", "lines": ["SEMINAR ROOM"]},
                     {"name": "Survey Room title", "x": 46.85, "y": 10.48, "z": 27.54, "rotationY": 90, "width": 1.15, "height": 0.38, "style": "oak", "lines": ["SURVEY ROOM"]},
                     {"name": "High Teaching Wing entrance", "x": 41.78, "y": 11.13, "z": 35, "rotationY": -90, "width": 1.88, "height": 0.22, "style": "oak", "lines": ["HIGH TEACHING WING"]},
-                    {"name": "High Teaching upper stair head", "x": 46.85, "y": 11.13, "z": 15.3, "rotationY": 90, "width": 2, "height": 0.22, "style": "oak", "lines": ["↓ EAST COURT · RECEPTION"]},
+                    {"name": "High Teaching upper stair head", "x": 46.94, "y": 11.25, "z": 15.3, "rotationY": 90, "width": 2.55, "height": 0.46, "style": "oak", "lines": ["EAST COURT · RECEPTION ↓", "THIS STAIR GOES DOWN", "NOT TO UPPER SCHOOLS"], "hangY": 11.53, "secondaryFrom": 1},
+                    {"name": "Notice to new pupils", "x": 46.43, "y": 11.25, "z": 15.3, "rotationY": -90, "width": 2.55, "height": 0.46, "style": "oak", "secondaryFrom": 1, "lines": ["NOTICE TO NEW PUPILS", "ALL ROOMS ARE NUMBERED CORRECTLY", "THE ROUTES ARE NOT NECESSARILY SHORT", "SEE OTHER SIDE FOR FURTHER INSTRUCTIONS"]},
                     {"name": "High Teaching lower stair entrance", "x": 33.78, "y": 4.76, "z": 17.67, "rotationY": -90, "width": 1.95, "height": 0.38, "style": "oak", "lines": ["← HIGH TEACHING WING"]},
                     {"name": "High Teaching cross gallery", "x": 46.88, "y": 11.04, "z": 22.7, "rotationY": 90, "width": 1.9, "height": 0.38, "style": "oak", "lines": ["WEST WINDOW GALLERY"]},
                     {"name": "Translation", "x": 41.02, "y": 6.94, "z": 37.792, "rotationY": 180, "width": 1.49, "height": 0.39, "style": "oak", "lines": ["TRANSLATION"]},
@@ -1203,18 +1203,19 @@
                     {"name": "East Court F Room 119 title","x": 30.555,"y": 4.779999999999999,"z": 17.38,"rotationY": 90,"width": 1.13,"height": 0.3,"style": "oak","lines": ["HISTORY STUDIES"]},
                     {"name": "East Court F Room 120 title","x": 30.555,"y": 4.779999999999999,"z": 26.419999999999998,"rotationY": 90,"width": 1.13,"height": 0.3,"style": "oak","lines": ["NATURAL HISTORY"]},
                     {"name": "Court upper route sign","x": 30.55,"y": 6.83,"z": 34.74,"rotationY": 90,"width": 1.54,"height": 0.42,"style": "oak","lines": ["← COURT RANGES"]},
-                    {"name": "First floor directions", "x": 34.9, "y": 6.78, "z": 37.786, "rotationY": 180, "width": 2.28, "height": 0.39, "style": "oak", "lines": ["FIRST FLOOR · ROOM 125"]},
+                    {"name": "First floor directions", "x": 34.9, "y": 6.78, "z": 37.786, "rotationY": 180, "width": 2.28, "height": 0.39, "style": "oak", "lines": ["FIRST FLOOR · S-101"]},
                     {"name": "Natural Philosophy", "x": 41.02, "y": 10.68, "z": 37.792, "rotationY": 180, "width": 1.49, "height": 0.39, "style": "oak", "lines": ["NATURAL PHILOSOPHY"]},
-                    {"name": "Second floor directions", "x": 34.9, "y": 10.52, "z": 37.786, "rotationY": 180, "width": 2.28, "height": 0.39, "style": "oak", "lines": ["SECOND FLOOR · ROOM 225"]},
+                    {"name": "Second floor directions", "x": 34.9, "y": 10.52, "z": 37.786, "rotationY": 180, "width": 2.28, "height": 0.39, "style": "oak", "lines": ["SECOND FLOOR · S-201"]},
                     {"name": "Public stair wayfinding from Mathematics", "x": 26.55, "y": 2.31, "z": 32.21, "rotationY": 0, "width": 2.05, "height": 0.42, "style": "oak", "lines": ["PUBLIC EAST STAIR →"]},
-                    {"name": "Public stair entrance directions", "x": 34.8, "y": 2.03, "z": 34.67, "rotationY": 0, "width": 2.05, "height": 0.42, "style": "oak", "lines": ["← PUBLIC EAST STAIR"]},
+                    {"name": "Public stair entrance directions", "x": 34.8, "y": 2.46, "z": 34.67, "rotationY": 0, "width": 3.05, "height": 0.94, "style": "oak", "lines": ["PUBLIC EAST STAIR ←", "S-101 · FIRST FLOOR", "S-201 · SECOND FLOOR", "OTHER STAIRS MAY NOT SERVE BOTH"], "secondaryFrom": 3},
                     {"name": "East Range lessons", "x": 31.28, "y": 1.91, "z": 37.794, "rotationY": 180, "width": 1.46, "height": 0.77, "notices": [["Mathematics", "Sets of problems"], ["Drawing", "Bring ruled paper"]]},
                     {"name": "Geometry exercises", "x": 28.45, "y": 1.72, "z": 45.775, "rotationY": 180, "width": 1.25, "height": 0.61, "notices": [["Book I", "Propositions 1–5"], ["For Thursday", "Set out the construction"]]},
                     {"name": "Teaching range directions", "x": 12.2, "y": 2.1, "z": 37.795, "rotationY": 180, "width": 1.24, "height": 0.54, "style": "oak", "lines": ["EAST RANGE", "←  Teaching rooms"]},
                     {"name": "Teaching board", "x": 26, "y": 3.05, "z": 45.785, "rotationY": 180, "width": 2.44, "height": 0.60, "style": "oak", "lines": ["MATHEMATICS"]},
                     {"name": "Map store notice", "x": 41.2, "y": 2.13, "z": 37.78, "rotationY": 180, "width": 1.18, "height": 0.4, "style": "oak", "lines": ["MAP STORE", "Staff only"]},
-                    {"name": "Library Court fingerboard", "x": 37.78, "y": 2.58, "z": 37.79, "rotationY": 180, "width": 1.19, "height": 0.46, "style": "oak", "lines": ["← LIBRARY COURT", "Rooms 31–45"]},
-                    {"name": "Vestibule directions", "x": 18, "y": 2.18, "z": 32.21, "rotationY": 0, "width": 2.8, "height": 0.55, "style": "oak", "lines": ["←  CLOISTER     EAST RANGE  →"]},
+                    {"name": "Library Court fingerboard", "x": 37.78, "y": 2.58, "z": 37.79, "rotationY": 180, "width": 1.19, "height": 0.46, "style": "oak", "lines": ["← LIBRARY COURT", "L & H ROOMS"]},
+                    {"name": "Lookout stair balcony directions", "x": 36.794, "y": 2.90, "z": 39.38, "rotationY": -90, "width": 2.04, "height": 0.38, "style": "oak", "lines": ["Great Hall Balcony →"]},
+                    {"name": "Vestibule directions", "x": 18, "y": 2.42, "z": 32.21, "rotationY": 0, "width": 3.65, "height": 1.01, "style": "oak", "lines": ["FIRST COURT · CLOISTER ←", "SCIENCES · S-001–S-201 →", "LIBRARY COURT · L-001–L-005 →", "THESE ARE NOT ALL THE SAME RIGHT TURN"], "secondaryFrom": 3},
                     {"name": "Scholars return", "x": 18, "y": 3.75, "z": 37.79, "rotationY": 180, "width": 2.2, "height": 0.38, "style": "oak", "lines": ["SCHOLARS’ PASSAGE"]}
                 ],
                 "doors": [
@@ -1252,29 +1253,29 @@
                 ],
                 "surfaceFinishes": {"ashlar": {"asset": "courtRanges", "materialName": "Weathered honey limestone", "tileWidth": 2.45, "tileHeight": 2.45}, "boards": {"asset": "wornOak", "tileWidth": 1.45, "tileHeight": 3.8}, "flags": {"asset": "flagstoneThreshold", "tileWidth": 3.15, "tileHeight": 3.15}},
                 "rooms": [
-                    {"id": "HT-S-226", "number": "226", "kind": "classroom", "bounds": {"x": 40.99, "y": 8.6, "z": 9.445, "width": 10.84, "depth": 8.77, "height": 2.75}, "sign": {"x": 46.85, "y": 10.04, "z": 10.940000000000001, "rotationY": 90, "width": 0.86, "height": 0.28, "style": "brass"}},
-                    {"id": "HT-S-227", "number": "227", "kind": "classroom", "bounds": {"x": 40.99, "y": 8.6, "z": 19.06, "width": 10.84, "depth": 4.58, "height": 2.75}, "sign": {"x": 46.85, "y": 10.04, "z": 20.24, "rotationY": 90, "width": 0.86, "height": 0.28, "style": "brass"}},
-                    {"id": "HT-S-228", "number": "228", "kind": "classroom", "bounds": {"x": 40.99, "y": 8.6, "z": 26.145, "width": 10.84, "depth": 4.19, "height": 2.75}, "sign": {"x": 46.85, "y": 10.04, "z": 27.54, "rotationY": 90, "width": 0.86, "height": 0.28, "style": "brass"}},
-                    {"id": "SC-G-01","number": "16","kind": "classroom","bounds": {"x": 14.675,"y": 0,"z": 0.68,"width": 4.57,"depth": 4.28,"height": 2.54},"sign": {"x": 15.59,"y": 1.45,"z": -1.845,"rotationY": 180,"width": 0.86,"height": 0.28,"style": "brass"}},
-                    {"id": "SC-G-02","number": "17","kind": "classroom","bounds": {"x": 21.0,"y": 0,"z": 0.68,"width": 7.320000000000003,"depth": 4.28,"height": 2.54},"sign": {"x": 22.34,"y": 1.45,"z": -1.845,"rotationY": 180,"width": 0.86,"height": 0.28,"style": "brass"}},
-                    {"id": "EC-G-01","number": "18","kind": "classroom","bounds": {"x": 27.67,"y": 0,"z": 7.05,"width": 5,"depth": 7.36,"height": 2.54},"sign": {"x": 30.555,"y": 1.45,"z": 8.43,"rotationY": 90,"width": 0.86,"height": 0.28,"style": "brass"}},
-                    {"id": "EC-G-02","number": "19","kind": "classroom","bounds": {"x": 27.67,"y": 0,"z": 16.0,"width": 5,"depth": 9.779999999999998,"height": 2.54},"sign": {"x": 30.555,"y": 1.45,"z": 17.38,"rotationY": 90,"width": 0.86,"height": 0.28,"style": "brass"}},
-                    {"id": "EC-G-03","number": "20","kind": "classroom","bounds": {"x": 27.67,"y": 0,"z": 25.04,"width": 5,"depth": 7.540000000000002,"height": 2.54},"sign": {"x": 30.555,"y": 1.45,"z": 26.419999999999998,"rotationY": 90,"width": 0.86,"height": 0.28,"style": "brass"}},
-                    {"id": "SC-F-01","number": "116","kind": "classroom","bounds": {"x": 14.675,"y": 2.9,"z": 0.68,"width": 4.57,"depth": 4.28,"height": 2.54},"sign": {"x": 15.59,"y": 4.35,"z": -1.845,"rotationY": 180,"width": 0.86,"height": 0.28,"style": "brass"}},
-                    {"id": "SC-F-02","number": "117","kind": "classroom","bounds": {"x": 21.0,"y": 2.9,"z": 0.68,"width": 7.320000000000003,"depth": 4.28,"height": 2.54},"sign": {"x": 22.34,"y": 4.35,"z": -1.845,"rotationY": 180,"width": 0.86,"height": 0.28,"style": "brass"}},
-                    {"id": "EC-F-01","number": "118","kind": "classroom","bounds": {"x": 27.67,"y": 2.9,"z": 7.05,"width": 5,"depth": 7.36,"height": 2.54},"sign": {"x": 30.555,"y": 4.35,"z": 8.43,"rotationY": 90,"width": 0.86,"height": 0.28,"style": "brass"}},
-                    {"id": "EC-F-02","number": "119","kind": "classroom","bounds": {"x": 27.67,"y": 2.9,"z": 16.0,"width": 5,"depth": 9.779999999999998,"height": 2.54},"sign": {"x": 30.555,"y": 4.35,"z": 17.38,"rotationY": 90,"width": 0.86,"height": 0.28,"style": "brass"}},
-                    {"id": "EC-F-03","number": "120","kind": "classroom","bounds": {"x": 27.67,"y": 2.9,"z": 25.04,"width": 5,"depth": 7.540000000000002,"height": 2.54},"sign": {"x": 30.555,"y": 4.35,"z": 26.419999999999998,"rotationY": 90,"width": 0.86,"height": 0.28,"style": "brass"}},
-                    {"id": "ER-F-01", "number": "125", "kind": "classroom", "sign": {"x": 41.02, "y": 6.36, "z": 37.792, "rotationY": 180, "width": 0.94, "height": 0.31, "style": "brass"}, "bounds": {"x": 39.75, "y": 4.86, "z": 40.7, "width": 4.14, "depth": 5.06, "height": 2.88}},
-                    {"id": "ER-S-01", "number": "225", "kind": "classroom", "sign": {"x": 41.02, "y": 10.1, "z": 37.792, "rotationY": 180, "width": 0.94, "height": 0.31, "style": "brass"}, "bounds": {"x": 39.75, "y": 8.6, "z": 40.7, "width": 4.14, "depth": 5.06, "height": 2.88}},
+                    {"id": "HT-S-226", "number": "A-201", "kind": "classroom", "bounds": {"x": 40.99, "y": 8.6, "z": 9.445, "width": 10.84, "depth": 8.77, "height": 2.75}, "sign": {"x": 46.85, "y": 10.04, "z": 10.940000000000001, "rotationY": 90, "width": 0.86, "height": 0.28, "style": "brass"}},
+                    {"id": "HT-S-227", "number": "A-202", "kind": "classroom", "bounds": {"x": 40.99, "y": 8.6, "z": 19.06, "width": 10.84, "depth": 4.58, "height": 2.75}, "sign": {"x": 46.85, "y": 10.04, "z": 20.24, "rotationY": 90, "width": 0.86, "height": 0.28, "style": "brass"}},
+                    {"id": "HT-S-228", "number": "A-203", "kind": "classroom", "bounds": {"x": 40.99, "y": 8.6, "z": 26.145, "width": 10.84, "depth": 4.19, "height": 2.75}, "sign": {"x": 46.85, "y": 10.04, "z": 27.54, "rotationY": 90, "width": 0.86, "height": 0.28, "style": "brass"}},
+                    {"id": "SC-G-01","number": "C-001","kind": "classroom","bounds": {"x": 14.675,"y": 0,"z": 0.68,"width": 4.57,"depth": 4.28,"height": 2.54},"sign": {"x": 15.59,"y": 1.45,"z": -1.845,"rotationY": 180,"width": 0.86,"height": 0.28,"style": "brass"}},
+                    {"id": "SC-G-02","number": "C-002","kind": "classroom","bounds": {"x": 21.0,"y": 0,"z": 0.68,"width": 7.320000000000003,"depth": 4.28,"height": 2.54},"sign": {"x": 22.34,"y": 1.45,"z": -1.845,"rotationY": 180,"width": 0.86,"height": 0.28,"style": "brass"}},
+                    {"id": "EC-G-01","number": "C-003","kind": "classroom","bounds": {"x": 27.67,"y": 0,"z": 7.05,"width": 5,"depth": 7.36,"height": 2.54},"sign": {"x": 30.555,"y": 1.45,"z": 8.43,"rotationY": 90,"width": 0.86,"height": 0.28,"style": "brass"}},
+                    {"id": "EC-G-02","number": "C-004","kind": "classroom","bounds": {"x": 27.67,"y": 0,"z": 16.0,"width": 5,"depth": 9.779999999999998,"height": 2.54},"sign": {"x": 30.555,"y": 1.45,"z": 17.38,"rotationY": 90,"width": 0.86,"height": 0.28,"style": "brass"}},
+                    {"id": "EC-G-03","number": "C-005","kind": "classroom","bounds": {"x": 27.67,"y": 0,"z": 25.04,"width": 5,"depth": 7.540000000000002,"height": 2.54},"sign": {"x": 30.555,"y": 1.45,"z": 26.419999999999998,"rotationY": 90,"width": 0.86,"height": 0.28,"style": "brass"}},
+                    {"id": "SC-F-01","number": "C-101","kind": "classroom","bounds": {"x": 14.675,"y": 2.9,"z": 0.68,"width": 4.57,"depth": 4.28,"height": 2.54},"sign": {"x": 15.59,"y": 4.35,"z": -1.845,"rotationY": 180,"width": 0.86,"height": 0.28,"style": "brass"}},
+                    {"id": "SC-F-02","number": "C-102","kind": "classroom","bounds": {"x": 21.0,"y": 2.9,"z": 0.68,"width": 7.320000000000003,"depth": 4.28,"height": 2.54},"sign": {"x": 22.34,"y": 4.35,"z": -1.845,"rotationY": 180,"width": 0.86,"height": 0.28,"style": "brass"}},
+                    {"id": "EC-F-01","number": "C-103","kind": "classroom","bounds": {"x": 27.67,"y": 2.9,"z": 7.05,"width": 5,"depth": 7.36,"height": 2.54},"sign": {"x": 30.555,"y": 4.35,"z": 8.43,"rotationY": 90,"width": 0.86,"height": 0.28,"style": "brass"}},
+                    {"id": "EC-F-02","number": "C-104","kind": "classroom","bounds": {"x": 27.67,"y": 2.9,"z": 16.0,"width": 5,"depth": 9.779999999999998,"height": 2.54},"sign": {"x": 30.555,"y": 4.35,"z": 17.38,"rotationY": 90,"width": 0.86,"height": 0.28,"style": "brass"}},
+                    {"id": "EC-F-03","number": "C-105","kind": "classroom","bounds": {"x": 27.67,"y": 2.9,"z": 25.04,"width": 5,"depth": 7.540000000000002,"height": 2.54},"sign": {"x": 30.555,"y": 4.35,"z": 26.419999999999998,"rotationY": 90,"width": 0.86,"height": 0.28,"style": "brass"}},
+                    {"id": "ER-F-01", "number": "S-101", "kind": "classroom", "sign": {"x": 41.02, "y": 6.36, "z": 37.792, "rotationY": 180, "width": 0.94, "height": 0.31, "style": "brass"}, "bounds": {"x": 39.75, "y": 4.86, "z": 40.7, "width": 4.14, "depth": 5.06, "height": 2.88}},
+                    {"id": "ER-S-01", "number": "S-201", "kind": "classroom", "sign": {"x": 41.02, "y": 10.1, "z": 37.792, "rotationY": 180, "width": 0.94, "height": 0.31, "style": "brass"}, "bounds": {"x": 39.75, "y": 8.6, "z": 40.7, "width": 4.14, "depth": 5.06, "height": 2.88}},
                     {
                         "id": "ER-G-01",
                         "bounds": {"x": 26, "y": 0, "z": 42, "width": 7.0, "depth": 7, "height": 3.8},
                         "sign": {"x": 24.16, "y": 1.7, "z": 37.79, "rotationY": 180, "width": 1.45, "height": 0.43, "style": "brass"},
-                        "number": "25",
+                        "number": "S-001", "destinationLabel": "S-001 · Mathematics",
                         "kind": "classroom"
                     },
-                    {"id": "map-store", "number": "26", "kind": "store", "sign": {"x": 41.2, "y": 1.72, "z": 37.78, "width": 1.05, "height": 0.39, "style": "brass", "rotationY": 180}}
+                    {"id": "map-store", "number": "S-002", "kind": "store", "sign": {"x": 41.2, "y": 1.72, "z": 37.78, "width": 1.05, "height": 0.39, "style": "brass", "rotationY": 180}}
                 ]
             }
         },
@@ -1404,27 +1405,27 @@
                 ],
                 "surfaceFinishes": {"flags": {"asset": "flagstoneThreshold", "tileWidth": 3.15, "tileHeight": 3.15}, "boards": {"asset": "wornOak", "tileWidth": 1.45, "tileHeight": 3.8}, "ashlar": {"asset": "libraryCourtLibraryGallery", "materialName": "Dressed limestone", "tileWidth": 1.64, "tileHeight": 1.13}, "stone": {"asset": "libraryCourtLibraryGallery", "materialName": "Reused court limestone", "tileWidth": 1.8, "tileHeight": 1.36}},
                 "rooms": [
-                    {"id": "book-office", "number": "31", "kind": "office", "sign": {"x": 46.705, "y": 1.53, "z": 46.94, "rotationY": 90, "width": 1, "height": 0.34, "style": "brass"}, "bounds": {"x": 44.05, "y": 0, "z": 45.0, "width": 4.5, "depth": 3.4000000000000057, "height": 3.45}},
-                    {"id": "catalogue-room", "number": "32", "kind": "reading", "sign": {"x": 46.705, "y": 1.53, "z": 52.56, "rotationY": 90, "width": 1, "height": 0.34, "style": "brass"}, "bounds": {"x": 44.05, "y": 0, "z": 54.5, "width": 4.5, "depth": 5.400000000000006, "height": 3.45}},
-                    {"id": "old-library", "number": "33", "kind": "reading", "sign": {"x": 46.705, "y": 1.53, "z": 60.58, "rotationY": 90, "width": 1, "height": 0.34, "style": "brass"}, "bounds": {"x": 42.55, "y": 0, "z": 63.5, "width": 7.5, "depth": 9.400000000000006, "height": 5.7}}
+                    {"id": "book-office", "number": "L-001", "kind": "office", "sign": {"x": 46.705, "y": 1.53, "z": 46.94, "rotationY": 90, "width": 1, "height": 0.34, "style": "brass"}, "bounds": {"x": 44.05, "y": 0, "z": 45.0, "width": 4.5, "depth": 3.4000000000000057, "height": 3.45}},
+                    {"id": "catalogue-room", "number": "L-002", "kind": "reading", "sign": {"x": 46.705, "y": 1.53, "z": 52.56, "rotationY": 90, "width": 1, "height": 0.34, "style": "brass"}, "bounds": {"x": 44.05, "y": 0, "z": 54.5, "width": 4.5, "depth": 5.400000000000006, "height": 3.45}},
+                    {"id": "old-library", "number": "L-003", "kind": "reading", "sign": {"x": 46.705, "y": 1.53, "z": 60.58, "rotationY": 90, "width": 1, "height": 0.34, "style": "brass"}, "bounds": {"x": 42.55, "y": 0, "z": 63.5, "width": 7.5, "depth": 9.400000000000006, "height": 5.7}}
                 ],
                 "signs": [
                     {"name": "West Walk hall entrance", "x": 49.307, "y": 2.9, "z": 45, "rotationY": -90, "width": 1.46, "height": 0.29, "style": "oak", "lines": ["GREAT HALL"]},
                     {"name": "Library lending notice", "x": 42.7, "y": 1.73, "z": 58.706, "rotationY": 0, "width": 1.48, "height": 0.69, "notices": [["Reading hours", "Books to remain in the room"], ["Catalogue slips", "Write shelf and press number"]]},
                     {"name": "Gallery accession record", "x": 45.47, "y": 3.92, "z": 58.745, "rotationY": 0, "width": 1.24, "height": 0.51, "notices": [["Benefactors’ press", "Reference volumes"], ["Bound catalogues", "Consult at the gallery desk"]]},
                     {"name": "Library portrait plaque", "x": 38.74, "y": 2.13, "z": 64.4, "rotationY": 90, "width": 1.02, "height": 0.25, "style": "brass", "lines": ["JOHN LOCKE"]},
-                    {"name": "Lower Stores entrance sign", "x": 39.083, "y": 2.01, "z": 52.94, "rotationY": 90, "width": 0.83, "height": 0.36, "style": "oak", "lines": ["LOWER STORES"]},
+                    {"name": "Lower Stores entrance sign", "x": 39.1, "y": 2.045, "z": 52.2, "rotationY": 90, "width": 2.16, "height": 0.55, "style": "oak", "lines": ["LOWER STORES", "SERVANTS’ STAIR (VIA STORES)", "NOT THE DIRECT WAY TO THE GREAT HALL"], "secondaryFrom": 2},
                     {"name": "Carriers’ return schedule", "x": 39.069, "y": 1.53, "z": 52.75, "rotationY": 90, "width": 0.79, "height": 0.43, "style": "brass", "lines": ["RETURNS", "BEFORE EVENSONG"]},
                     {"name": "Book Office", "x": 46.705, "y": 3.02, "z": 46.94, "rotationY": 90, "width": 1.28, "height": 0.36, "style": "oak", "lines": ["BOOK OFFICE"]},
                     {"name": "Catalogue Room", "x": 46.705, "y": 2.14, "z": 52.56, "rotationY": 90, "width": 1.45, "height": 0.36, "style": "oak", "lines": ["CATALOGUE ROOM"]},
                     {"name": "Old Library", "x": 46.705, "y": 2.31, "z": 59.88, "rotationY": 90, "width": 1.28, "height": 0.32, "style": "oak", "lines": ["OLD LIBRARY"]},
-                    {"name": "Library Court entry turn sign", "x": 49.29, "y": 2.3, "z": 35, "rotationY": -90, "width": 2.2, "height": 0.49, "style": "oak", "lines": ["LIBRARY COURT →"]},
+                    {"name": "Library Court entry turn sign", "x": 49.29, "y": 2.46, "z": 35, "rotationY": -90, "width": 2.66, "height": 0.96, "style": "oak", "lines": ["LIBRARY COURT →", "NORTH SCHOOLS · H-001–H-003", "GREAT HALL · FOLLOW THE WEST WALK", "YOU HAVE NOT YET REACHED LIBRARY COURT"], "secondaryFrom": 2},
                     {"name": "Book-carriers’ direction", "x": 46.708, "y": 3.04, "z": 49.4, "rotationY": 90, "width": 2.1, "height": 0.43, "style": "oak", "lines": ["NORTH SCHOOLS", "VIA BOOK-CARRIERS’ ENTRANCE ↑"]},
-                    {"name": "Carriers’ library entrance", "x": 40.929, "y": 1.98, "z": 56.25, "rotationY": -90, "width": 1.48, "height": 0.34, "style": "oak", "lines": ["OLD LIBRARY · 33"]},
+                    {"name": "Carriers’ library entrance", "x": 40.929, "y": 1.98, "z": 56.25, "rotationY": -90, "width": 1.48, "height": 0.34, "style": "oak", "lines": ["OLD LIBRARY · L-003"]},
                     {"name": "Old Library exit to schools", "x": 46.294, "y": 1.72, "z": 60.15, "rotationY": -90, "width": 1.64, "height": 0.55, "style": "oak", "lines": ["NORTH SCHOOLS", "VIA COURT DOOR →"]},
                     {"name": "Carriers’ return direction", "x": 40.45, "y": 3.36, "z": 58.706, "rotationY": 0, "width": 2.6, "height": 0.58, "style": "oak", "lines": ["BOOK OFFICE & RETURNS", "VIA CATALOGUE PASSAGE ↑"]},
-                    {"name": "Book Office fork board", "x": 48, "y": 2.83, "z": 47.95, "rotationY": 180, "width": 2.3, "height": 0.95, "style": "oak", "lines": ["↑ NORTH SCHOOLS · 41–43", "↑ OLD LIBRARY · COURT DOOR", "CARRIERS’ ENTRANCE →", "← BOOK PASSAGE · 44–45"]},
-                    {"name": "Book Passage confirmation", "x": 52.66, "y": 2.25, "z": 48.91, "rotationY": 0, "width": 1.85, "height": 0.58, "style": "oak", "lines": ["BOOK PASSAGE · 44–45"]},
+                    {"name": "Book Office fork board", "x": 48, "y": 2.86, "z": 47.938, "rotationY": 180, "width": 2.52, "height": 1.2, "style": "oak", "lines": ["LIBRARY COURT · FURTHER DIRECTIONS", "HUMANITIES · H-001–H-003 ↑", "OLD LIBRARY · L-003 · VIA COURT DOOR ↑", "BOOK PASSAGE · L-004–L-005 ←", "GREAT HALL · VIA WEST WALK", "THE FORMER ENTRANCE IS STILL AN ENTRANCE"], "hangY": 3.55, "secondaryFrom": 4},
+                    {"name": "Book Passage confirmation", "x": 52.66, "y": 2.25, "z": 48.91, "rotationY": 0, "width": 1.85, "height": 0.58, "style": "oak", "lines": ["BOOK PASSAGE · L-004–L-005"]},
                     {"name": "Library Court return", "x": 48, "y": 2.83, "z": 47.994, "rotationY": 0, "width": 2.1, "height": 0.49, "style": "oak", "lines": ["↑ FIRST COURT"]},
                     {"name": "Gallery landmark", "x": 42.14, "y": 4.42, "z": 58.71, "rotationY": 0, "width": 2.32, "height": 0.49, "style": "oak", "lines": ["OLD LIBRARY GALLERY"]},
                     {"name": "Library gallery stair sign", "x": 39.95, "y": 2.16, "z": 68.3, "rotationY": 180, "width": 1.95, "height": 0.49, "style": "oak", "lines": ["PUBLIC GALLERY →"]},
@@ -1526,27 +1527,27 @@
                 ],
                 "surfaceFinishes": {"flags": {"asset": "flagstoneThreshold", "tileWidth": 3.15, "tileHeight": 3.15}, "boards": {"asset": "wornOak", "tileWidth": 1.45, "tileHeight": 3.8}, "ashlar": {"asset": "libraryCourtNorthTeaching", "materialName": "Dressed limestone", "tileWidth": 1.64, "tileHeight": 1.13}, "stone": {"asset": "libraryCourtNorthTeaching", "materialName": "Reused court limestone", "tileWidth": 1.8, "tileHeight": 1.36}, "teachingFlags": {"asset": "libraryCourtNorthTeaching", "materialName": "Dressed limestone", "tileWidth": 1.34, "tileHeight": 1.3}},
                 "rooms": [
-                    {"id": "north-history", "number": "41", "kind": "classroom", "sign": {"x": 51.9, "y": 1.53, "z": 73.295, "rotationY": 180, "width": 1, "height": 0.34, "style": "brass"}, "bounds": {"x": 50.0, "y": 0, "z": 77.5, "width": 6.459999999999994, "depth": 7.460000000000008, "height": 3.45}},
-                    {"id": "north-latin", "number": "42", "kind": "classroom", "sign": {"x": 61.205, "y": 1.53, "z": 75.15, "rotationY": 90, "width": 1, "height": 0.34, "style": "brass"}, "bounds": {"x": 57.5, "y": 0, "z": 77.5, "width": 6.459999999999994, "depth": 7.460000000000008, "height": 3.45}},
-                    {"id": "north-greek", "number": "43", "kind": "classroom", "sign": {"x": 64.795, "y": 1.53, "z": 75.15, "rotationY": -90, "width": 1, "height": 0.34, "style": "brass"}, "bounds": {"x": 68.5, "y": 0, "z": 77.5, "width": 6.460000000000008, "depth": 7.460000000000008, "height": 3.45}}
+                    {"id": "north-history", "number": "H-001", "kind": "classroom", "sign": {"x": 51.9, "y": 1.53, "z": 73.295, "rotationY": 180, "width": 1, "height": 0.34, "style": "brass"}, "bounds": {"x": 50.0, "y": 0, "z": 77.5, "width": 6.459999999999994, "depth": 7.460000000000008, "height": 3.45}},
+                    {"id": "north-latin", "number": "H-002", "destinationLabel": "H-002 · Latin", "kind": "classroom", "sign": {"x": 61.205, "y": 1.53, "z": 75.15, "rotationY": 90, "width": 1, "height": 0.34, "style": "brass"}, "bounds": {"x": 57.5, "y": 0, "z": 77.5, "width": 6.459999999999994, "depth": 7.460000000000008, "height": 3.45}},
+                    {"id": "north-greek", "number": "H-003", "kind": "classroom", "sign": {"x": 64.795, "y": 1.53, "z": 75.15, "rotationY": -90, "width": 1, "height": 0.34, "style": "brass"}, "bounds": {"x": 68.5, "y": 0, "z": 77.5, "width": 6.460000000000008, "depth": 7.460000000000008, "height": 3.45}}
                 ],
                 "signs": [
                     {"name": "Latin lesson heading", "x": 54.193, "y": 2.03, "z": 76.58, "rotationY": 90, "width": 1.72, "height": 0.64, "notices": [["Latin prose", "De amicitia"], ["Recitation", "Cicero · Chapter VI"]]},
-                    {"name": "North Schools teaching notice", "x": 64.775, "y": 1.78, "z": 79.35, "rotationY": -90, "width": 1.32, "height": 0.67, "notices": [["Latin & Greek", "Exercises before dinner"], ["Room 42", "Ordinary entrance"]]},
+                    {"name": "North Schools teaching notice", "x": 64.775, "y": 1.78, "z": 79.35, "rotationY": -90, "width": 1.32, "height": 0.67, "notices": [["Latin & Greek", "Exercises before dinner"], ["H-002", "Ordinary entrance"]]},
                     {"name": "Candidates’ register", "x": 51.1, "y": 1.68, "z": 83.276, "rotationY": 180, "width": 1.52, "height": 0.54, "notices": [["Examination entry", "Candidates’ entrance only"], ["Time of assembly", "As posted by the Master"]]},
                     {"name": "History", "x": 51.9, "y": 2.14, "z": 73.295, "rotationY": 180, "width": 1.45, "height": 0.36, "style": "oak", "lines": ["HISTORY"]},
                     {"name": "Latin", "x": 61.205, "y": 2.14, "z": 75.15, "rotationY": 90, "width": 1.18, "height": 0.36, "style": "oak", "lines": ["LATIN"]},
                     {"name": "Greek", "x": 64.795, "y": 2.14, "z": 75.15, "rotationY": -90, "width": 1.18, "height": 0.36, "style": "oak", "lines": ["GREEK"]},
-                    {"name": "Languages west approach", "x": 61.05, "y": 2.52, "z": 72.71, "rotationY": -90, "width": 1.18, "height": 0.44, "style": "oak", "lines": ["↗ LANGUAGES", "42–43"]},
-                    {"name": "Languages east approach", "x": 64.95, "y": 2.52, "z": 72.71, "rotationY": 90, "width": 1.18, "height": 0.44, "style": "oak", "lines": ["↖ LANGUAGES", "42–43"]},
-                    {"name": "Language lobby lintel sign", "x": 63, "y": 3.29, "z": 73.3, "rotationY": 180, "width": 3.5, "height": 0.38, "style": "oak", "lines": ["LANGUAGE SCHOOLS · 42–43"]},
+                    {"name": "Languages west approach", "x": 61.05, "y": 2.52, "z": 72.71, "rotationY": -90, "width": 1.18, "height": 0.44, "style": "oak", "lines": ["↗ LANGUAGES", "H-002–H-003"]},
+                    {"name": "Languages east approach", "x": 64.95, "y": 2.52, "z": 72.71, "rotationY": 90, "width": 1.18, "height": 0.44, "style": "oak", "lines": ["↖ LANGUAGES", "H-002–H-003"]},
+                    {"name": "Language lobby lintel sign", "x": 63, "y": 3.29, "z": 73.3, "rotationY": 180, "width": 3.5, "height": 0.38, "style": "oak", "lines": ["LANGUAGE SCHOOLS · H-002–H-003"]},
                     {"name": "Candidates’ approach direction", "x": 47.89, "y": 2.68, "z": 73.294, "rotationY": 180, "width": 1.96, "height": 0.46, "style": "oak", "lines": ["LATIN · CANDIDATES →", "BY THE FORMER ENTRANCE"]},
                     {"name": "Upper Schools entrance sign", "x": 63, "y": 2.99, "z": 81.292, "rotationY": 180, "width": 1.65, "height": 0.34, "style": "oak", "lines": ["UPPER SCHOOLS"]},
-                    {"name": "Candidates’ entrance", "x": 56.02, "y": 2.12, "z": 81.723, "rotationY": 0, "width": 1.72, "height": 0.44, "style": "oak", "lines": ["42 · LATIN", "CANDIDATES’ ENTRANCE"]},
+                    {"name": "Candidates’ entrance", "x": 56.02, "y": 2.12, "z": 81.723, "rotationY": 0, "width": 1.72, "height": 0.44, "style": "oak", "lines": ["H-002 · LATIN", "CANDIDATES’ ENTRANCE"]},
                     {"name": "Candidates’ exit direction", "x": 59.94, "y": 2.65, "z": 81.294, "rotationY": 180, "width": 1.52, "height": 0.46, "style": "oak", "lines": ["WEST WALK", "BY CANDIDATES’ PASSAGE ↑"]},
                     {"name": "Northwest route board", "x": 47.89, "y": 3.24, "z": 73.29, "rotationY": 180, "width": 2.2, "height": 0.44, "style": "oak", "lines": ["← NORTH SCHOOLS"]},
                     {"name": "Northeast route board", "x": 78, "y": 2.73, "z": 73.29, "rotationY": 180, "width": 2.2, "height": 0.49, "style": "oak", "lines": ["NORTH SCHOOLS →"]},
-                    {"name": "Great Hall from North Teaching junction", "hangY": 3.7, "x": 63, "y": 2.68, "z": 72.4, "rotationY": 0, "width": 1.64, "height": 0.31, "style": "oak", "lines": ["←  GREAT HALL"]}
+                    {"name": "Great Hall from North Teaching junction", "hangY": 3.7, "x": 63, "y": 2.74, "z": 72.4, "rotationY": 0, "width": 2.8, "height": 0.76, "style": "oak", "lines": ["GREAT HALL ←", "VIA LIBRARY COURT", "NOT VIA THE NEXT CLASSROOM"], "secondaryFrom": 1}
                 ]
             }
         },
@@ -1607,15 +1608,15 @@
                 ],
                 "surfaceFinishes": {"flags": {"asset": "flagstoneThreshold", "tileWidth": 3.15, "tileHeight": 3.15}, "boards": {"asset": "wornOak", "tileWidth": 1.45, "tileHeight": 3.8}, "ashlar": {"asset": "libraryCourtBookPassage", "materialName": "Dressed limestone", "tileWidth": 1.64, "tileHeight": 1.13}, "stone": {"asset": "libraryCourtBookPassage", "materialName": "Reused court limestone", "tileWidth": 1.8, "tileHeight": 1.36}, "lawn": {"asset": "courtRanges", "materialName": "Mown First Court lawn", "tileWidth": 12, "tileHeight": 9}},
                 "rooms": [
-                    {"id": "binding-room", "number": "45", "kind": "store", "sign": {"x": 79.095, "y": 1.53, "z": 56.42, "rotationY": -90, "width": 1, "height": 0.34, "style": "brass"}},
-                    {"id": "map-room", "number": "44", "kind": "collection", "sign": {"x": 79.095, "y": 1.53, "z": 60.62, "rotationY": -90, "width": 1, "height": 0.34, "style": "brass"}, "bounds": {"x": 82.28999999999999, "y": 0, "z": 62.5, "width": 5.420000000000002, "depth": 6.400000000000006, "height": 3.45}}
+                    {"id": "binding-room", "number": "L-004", "kind": "store", "sign": {"x": 79.095, "y": 1.53, "z": 56.42, "rotationY": -90, "width": 1, "height": 0.34, "style": "brass"}},
+                    {"id": "map-room", "number": "L-005", "kind": "collection", "sign": {"x": 79.095, "y": 1.53, "z": 60.62, "rotationY": -90, "width": 1, "height": 0.34, "style": "brass"}, "bounds": {"x": 82.28999999999999, "y": 0, "z": 62.5, "width": 5.420000000000002, "depth": 6.400000000000006, "height": 3.45}}
                 ],
                 "signs": [
                     {"name": "Book Passage hall entrance", "x": 64, "y": 3.22, "z": 48.895, "rotationY": 0, "width": 1.56, "height": 0.20, "style": "oak", "lines": ["GREAT HALL"]},
                     {"name": "Map collection notice", "x": 85.094, "y": 1.73, "z": 64.95, "rotationY": -90, "width": 1.34, "height": 0.59, "notices": [["County surveys", "Keep maps flat"], ["Estate plans", "Enquire at the Book Office"]]},
                     {"name": "Binding Room", "x": 79.095, "y": 2.98, "z": 55, "rotationY": -90, "width": 1.45, "height": 0.48, "style": "oak", "lines": ["BINDING ROOM", "STAFF ONLY"]},
                     {"name": "Map Room", "x": 79.095, "y": 2.14, "z": 60.62, "rotationY": -90, "width": 1.45, "height": 0.36, "style": "oak", "lines": ["MAP ROOM"]},
-                    {"name": "Book Passage north sign", "x": 78, "y": 2.76, "z": 65.68, "rotationY": 180, "width": 1.9, "height": 0.61, "style": "oak", "lines": ["↑ NORTH SCHOOLS", "41–43"]},
+                    {"name": "Book Passage north sign", "x": 78, "y": 2.76, "z": 65.68, "rotationY": 180, "width": 1.9, "height": 0.61, "style": "oak", "lines": ["↑ NORTH SCHOOLS", "H-001–H-003"]},
                     {"name": "Book Passage south sign", "x": 78, "y": 2.76, "z": 53, "rotationY": 0, "width": 1.9, "height": 0.49, "style": "oak", "lines": ["↑ FIRST COURT VIA BOOK PASSAGE"]},
                     {"name": "Book Passage west return sign", "x": 55.5, "y": 2.82, "z": 50, "rotationY": 90, "width": 1.88, "height": 0.49, "style": "oak", "lines": ["↑ FIRST COURT"]}
                 ]
@@ -1680,7 +1681,9 @@
                     {"name": "Vestibule east cheek", "x": 64.3, "y": 0, "z": 83.84, "width": 0.3, "height": 3.22, "depth": 4.32, "surfaceColor": "#d8ccb4"},
                     {"name": "Vestibule ceiling", "x": 63.0, "y": 3.12, "z": 83.84, "width": 2.9, "height": 0.15, "depth": 4.32, "surfaceColor": "#d8ccb4"},
                     {"name": "Public hall and ground link", "x": 54.0, "y": -0.24, "z": 92.85, "width": 28, "height": 0.24, "depth": 13.7, "surfaceColor": "#b0a08b", "surfaceFinish": "flags"},
-                    {"name": "Public hall south front", "x": 54.0, "y": 0, "z": 86.0, "width": 28, "height": 6.6, "depth": 0.3, "surfaceColor": "#b1a18b", "windowOpening": {"axis": "z", "center": 63, "width": 2.3, "bottom": 0, "height": 3.03}, "surfaceFinish": "ashlar"},
+                    {"name": "Public hall south front", "x": 64.7, "y": 0, "z": 86.0, "width": 6.6, "height": 6.6, "depth": 0.3, "surfaceColor": "#b1a18b", "windowOpening": {"axis": "z", "center": 63, "width": 2.3, "bottom": 0, "height": 3.03}, "surfaceFinish": "ashlar"},
+                    {"name": "Upper Schools balcony door bay", "x": 50.7, "y": 0, "z": 86.0, "width": 21.4, "height": 6.6, "depth": 0.3, "surfaceColor": "#b1a18b", "windowOpening": {"axis": "z", "center": 56.65, "width": 1.55, "bottom": 0, "height": 2.25}, "surfaceFinish": "ashlar"},
+                    {"name": "Upper Schools balcony threshold", "x": 56.65, "y": -0.24, "z": 85.925, "width": 1.55, "height": 0.24, "depth": 0.15, "surfaceFinish": "flags"},
                     {"name": "Public hall west and servants stair wall", "x": 40.0, "y": 0, "z": 91.24, "width": 0.3, "height": 6.6, "depth": 10.48, "surfaceColor": "#d8ccb4", "windowOpening": {"axis": "x", "center": 88.9, "width": 1.8, "bottom": 0, "height": 2.55}, "opacity": 0},
                     {"name": "Public hall east front", "x": 68.0, "y": 0, "z": 92.85, "width": 0.3, "height": 6.6, "depth": 13.7, "surfaceColor": "#b1a18b", "windowOpening": {"axis": "x", "center": 90.5, "width": 2.05, "bottom": 0.95, "height": 4.65}, "surfaceFinish": "ashlar"},
                     {"name": "Great Stair tall window glass", "x": 67.999, "y": 0.95, "z": 90.5, "width": 0.026, "height": 4.65, "depth": 2.05, "surfaceColor": "#8fadb7", "opacity": 0.28, "collidable": false},
@@ -1908,24 +1911,26 @@
                 "doors": [
                     {"id": "upper-writing", "name": "Writing Room door", "roomId": "upper-writing", "axis": "z", "x": 44, "y": 3.24, "z": 99.7, "width": 1.55, "height": 2.25, "depth": 0.12, "color": "#79604c", "interactionRadius": 1.65, "asset": "libraryCourtPaintedLeaf"},
                     {"id": "upper-cartography", "name": "Cartography Room door", "roomId": "upper-cartography", "axis": "z", "x": 63, "y": 3.24, "z": 99.7, "width": 1.55, "height": 2.25, "depth": 0.12, "color": "#79604c", "interactionRadius": 1.65, "asset": "libraryCourtPaintedLeaf"},
-                    {"id": "upper-records", "name": "Master’s Records door", "roomId": "upper-records", "axis": "z", "x": 65.1, "y": 0, "z": 93.5, "width": 1.55, "height": 2.25, "depth": 0.12, "color": "#79604c", "interactionRadius": 1.65, "asset": "libraryCourtPaintedLeaf"}
+                    {"id": "upper-records", "name": "Master’s Records door", "roomId": "upper-records", "axis": "z", "x": 65.1, "y": 0, "z": 93.5, "width": 1.55, "height": 2.25, "depth": 0.12, "color": "#79604c", "interactionRadius": 1.65, "asset": "libraryCourtPaintedLeaf"},
+                    {"id": "great-hall-balcony", "name": "Great Hall balcony entrance leaf", "axis": "z", "x": 56.65, "y": 0, "z": 86.1, "width": 1.55, "height": 2.25, "depth": 0.12, "color": "#79604c", "interactionRadius": 1.65, "asset": "libraryCourtOakLeaf"}
                 ],
                 "rooms": [
-                    {"id": "upper-writing", "number": "U1", "kind": "classroom", "sign": {"x": 46.2, "y": 4.78, "z": 99.523, "rotationY": 180, "width": 0.82, "height": 0.31, "style": "brass"}, "bounds": {"x": 44.5, "y": 3.24, "z": 102.85, "width": 6.64, "depth": 5.94, "height": 2.95}},
-                    {"id": "upper-cartography", "number": "U2", "kind": "classroom", "sign": {"x": 66, "y": 4.78, "z": 99.523, "rotationY": 180, "width": 0.82, "height": 0.31, "style": "brass"}, "bounds": {"x": 64.0, "y": 3.24, "z": 102.85, "width": 7.64, "depth": 5.94, "height": 2.95}},
-                    {"id": "upper-records", "number": "G1", "kind": "office", "sign": {"x": 66.9, "y": 1.54, "z": 93.323, "rotationY": 180, "width": 0.82, "height": 0.31, "style": "brass"}, "bounds": {"x": 65.8, "y": 0, "z": 96.6, "width": 4.04, "depth": 5.84, "height": 2.95}}
+                    {"id": "upper-writing", "number": "U-101", "kind": "classroom", "sign": {"x": 46.2, "y": 4.78, "z": 99.523, "rotationY": 180, "width": 0.82, "height": 0.31, "style": "brass"}, "bounds": {"x": 44.5, "y": 3.24, "z": 102.85, "width": 6.64, "depth": 5.94, "height": 2.95}},
+                    {"id": "upper-cartography", "number": "U-102", "destinationLabel": "U-102 · Cartography", "kind": "classroom", "sign": {"x": 66, "y": 4.78, "z": 99.523, "rotationY": 180, "width": 0.82, "height": 0.31, "style": "brass"}, "bounds": {"x": 64.0, "y": 3.24, "z": 102.85, "width": 7.64, "depth": 5.94, "height": 2.95}},
+                    {"id": "upper-records", "number": "U-001", "kind": "office", "sign": {"x": 66.9, "y": 1.54, "z": 93.323, "rotationY": 180, "width": 0.82, "height": 0.31, "style": "brass"}, "bounds": {"x": 65.8, "y": 0, "z": 96.6, "width": 4.04, "depth": 5.84, "height": 2.95}}
                 ],
                 "signs": [
                     {"name": "Writing Room", "x": 46.2, "y": 5.36, "z": 99.523, "rotationY": 180, "width": 1.62, "height": 0.34, "style": "oak", "lines": ["WRITING ROOM"]},
                     {"name": "Cartography Room", "x": 66, "y": 5.36, "z": 99.523, "rotationY": 180, "width": 1.62, "height": 0.34, "style": "oak", "lines": ["CARTOGRAPHY ROOM"]},
                     {"name": "Master’s Records", "x": 66.9, "y": 2.12, "z": 93.323, "rotationY": 180, "width": 1.62, "height": 0.34, "style": "oak", "lines": ["MASTER’S RECORDS"]},
-                    {"name": "Great Stair public approach", "x": 61.877, "y": 2.15, "z": 84.3, "rotationY": 90, "width": 2.56, "height": 0.47, "style": "oak", "lines": ["← GREAT STAIR · U1–U2"]},
+                    {"name": "Great Stair public approach", "x": 61.877, "y": 2.15, "z": 84.3, "rotationY": 90, "width": 2.56, "height": 0.47, "style": "oak", "lines": ["← GREAT STAIR · U-101–U-102"]},
                     {"name": "Ground link at stair tower", "x": 40.177, "y": 2.86, "z": 88.9, "rotationY": 90, "width": 1.95, "height": 0.35, "style": "oak", "lines": ["SERVANTS’ STAIR · G"]},
                     {"name": "Stair tower lower approach", "x": 37.977, "y": 0.66, "z": 85.55, "rotationY": 90, "width": 1.04, "height": 0.4, "style": "oak", "lines": ["STAIR TOWER", "UP TO G & U"]},
                     {"name": "Upper Gallery stair landing", "x": 54, "y": 3.84, "z": 99.522, "rotationY": 180, "width": 2.2, "height": 0.35, "style": "oak", "lines": ["UPPER GALLERY · U"]},
                     {"name": "Upper Gallery return", "x": 37.977, "y": 4.96, "z": 98.25, "rotationY": 90, "width": 1.68, "height": 0.42, "style": "oak", "lines": ["SERVANTS’ STAIR", "↓ LOWER STORES"]},
                     {"name": "Great Hall from Cartography landing", "hangY": 6.60, "x": 61.6, "y": 5.82, "z": 98.16, "rotationY": 90, "width": 1.78, "height": 0.31, "style": "oak", "lines": ["↑ GREAT HALL"]},
-                    {"name": "Great Hall from stair foot", "x": 59.85, "y": 2.51, "z": 86.166, "rotationY": 0, "width": 1.64, "height": 0.31, "style": "oak", "lines": ["GREAT HALL  →"]}
+                    {"name": "Great Hall from stair foot", "x": 59.85, "y": 2.51, "z": 86.166, "rotationY": 0, "width": 1.64, "height": 0.31, "style": "oak", "lines": ["GREAT HALL  →"]},
+                    {"name": "Great Hall balcony entrance sign", "x": 56.65, "y": 2.58, "z": 86.181, "rotationY": 0, "width": 2.1, "height": 0.35, "style": "oak", "lines": ["GREAT HALL BALCONY"]}
                 ],
                 "environmentObjects": [
                     {"name": "Upper Schools fitted doors and roofs", "asset": "upperSchoolsFinishes", "x": 0, "y": 0, "z": 0, "rotationY": 0, "hideInDebug": true},
@@ -1955,6 +1960,16 @@
                 },
                 "platforms": [
                     {"name": "Great Hall flagstone floor", "x": 64.0, "y": -0.26, "z": 35.75, "width": 24, "height": 0.26, "depth": 17.5, "surfaceFinish": "flags"},
+                    {"name": "South viewing gallery deck", "x": 63.925, "y": 2.8099999999999996, "z": 28.36, "width": 20.85, "height": 0.24, "depth": 2.0, "surfaceFinish": "boards"},
+                    {"name": "South viewing gallery front", "x": 63.925, "y": 3.05, "z": 29.295, "width": 20.85, "height": 1.22, "depth": 0.13, "opacity": 0},
+                    {"name": "South viewing gallery west return", "x": 53.565, "y": 3.05, "z": 28.295, "width": 0.13, "height": 1.22, "depth": 1.87, "opacity": 0},
+                    {"name": "South viewing gallery east return", "x": 74.285, "y": 3.05, "z": 28.295, "width": 0.13, "height": 1.22, "depth": 1.87, "opacity": 0},
+                    {"name": "East jump gallery deck", "x": 74.565, "y": 3.54, "z": 41.125, "width": 2.15, "height": 0.24, "depth": 5.25, "surfaceFinish": "boards"},
+                    {"name": "East jump gallery threshold", "x": 75.82, "y": 3.55, "z": 39.8, "width": 0.36, "height": 0.23, "depth": 1.55, "surfaceFinish": "ashlar"},
+                    {"name": "East jump gallery front", "x": 73.555, "y": 3.78, "z": 40.275, "width": 0.13, "height": 1.22, "depth": 3.55, "opacity": 0},
+                    {"name": "East jump gallery jump rail", "x": 73.555, "y": 3.78, "z": 42.835, "width": 0.13, "height": 0.66, "depth": 1.57, "opacity": 0},
+                    {"name": "East jump gallery south return", "x": 74.63, "y": 3.78, "z": 38.565, "width": 2.02, "height": 1.22, "depth": 0.13, "opacity": 0},
+                    {"name": "East jump gallery north return", "x": 74.565, "y": 3.78, "z": 43.685, "width": 2.15, "height": 1.22, "depth": 0.13, "opacity": 0},
                     {"name": "West lobby entrance floor", "x": 50.75, "y": -0.26, "z": 45.125, "width": 2.5, "height": 0.26, "depth": 2.25, "surfaceFinish": "flags"},
                     {"name": "West lobby entrance ceiling", "x": 50.75, "y": 3.14, "z": 45.125, "width": 2.5, "height": 0.22, "depth": 2.25, "surfaceColor": "#c8b79a"},
                     {"name": "West lobby return floor", "x": 50.975, "y": -0.26, "z": 42.9, "width": 2.05, "height": 0.26, "depth": 2.2, "surfaceFinish": "flags"},
@@ -1972,9 +1987,11 @@
                     {"name": "West Hall middle gable bay", "x": 52.18, "y": 0, "z": 38.025, "width": 0.36, "height": 7, "depth": 6.45, "surfaceFinish": "ashlar", "windowOpening": {"axis": "x", "center": 38.9, "width": 1.65, "bottom": 3.45, "height": 2.58}},
                     {"name": "West Hall door bay", "x": 52.18, "y": 0, "z": 42.875, "width": 0.36, "height": 7, "depth": 3.25, "surfaceFinish": "ashlar", "windowOpening": {"axis": "x", "center": 42.7, "width": 1.95, "bottom": 0, "height": 3.14}, "archSpring": 2.35},
                     {"name": "East Hall lower gable", "x": 75.82, "y": 0, "z": 39.25, "width": 0.36, "height": 3.55, "depth": 10.5, "surfaceFinish": "ashlar", "windowOpening": {"axis": "x", "center": 35, "width": 2.25, "bottom": 0, "height": 3.42}, "archSpring": 2.35},
-                    {"name": "East Hall upper gable", "x": 75.82, "y": 3.55, "z": 35.75, "width": 0.36, "height": 3.45, "depth": 17.5, "surfaceFinish": "ashlar", "windowOpening": {"axis": "x", "center": 35.75, "width": 3.2, "bottom": 4.0, "height": 2.65}},
-                    {"name": "South Hall bay 54.55", "x": 54.455, "y": 0, "z": 27.18, "width": 4.19, "height": 7, "depth": 0.36, "surfaceFinish": "ashlar", "windowOpening": {"axis": "z", "center": 54.55, "width": 1.88, "bottom": 2.45, "height": 3.45}},
-                    {"name": "South Hall bay 58.85", "x": 58.85, "y": 0, "z": 27.18, "width": 4.6, "height": 7, "depth": 0.36, "surfaceFinish": "ashlar", "windowOpening": {"axis": "z", "center": 58.85, "width": 1.88, "bottom": 2.45, "height": 3.45}},
+                    {"name": "East Hall upper gable", "x": 75.82, "y": 3.55, "z": 32.65, "width": 0.36, "height": 3.45, "depth": 11.3, "surfaceFinish": "ashlar", "windowOpening": {"axis": "x", "center": 35.75, "width": 3.2, "bottom": 4.0, "height": 2.65}},
+                    {"name": "Hall east balcony portal", "x": 75.82, "y": 3.55, "z": 41.4, "width": 0.36, "height": 3.45, "depth": 6.2, "surfaceFinish": "ashlar", "windowOpening": {"axis": "x", "center": 39.8, "width": 1.55, "bottom": 3.78, "height": 2.25}},
+                    {"name": "South Hall bay 54.55", "x": 53.99, "y": 0, "z": 27.18, "width": 3.26, "height": 7, "depth": 0.36, "surfaceFinish": "ashlar", "windowOpening": {"axis": "z", "center": 54.55, "width": 1.88, "bottom": 2.45, "height": 3.45}},
+                    {"name": "Hall south gallery portal", "x": 56.68, "y": 0, "z": 27.18, "width": 2.12, "height": 7, "depth": 0.36, "surfaceFinish": "ashlar", "archSpring": 5.17, "windowOpening": {"axis": "z", "center": 56.68, "width": 1.48, "bottom": 3.05, "height": 2.6}},
+                    {"name": "South Hall bay 58.85", "x": 59.445, "y": 0, "z": 27.18, "width": 3.41, "height": 7, "depth": 0.36, "surfaceFinish": "ashlar", "windowOpening": {"axis": "z", "center": 58.85, "width": 1.88, "bottom": 2.45, "height": 3.45}},
                     {"name": "South Hall bay 63.57", "x": 63.575, "y": 0, "z": 27.18, "width": 4.85, "height": 7, "depth": 0.36, "surfaceFinish": "ashlar", "windowOpening": {"axis": "z", "center": 63.57, "width": 1.88, "bottom": 2.45, "height": 3.45}},
                     {"name": "South Hall bay 68.43", "x": 68.425, "y": 0, "z": 27.18, "width": 4.85, "height": 7, "depth": 0.36, "surfaceFinish": "ashlar", "windowOpening": {"axis": "z", "center": 68.43, "width": 1.88, "bottom": 2.45, "height": 3.45}},
                     {"name": "South Hall bay 73.2", "x": 73.245, "y": 0, "z": 27.18, "width": 4.79, "height": 7, "depth": 0.36, "surfaceFinish": "ashlar", "windowOpening": {"axis": "z", "center": 73.2, "width": 1.88, "bottom": 2.45, "height": 3.45}},
@@ -2054,7 +2071,7 @@
                     {"name": "Great Hall lantern 64", "asset": "ironLantern", "x": 64, "y": 2.68, "z": 46.7},
                     {"name": "Great Hall portrait 52.4 32.55", "asset": "framedPortrait", "x": 52.4, "y": 2.34, "z": 32.55, "rotationY": 90, "scale": 1.4, "hideInDebug": true},
                     {"name": "Great Hall portrait 52.4 37.45", "asset": "framedPortrait", "x": 52.4, "y": 2.34, "z": 37.45, "rotationY": 90, "scale": 1.4, "hideInDebug": true},
-                    {"name": "Great Hall portrait 57.1 27.4", "asset": "framedPortrait", "x": 57.1, "y": 1.92, "z": 27.4, "rotationY": 0, "scale": 1.4, "hideInDebug": true},
+                    {"name": "Great Hall portrait 61.2 27.4", "asset": "framedPortrait", "x": 61.2, "y": 1.92, "z": 27.4, "rotationY": 0, "scale": 1.4, "hideInDebug": true},
                     {"name": "Great Hall portrait 65.6 27.4", "asset": "framedPortrait", "x": 65.6, "y": 1.92, "z": 27.4, "rotationY": 0, "scale": 1.4, "hideInDebug": true},
                     {"name": "Great Hall portrait 66.3 44.1", "asset": "framedPortrait", "x": 66.3, "y": 1.89, "z": 44.1, "rotationY": 180, "scale": 1.4, "hideInDebug": true},
                     {"name": "Long Way lantern at entrance", "asset": "ironLantern", "x": 80.6, "y": 3.08, "z": 31.65, "scale": 0.72, "hideInDebug": true},
@@ -2066,7 +2083,7 @@
                     {"id": "utility-closet", "name": "Utility Closet door", "roomId": "utility-closet", "axis": "x", "x": 71.5, "y": 0, "z": 18.575, "width": 1.50, "height": 2.23, "depth": 0.12, "color": "#765438", "interactionRadius": 1.55, "asset": "greatHallOakLeaf"}
                 ],
                 "signs": [
-                    {"name": "Hall west exit", "x": 52.377, "y": 3.43, "z": 42.7, "rotationY": 90, "width": 1.68, "height": 0.32, "style": "oak", "lines": ["WEST WALK"]},
+                    {"name": "Hall west exit", "x": 52.377, "y": 3.72, "z": 42.7, "rotationY": 90, "width": 2.72, "height": 0.74, "style": "oak", "lines": ["WEST WALK", "BOOK OFFICE · L-001", "OTHER DESTINATIONS BY FURTHER DIRECTIONS"], "secondaryFrom": 2},
                     {"name": "Hall north exit", "x": 64, "y": 3.43, "z": 44.123, "rotationY": 180, "width": 1.92, "height": 0.32, "style": "oak", "lines": ["BOOK PASSAGE"]},
                     {"name": "Short Way north sign", "x": 72, "y": 3.70, "z": 44.123, "rotationY": 180, "width": 1.68, "height": 0.32, "style": "oak", "lines": ["SHORT WAY"]},
                     {"name": "Short Way east sign", "x": 75.623, "y": 3.70, "z": 35, "rotationY": -90, "width": 1.68, "height": 0.32, "style": "oak", "lines": ["SHORT WAY"]},

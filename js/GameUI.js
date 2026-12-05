@@ -112,13 +112,14 @@ class GameUI {
             return;
         }
         this.renderObjective('');
+        const arrival = schedule?.destinationLabel ? `You arrived at ${schedule.destinationLabel}. ` : '';
         if (day?.phase === 'attended') {
             this.screenTitle.textContent = `${day.className} attended`;
-            this.screenMessage.textContent = `Class ends at ${day.endTime}. Next class is ${day.nextClassName}.`;
+            this.screenMessage.textContent = `${arrival}Class ends at ${day.endTime}. Next class is ${day.nextClassName}.`;
             this.startButton.textContent = 'Go to next class';
         } else if (day?.phase === 'complete') {
             this.screenTitle.textContent = 'Day Complete';
-            this.screenMessage.textContent = 'All lessons attended.';
+            this.screenMessage.textContent = `${arrival}All lessons attended.`;
             this.startButton.textContent = 'Restart Day';
         } else if (phase === 'late') {
             this.screenTitle.textContent = 'You’re Late!';
@@ -126,7 +127,8 @@ class GameUI {
             this.startButton.textContent = day ? `Retry ${day.className}` : 'Retry';
         } else if (phase === 'arrived') {
             this.screenTitle.textContent = 'You made it to class!';
-            this.screenMessage.textContent = arrivedRoomId ? `You arrived at Room ${this.destinationNumber ?? arrivedRoomId}.` : 'Level complete.';
+            const destination = schedule?.destinationLabel ?? `Room ${this.destinationNumber ?? arrivedRoomId}`;
+            this.screenMessage.textContent = arrivedRoomId ? `You arrived at ${destination}.` : 'Level complete.';
             this.startButton.textContent = 'Play Again';
         } else if (passageState === 'loading' || passageState === 'failed') {
             const failed = passageState === 'failed';

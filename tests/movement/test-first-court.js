@@ -53,7 +53,7 @@ function registerFirstCourtTests(test, manifest, levelsUrl) {
         }
     });
 
-    test('English Composition requires entry to Room 14 strictly before the bell', () => {
+    test('English Composition requires entry to Room G-003 strictly before the bell', () => {
         const day = new SchoolDay(manifest.daySchedule, registerSchoolAreas(schoolFromManifest(manifest)));
         day.advance();
         day.advance();
@@ -522,7 +522,7 @@ function registerFirstCourtTests(test, manifest, levelsUrl) {
                 [[-14.45, 1.6, -8.65], [-14, 9.26, -15.82], 'GatehouseJoints_arrival_gable'],
                 [[2.55, 1.6, 7.45], [2.5, 5.1, 4.035], 'CloisterJoints_stone_joints'],
                 [[2.53, 2.55, 25.15], [2.5, 5.77, 28.97], 'CloisterJoints_stone_joints'],
-                [[34.65, 3.04, 41.85], [30.65, -0.12, 40.85], 'EastRangeJoints_recess_paving']
+                [[33.75, 3.04, 41.85], [30.65, -0.12, 40.85], 'EastRangeJoints_recess_paving']
             ]) {
                 const eye = new THREE.Vector3(...from);
                 const direction = new THREE.Vector3(...to).sub(eye).normalize();
@@ -592,8 +592,8 @@ function registerFirstCourtTests(test, manifest, levelsUrl) {
                 'Scholars cross-passage reveal lost its masonry');
             check(materialAt([2.45, 1.6, 14.0], [-1, 0, 0]) === 'Existing weathered stone',
                 'Cloister spine lost its continuous stone');
-            for (const [label, x, z] of [['Room 13', -19.8, 11.48], ['Room 14', -19.8, 14.47],
-                ['Room 15', -13, 33.52]]) {
+            for (const [label, x, z] of [['Room G-002', -19.8, 11.48], ['Room G-003', -19.8, 14.47],
+                ['Room G-004', -13, 33.52]]) {
                 const plaque = scene.getObjectByName(label);
                 const eye = new THREE.Vector3(x, 1.6, z);
                 const ray = new THREE.Raycaster(eye, plaque.position.clone().sub(eye).normalize());
@@ -713,9 +713,23 @@ function registerFirstCourtTests(test, manifest, levelsUrl) {
 
     test('All school rooms have unique public labels and only classrooms are schedulable', () =>
         withSchool((world, scene) => {
-            const numbers = [...world.roomNumbers.values()].sort().join(',');
-            check(numbers === '116,117,118,119,12,120,125,13,14,15,16,17,18,19,20,225,226,227,228,24,25,26,31,32,33,41,42,43,44,45,G1,Great Hall,U1,U2,Utility Closet',
-                'Unexpected room schedule: ' + numbers);
+            const approved = new Map([
+                ['porters-lodge', 'G-001'], ['bursar', 'G-002'], ['GH-G-02', 'G-003'],
+                ['reading-room', 'G-004'], ['cloakroom', 'G-005'], ['HT-S-226', 'A-201'],
+                ['HT-S-227', 'A-202'], ['HT-S-228', 'A-203'], ['SC-G-01', 'C-001'],
+                ['SC-G-02', 'C-002'], ['EC-G-01', 'C-003'], ['EC-G-02', 'C-004'],
+                ['EC-G-03', 'C-005'], ['SC-F-01', 'C-101'], ['SC-F-02', 'C-102'],
+                ['EC-F-01', 'C-103'], ['EC-F-02', 'C-104'], ['EC-F-03', 'C-105'],
+                ['ER-F-01', 'S-101'], ['ER-S-01', 'S-201'], ['ER-G-01', 'S-001'],
+                ['map-store', 'S-002'], ['book-office', 'L-001'], ['catalogue-room', 'L-002'],
+                ['old-library', 'L-003'], ['north-history', 'H-001'], ['north-latin', 'H-002'],
+                ['north-greek', 'H-003'], ['binding-room', 'L-004'], ['map-room', 'L-005'],
+                ['upper-writing', 'U-101'], ['upper-cartography', 'U-102'], ['upper-records', 'U-001'],
+                ['great-hall', 'Great Hall'], ['utility-closet', 'Utility Closet'],
+            ]);
+            check(world.roomNumbers.size === approved.size &&
+                [...approved].every(([id, number]) => world.roomNumbers.get(id) === number),
+                'Public room codes differ from the approved map');
             for (const [id, number] of world.roomNumbers) {
                 const title = id === 'great-hall' ? 'West Walk hall entrance' :
                     id === 'utility-closet' ? 'Utility Closet' : 'Room ' + number;
@@ -754,7 +768,7 @@ function registerFirstCourtTests(test, manifest, levelsUrl) {
                     'Wrong schedule eligibility for ' + roomId);
             }
             const invalid = JSON.parse(JSON.stringify(manifest));
-            invalid.areas[0].definition.rooms[1].number = '12';
+            invalid.areas[0].definition.rooms[1].number = 'G-001';
             let errorMessage = '';
             try {
                 registerSchoolAreas(schoolFromManifest(invalid));
@@ -797,7 +811,7 @@ function registerFirstCourtTests(test, manifest, levelsUrl) {
             await Promise.all([...world.initialAreaIds, 'east-range'].map(id => world.streamArea(id)));
             player.resetPosition({ x: 4, y: 0, z: 42 }, null, world);
             check(district.every(id => !world.active.has(id)), 'District loaded at startup');
-            check(world.roomNumbers.get('north-latin') === '42', 'Latin identity depends on loading');
+            check(world.roomNumbers.get('north-latin') === 'H-002', 'Latin identity depends on loading');
             let retained;
             let swing;
             for (let loop = 0; loop < 10; loop++) {
@@ -990,6 +1004,18 @@ function registerFirstCourtTests(test, manifest, levelsUrl) {
                 check(front.dot(eye.clone().sub(board.position)) > 0 &&
                     arrow.dot(new THREE.Vector3(...next).sub(eye)) > 0,
                     'The board does not face or point along the Great Hall route: ' + name);
+            }
+            const storesBoard = scene.getObjectByName('Lower Stores entrance sign');
+            const storesEye = new THREE.Vector3(40.62, 1.6, 51.7);
+            for (const side of [-.44, .44]) {
+                for (const height of [-.38, .38]) {
+                    const target = storesBoard.position.clone().add(new THREE.Vector3(
+                        0, storesBoard.geometry.parameters.height * height, storesBoard.geometry.parameters.width * side));
+                    const direction = target.sub(storesEye).normalize();
+                    const ray = new THREE.Raycaster(storesEye, direction);
+                    check(ray.intersectObjects(meshes)[0]?.object === storesBoard,
+                        'The Lower Stores board is obscured from the carriers’ approach');
+                }
             }
             const signsByMesh = new Set(signs);
             for (const sign of signs) {
@@ -1186,6 +1212,84 @@ function registerFirstCourtTests(test, manifest, levelsUrl) {
             world.dispose();
         }
     });
+
+    test('The two balcony thresholds preserve pose and elevation in both directions', () =>
+        withSchool(world => {
+            const player = new Player(GAME_CONFIG);
+            const hall = world.active.get('great-hall');
+            const portal = world.shortWay;
+            const [lookout, south, school, east] = portal.doorways;
+            check(world.openDoor({ x: 56.65, y: 0, z: 87.2 }), 'Upper Schools balcony leaf did not open');
+            for (const mouth of [lookout, south, school, east]) {
+                const offset = .12;
+                const start = mouth.origin.clone().addScaledVector(mouth.normal, -.75)
+                    .addScaledVector(mouth.right, offset);
+                player.resetPosition(start, null, world);
+                player.turnCamera(Math.atan2(-mouth.normal.x, -mouth.normal.z), 0);
+                player.pressAction('moveForward');
+                for (let i = 0; i < 32; i++) {
+                    player.update(1 / 120, world);
+                }
+                player.clearInput();
+                const destination = mouth.destination;
+                check(Math.abs(player.position.y - destination.origin.y) < .001 && player.isGrounded,
+                    'Missing floor support after the threshold at ' + mouth.origin.toArray());
+                check(Math.abs(destination.distance(player.position) + .85) < .001 &&
+                    Math.abs(player.position.clone().sub(destination.origin).dot(destination.right) + offset) < .001,
+                    'Crossing changed the residual stride or the lateral offset');
+                const cameraForward = player.camera.getWorldDirection(new THREE.Vector3());
+                check(cameraForward.dot(destination.normal) < -.999 && player.camera.rotation.z === 0 &&
+                    world.active.get('great-hall') === hall && !portal.localLevel,
+                    'Crossing changed the local heading or entered a duplicate hall');
+            }
+        }));
+
+    test('The infilled lookout has one surface at each side of the balcony floor joint', () =>
+        withSchool((world, scene) => {
+            scene.updateMatrixWorld(true);
+            const east = world.active.get('east-range');
+            const hall = world.active.get('great-hall');
+            const floorFaces = (level, x, y, z) => {
+                const ray = new THREE.Raycaster(new THREE.Vector3(x, y + .08, z), new THREE.Vector3(0, -1, 0), 0, .09);
+                return new Set(ray.intersectObjects(level.objects, true)
+                    .filter(hit => hit.object.visible && hit.object.material.visible && hit.object.material.opacity > .95)
+                    .map(hit => hit.object));
+            };
+            for (const [level, x, y, z] of [[east, 34.03, 1.44, 41.28], [east, 34.09, 1.44, 41.28],
+                [hall, 56.68, 3.05, 27.21], [hall, 56.68, 3.05, 27.43]]) {
+                check(floorFaces(level, x, y, z).size === 1, 'Missing or overlapping floor faces at ' + [x, y, z]);
+            }
+            check(east.isBlocked({ x: 33.95, y: 2.5, z: 39.31 }, .1, .3) &&
+                scene.getObjectByName('Lookout stair balcony directions'), 'The masonry infill or stair sign is missing');
+        }));
+
+    test('The main gallery retains a jump while the low east rail admits a deliberate drop', () =>
+        withSchool(world => {
+            const player = new Player(GAME_CONFIG);
+            function advance(steps) {
+                for (let i = 0; i < steps; i++) {
+                    player.update(1 / 120, world);
+                }
+            }
+            player.resetPosition({ x: 68.8, y: 3.05, z: 28.6 }, null, world);
+            player.turnCamera(Math.PI, 0);
+            player.pressAction('moveForward');
+            player.pressAction('jump');
+            advance(130);
+            check(player.position.z < 29.23 && player.isGrounded && Math.abs(player.position.y - 3.05) < .001,
+                'The viewing gallery let the player jump over its railing');
+
+            player.resetPosition({ x: 74.25, y: 3.78, z: 42.85 }, null, world);
+            player.turnCamera(Math.PI / 2, 0);
+            player.pressAction('moveForward');
+            advance(30);
+            check(player.position.x > 73.62 && Math.abs(player.position.y - 3.78) < .001,
+                'The low rail did not prevent an ordinary walk off the gallery');
+            player.pressAction('jump');
+            advance(200);
+            check(player.position.x < 73.49 && player.isGrounded && Math.abs(player.position.y) < .001 &&
+                world.getEnteredRoomId(player.position) === 'great-hall', 'The jump did not land on the hall floor');
+        }));
 
     test('Long Way is an ordinary reversible route to the Utility Closet classroom', () =>
         withSchool(world => {
@@ -1528,7 +1632,7 @@ function registerFirstCourtTests(test, manifest, levelsUrl) {
             }
         }));
 
-    test('The cloister and the East Range landing see the same physical courtyard tower', () =>
+    test('The cloister sees the original courtyard tower and the closed lookout bay is opaque', () =>
         withSchool((world, scene) => {
             scene.updateMatrixWorld(true);
             const target = new THREE.Vector3(17.7, 14.17, 28.5);
@@ -1546,11 +1650,14 @@ function registerFirstCourtTests(test, manifest, levelsUrl) {
                     towerMeshes.add(node);
                 }
             });
-            for (const eye of [new THREE.Vector3(4.23, 1.6, 17.08), new THREE.Vector3(34.63, 3.04, 41.85)]) {
-                const ray = new THREE.Raycaster(eye, target.clone().sub(eye).normalize());
-                const first = ray.intersectObjects(meshes)[0]?.object;
-                check(towerMeshes.has(first), 'Tower sightline blocked by ' + first?.name);
-            }
+            const eye = new THREE.Vector3(4.23, 1.6, 17.08);
+            const ray = new THREE.Raycaster(eye, target.clone().sub(eye).normalize());
+            const first = ray.intersectObjects(meshes)[0]?.object;
+            check(towerMeshes.has(first), 'Tower sightline blocked by ' + first?.name);
+            const landing = new THREE.Vector3(34.63, 3.04, 39.31);
+            const formerView = new THREE.Raycaster(landing, new THREE.Vector3(-1, 0, 0));
+            check(formerView.intersectObjects(meshes)[0]?.object.name.startsWith('Lookout balcony portal'),
+                'The old window bay still exposes the courtyard');
         }));
 
     test('First Court belfry openings are recessed on all four faces', () =>

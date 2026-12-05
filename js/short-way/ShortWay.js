@@ -1,6 +1,6 @@
 // The local passage belongs to the streamed hall but has its own coordinates.
 class ShortWay {
-    constructor(level, scene, config) {
+    constructor(level, scene, config, doorways = [], world) {
         const { length, mouths } = level.definition.shortWay;
         const width = mouths[0].width;
         const height = mouths[0].height;
@@ -41,6 +41,19 @@ class ShortWay {
             this.passage.mouths.push(target);
         }
         this.hallRoom = level.rooms.find(room => room.id === level.areaId).bounds;
+        this.doorways = doorways.flatMap(pair => {
+            const [a, b] = pair.map(frame => {
+                const mouth = new Threshold({ ...frame, space: this.hall });
+                mouth.collision = world;
+                mouth.ready = () => pair.every(({ areaId }) => world.active.has(areaId));
+                mouth.visibleFrom = eye => withinRegion(eye, frame.view, 1.8);
+                return mouth;
+            });
+            a.connect(b);
+            b.connect(a);
+            return [a, b];
+        });
+        this.hall.apertureMouths = [...this.hall.mouths, ...this.doorways];
     }
 
     get localLevel() {
@@ -57,7 +70,8 @@ class ShortWay {
         const inWestLobby = x >= 49.5 && x < minX && z >= 41.55 && z <= 46.25;
         const inBookLink = x >= 62.75 && x <= 65.25 && z > maxZ && z <= 48.7;
         const inServiceEntrance = x > maxX && x <= 84 && z >= 30.525 && z <= 32.775;
-        if (!this.localLevel && !inHall && !inWestLobby && !inBookLink && !inServiceEntrance) {
+        const atDoorway = this.doorways.some(mouth => mouth.ready() && mouth.visibleFrom(camera.position));
+        if (!this.localLevel && !inHall && !inWestLobby && !inBookLink && !inServiceEntrance && !atDoorway) {
             return false;
         }
         if (!this.apertures) {
@@ -72,7 +86,7 @@ class ShortWay {
             camera.near = originalNear;
             camera.updateProjectionMatrix();
             // Also hide the surfaces from ordinary exterior scene renders.
-            for (const mouth of this.hall.mouths) {
+            for (const mouth of this.hall.apertureMouths) {
                 mouth.surface.visible = false;
                 mouth.nearSurface.visible = false;
             }

@@ -554,7 +554,7 @@ def upper_schools(f):
     for x0, x1 in ((37.8, 41), (48, 60)):
         f.box('cut', x0, x1, deck['y'], deck['y'] + deck['height'],
               rear, platform_edge(support, 'z', 1))
-    for name in ('Public hall south front', 'Public hall west and servants stair wall'):
+    for name in ('Public hall south front', 'Public hall west and servants stair wall', 'Upper Schools balcony door bay'):
         f.opening(name, 'cut')
     for name in ('Writing Room', 'Cartography Room', 'Record Room'):
         f.opening(name + ' passage wall', 'painted')

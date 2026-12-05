@@ -8,6 +8,30 @@ file paths and test status from the time of the change.
 
 ## [Unreleased]
 
+### 2026-12-05 — Connect both Great Hall balconies
+
+- Reused the SHORT WAY threshold transforms and renderer for two direct, reversible connections into the same streamed Great Hall. The East Range lookout leads from Y=1.44 m to the 20.85 × 2.00 m south viewing gallery at Y=3.05 m. The marked Upper Schools door leads from Y=0 to the 2.15 × 5.25 m east gallery at Y=3.78 m. Both approaches prepare the remote area before the doorway comes into view.
+- Fitted a high, continuous railing at the south gallery and one lower jump bay at the east gallery. Walked and reversed both connections with the production controller, retreated far enough to unload the Hall, re-entered, and restarted. A deliberate east-gallery jump landed in the Hall aisle and continued through SHORT WAY.
+- Added the Great Hall Balcony arrow above the lookout stairs and replaced the remaining lookout pane with ashlar. Removed the overlapping floor slabs at the arch and used the wall's stone sill as the threshold. Moved the Hall portrait that showed through the floor edge to the adjoining bay. Closing the pane removes the view from that landing. The roof and courtyard tower geometry were retained.
+- Rebuilt and versioned `first_court_exterior.glb` (`68b6c79d46b2`), `first_court_joints.glb` (`95680bdbadd1`), `great_hall.glb` (`bbdfdf3841bd`) and `library_court.glb` (`941555729fc3`). Cold startup transferred 8,815,442 B, an increase of 13,767 B over the pre-balcony build and still above the 8 MiB target. Warm startup transferred 1,235 B. The Hall GLB remained on demand.
+- At 1920 × 1080, the balcony renderer added one pass in the sampled lookout and Hall views, costing about 2.0–2.5 ms and 1.3 ms of median CPU render time respectively on the test machine. The keyboard walkthroughs had zero loading holds and peaked at 66.6 ms between animation callbacks. Portal previews can show slight edge aliasing at oblique angles.
+- Passed 154 shared Node and 125 shared Chrome tests, the separate SHORT WAY fixture with six Node and four Chrome checks, both standalone challenge entry points, and the five-class day with retries and Restart Day.
+
+### 2026-12-05 — Pilot First Court wayfinding boards
+
+- Replaced the ten approved Reception, stair, Court, Library and Great Hall boards with larger oak signs and smaller qualifying text. Corrected the three Reception arrows to point left from the arrival side. The 114 original sign records were retained, with changes limited to those ten.
+- Added the new-pupil notice to the stair side of the High Teaching lintel, opposite the directions to East Court and Reception. Omitted the proposed Cloister warning because the forward route through the Cloister leads to the Great Hall.
+- Mounted the Lower Stores board below the ceiling beam and above the returns plaque. Added an eye-height sightline check to the existing sign-clearance regression.
+- Walked the pilot from normal exploration in isolated Chrome, including Book Passage, the Old Library court door, the Lower Stores approach to Servants’ Stair and the Great Hall return direction from North Teaching. Captured all eleven boards. The Library Court verification walk recorded zero loading holds.
+- Passed 151 Node and 122 shared Chrome regressions, including sign clearance and streaming visibility, plus the separate SHORT WAY fixture with six Node and four Chrome checks. Verified both standalone challenge entry points and completed the five-class day with retries and Restart Day.
+
+### 2026-12-05 — Apply the approved public room codes
+
+- Applied the approved map to all 35 First Court room records. The 33 numbered plaques show wing codes. Great Hall and Utility Closet retain their names, and Applied Maintenance still displays Great Hall Utility Closet.
+- Used the room destination labels in the timetable, opening announcements, arrival messages and standalone challenge displays. Canonical IDs, access, collisions, scheduling and retry checkpoints are preserved.
+- Updated 13 existing signs and notices that cited obsolete room numbers. Kept their placement and arrows, and bumped the script cache versions for the new presentation.
+- Passed 151 Node and 122 shared Chrome regressions, both standalone entry points, exploration, the five-class playthrough with retry and Restart Day, and the separate SHORT WAY fixtures.
+
 ### 2026-12-05 — Connect the High Teaching Wing
 
 - Opened the East Range gable at Y=8.60 m into a new roofed teaching wing. Its main corridor adds 34.42 m of unique centreline circulation, with a further 12.66 m through the West Window Gallery branch. Rooms 226–228 are accessible through working doors.

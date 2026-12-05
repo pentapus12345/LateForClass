@@ -88,7 +88,19 @@ function schoolFromManifest(manifest) {
     if (reachable.size !== areas.length) {
         throw new Error('Disconnected school area');
     }
-    return { initialAreaId, initialActiveAreaIds, areas, globalLighting };
+    const doorways = manifest.doorways ?? [];
+    for (const pair of doorways) {
+        if (!Array.isArray(pair) || pair.length !== 2 || pair.some(frame => !frame) ||
+            pair[0].areaId === pair[1].areaId ||
+            pair.some(({ areaId, x, y, z, normalX, normalZ, width, height, spring, view }) =>
+                !byId.has(areaId) || ![x, y, z, normalX, normalZ, width, height].every(Number.isFinite) ||
+                Math.abs(Math.hypot(normalX, normalZ) - 1) > 1e-6 ||
+                width <= 0 || height <= 0 || (spring !== undefined && !(spring > 0 && spring < height)) ||
+                !validStreamingRegion(view) || !withinRegion({ x, y, z }, view))) {
+            throw new Error('Invalid school doorway pair');
+        }
+    }
+    return { initialAreaId, initialActiveAreaIds, areas, globalLighting, doorways };
 }
 
 function areaObjectKey(kind, item) {
