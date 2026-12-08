@@ -33,23 +33,17 @@ def gallery_lights(f, wall):
     f.box('cut', left,right,transom-.032,transom+.032,plane-.069,plane+.069)
 
 
-def gallery_blank(f):
-    # Only the exterior sees the recessed back of this impossible opening.
-    portal = f.wall('Hall south gallery portal')['windowOpening']
+def gallery_blank(f, threshold):
+    wall = f.wall('Hall south gallery portal')
+    portal = wall['windowOpening']
     half = portal['width']/2 + .024
     center = portal['center']
     low, high = portal['bottom']-.018, portal['bottom']+portal['height']+.018
-    z = 27.025
-    # Board faces are set into the opening. The masonry clips their round head.
-    for i in range(7):
-        start = center-half + 2*half*i/7
-        end = center-half + 2*half*(i+1)/7
-        inset = .003 if i else 0
-        quad(f, 'blindOak', [(end,low,z),(start+inset,low,z),
-                            (start+inset,high,z),(end,high,z)], .81)
-    for y in (low+.30,low+1.51):
-        quad(f, 'shutterIron', [(center+half,y,z-.004),(center-half,y,z-.004),
-                               (center-half,y+.055,z-.004),(center+half,y+.055,z-.004)])
+    # Recess the exterior blind face in the masonry without letting it enter
+    # the receiving camera's visible half-space.
+    z = (platform_edge(wall, 'z', -1) + threshold['z']) / 2
+    quad(f, 'blindStone', [(center+half,low,z),(center-half,low,z),
+                          (center-half,high,z),(center+half,high,z)], 1.3)
 
 
 

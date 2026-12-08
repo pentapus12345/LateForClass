@@ -3,8 +3,8 @@ class SchoolDay {
     #lessons;
 
     constructor({ startTime, timeScale, lessons }, world) {
-        if (!Array.isArray(lessons) || lessons.length < 2 || lessons.length > 5) {
-            throw new Error('The school-day trial requires two to five lessons');
+        if (!Array.isArray(lessons) || lessons.length < 2 || lessons.length > 6) {
+            throw new Error('The school-day trial requires two to six lessons');
         }
         const ids = new Set();
         this.#lessons = lessons.map((lesson, index) => {

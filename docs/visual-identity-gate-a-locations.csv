@@ -1,0 +1,8 @@
+area,anchor,design_object,priority,placement_constraint
+Great Hall,west dais/head table,original college heraldic shield,P0,clear of head table and both balcony views
+Great Hall,existing portrait mounts,three distinct fictional portraits,P0,replace three repeat instances without covering windows or portals
+Great Hall,clear wall pier,oxblood-and-gold woven banner,P0,do not cover signs or windows
+Great Hall,hearth vicinity,small worn tapestry with college motifs,P1,clear fireplace and sightlines
+West Walk near Book Office,trophy cabinet with original trophies,P0,maintain walking width and door swings; move into Hall if no viable alcove
+Book Passage approach,secondary small college crest,P1,avoid existing sign and Great Hall entry
+Great Hall,second clear wall pier,complementary dark textile,P2,only if composition benefits and does not crowd room

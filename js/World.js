@@ -77,6 +77,9 @@ class World {
         }
         this.scene = scene;
         this.lighting = lighting;
+        const schoolSpace = { id: 'school', scene };
+        schoolSpace.apertureMouths = makeSchoolDoorways(this.school.doorways ?? [], schoolSpace, this);
+        this.schoolDoorways = { space: schoolSpace };
         lighting.register(GLOBAL_LIGHTING, this.school.globalLighting);
     }
 
@@ -99,6 +102,8 @@ class World {
             }
             if (level.definition.shortWay) {
                 this.shortWay = new ShortWay(level, this.scene, this.config, this.school.doorways, this);
+                this.schoolDoorways.apertures?.dispose();
+                this.schoolDoorways.apertures = null;
             }
         } catch (error) {
             for (const object of level.objects) {
@@ -119,6 +124,11 @@ class World {
         if (this.shortWay?.hall.level === area.level) {
             this.shortWay.dispose();
             this.shortWay = null;
+        }
+        const schoolDoorways = this.schoolDoorways;
+        if (schoolDoorways.apertures && !schoolDoorways.space.apertureMouths.some(mouth => mouth.ready())) {
+            schoolDoorways.apertures.dispose();
+            schoolDoorways.apertures = null;
         }
         for (const object of area.level.objects) {
             this.scene.remove(object);
@@ -261,6 +271,7 @@ class World {
         for (const id of this.areas.keys()) {
             this.unloadArea(id);
         }
+        this.schoolDoorways?.apertures?.dispose();
         this.lighting?.dispose();
         this.cache.dispose();
     }
@@ -278,7 +289,20 @@ class World {
     }
 
     crossThreshold(player, axis, distance) {
-        return this.shortWay ? moveThroughThreshold(this.shortWay, player, axis, distance, this) : null;
+        const link = this.shortWay ?? this.schoolDoorways;
+        return link ? moveThroughThreshold(link, player, axis, distance, this) : null;
+    }
+
+    renderPortals(renderer, camera) {
+        if (this.shortWay) {
+            return this.shortWay.render(renderer, camera);
+        }
+        const link = this.schoolDoorways;
+        if (link.space.apertureMouths.some(mouth => mouth.ready() && mouth.visibleFrom(camera.position))) {
+            renderThresholds(link, renderer, camera, [link.space]);
+            return true;
+        }
+        return false;
     }
 
     resetLocalSpace() {

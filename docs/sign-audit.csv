@@ -1,0 +1,115 @@
+area,sign_name,current_text,type,action,x,y,z,rotationY,width,height
+gatehouse,College notices,Michaelmas term / Names to the porter | Evensong / Chapel at six,NOTICE,RETAIN/STYLE REVIEW,-11.35,1.81,3.755,180,1.52,0.77
+gatehouse,Register of deliveries,Incoming post / Sign before collection | Visitors / Please give your name,NOTICE,RETAIN/STYLE REVIEW,-25.51,2.57,0.795,180,1.73,0.86
+gatehouse,Porter on duty,PLEASE WAIT HERE,DIRECTION / PLACE,RETAIN/STYLE REVIEW,-25.37,1.7,-6.795,0,1.21,0.38
+gatehouse,Copywork and recitation,Copywork / Fair copy by Friday | Recitation / Read from the lectern,NOTICE,RETAIN/STYLE REVIEW,-12.1,1.76,19.794,180,1.13,0.57
+gatehouse,Collection hours,COLLECTIONS | Parcels before morning class,DIRECTION / PLACE,RETAIN/STYLE REVIEW,-23.26,1.85,0.79,180,1.5,0.64
+gatehouse,Reception directions,SCHOLARS’ PASSAGE  → | ←  WEST CLOISTER | LIBRARY COURT VIA EAST RANGE,DIRECTION / PLACE,CHECK ROUTE AND ARROW,-14.15,2.57,3.77,180,3.8,0.95
+gatehouse,West cloister fingerboard,←  WEST CLOISTER,DIRECTION / PLACE,CHECK ROUTE AND ARROW,-7.7,1.95,3.77,180,2.7,0.76
+gatehouse,Scholars passage head,SCHOLARS’ PASSAGE,DIRECTION / PLACE,RETAIN/STYLE REVIEW,-19.8,3.56,3.78,180,2.1,0.45
+gatehouse,Lodge name,PORTER’S LODGE,DIRECTION / PLACE,RETAIN/STYLE REVIEW,-21.79,2.14,-1.2,90,1.45,0.35
+gatehouse,Bursar hours,BURSAR | By appointment,DIRECTION / PLACE,RETAIN/STYLE REVIEW,-21.06,2.17,11.77,90,1.38,0.42
+gatehouse,Schoolroom notices,Michaelmas term / Exercises due Friday | Reading room / Return books by Evensong,NOTICE,RETAIN/STYLE REVIEW,-21.095,1.64,15.15,90,1.2,0.72
+gatehouse,Cross passage directions,←  EAST RANGE,DIRECTION / PLACE,CHECK ROUTE AND ARROW,-13,1.9,43.27,180,2.25,0.76
+gatehouse,Reading room title,READING ROOM,ROOM TITLE,RETAIN/STYLE REVIEW,-14.26,2.17,33.85,90,1.5,0.38
+west-cloister,Reception approach stair board,COURT RANGE STAIR ↑,DIRECTION / PLACE,CHECK ROUTE AND ARROW,4.8,2.9,1.62,-90,1.41,0.39
+west-cloister,Courtyard gate date plaque,1674,DIRECTION / PLACE,RETAIN/STYLE REVIEW,24.771,3.065,17,-90,0.59,0.27
+west-cloister,Cloakroom house pegs,HOUSE PEGS | Leave wet coats here,DIRECTION / PLACE,RETAIN/STYLE REVIEW,-4.302,2.62,23.0,90,1.48,0.39
+west-cloister,Cloister foundation plaque,FOUNDATION WALK,DIRECTION / PLACE,RETAIN/STYLE REVIEW,0.202,1.72,27.5,90,0.92,0.31
+west-cloister,Cloister turn,←   EAST RANGE,DIRECTION / PLACE,CHECK ROUTE AND ARROW,2.45,2.4,35.78,180,2.5,0.52
+west-cloister,Return to lodge,CLOISTER  → | ←  RECEPTION,DIRECTION / PLACE,CHECK ROUTE AND ARROW,4.79,2.15,3.1,-90,1.12,0.55
+west-cloister,Cloakroom title,CLOAKROOM,ROOM TITLE,RETAIN/STYLE REVIEW,0.22,2.14,21.17,90,1.42,0.38
+east-range,Drawing Studio title,DRAWING STUDIO,ROOM TITLE,RETAIN/STYLE REVIEW,46.85,10.48,10.940000000000001,90,1.15,0.38
+east-range,Seminar Room title,SEMINAR ROOM,ROOM TITLE,RETAIN/STYLE REVIEW,46.85,10.48,20.24,90,1.15,0.38
+east-range,Survey Room title,SURVEY ROOM,ROOM TITLE,RETAIN/STYLE REVIEW,46.85,10.48,27.54,90,1.15,0.38
+east-range,High Teaching Wing entrance,HIGH TEACHING WING,DIRECTION / PLACE,RETAIN/STYLE REVIEW,41.78,11.13,35,-90,1.88,0.22
+east-range,High Teaching upper stair head,↓ EAST COURT · RECEPTION,DIRECTION / PLACE,CHECK ROUTE AND ARROW,46.85,11.13,15.3,90,2,0.22
+east-range,High Teaching lower stair entrance,← HIGH TEACHING WING,DIRECTION / PLACE,CHECK ROUTE AND ARROW,33.78,4.76,17.67,-90,1.95,0.38
+east-range,High Teaching cross gallery,WEST WINDOW GALLERY,DIRECTION / PLACE,RETAIN/STYLE REVIEW,46.88,11.04,22.7,90,1.9,0.38
+east-range,Translation,TRANSLATION,DIRECTION / PLACE,RETAIN/STYLE REVIEW,41.02,6.94,37.792,180,1.49,0.39
+east-range,South Court G Room 16 title,READING ROOM,ROOM TITLE,RETAIN/STYLE REVIEW,15.71,1.88,-1.845,180,1.13,0.3
+east-range,South Court G Room 17 title,LANGUAGES,ROOM TITLE,RETAIN/STYLE REVIEW,22.46,1.88,-1.845,180,1.13,0.3
+east-range,East Court G Room 18 title,DRAWING,ROOM TITLE,RETAIN/STYLE REVIEW,30.555,1.88,8.43,90,1.13,0.3
+east-range,East Court G Room 19 title,HISTORY STUDIES,ROOM TITLE,RETAIN/STYLE REVIEW,30.555,1.88,17.38,90,1.13,0.3
+east-range,East Court G Room 20 title,NATURAL HISTORY,ROOM TITLE,RETAIN/STYLE REVIEW,30.555,1.88,26.419999999999998,90,1.13,0.3
+east-range,South Court F Room 116 title,READING ROOM,ROOM TITLE,RETAIN/STYLE REVIEW,15.71,4.779999999999999,-1.845,180,1.13,0.3
+east-range,South Court F Room 117 title,LANGUAGES,ROOM TITLE,RETAIN/STYLE REVIEW,22.46,4.779999999999999,-1.845,180,1.13,0.3
+east-range,East Court F Room 118 title,DRAWING,ROOM TITLE,RETAIN/STYLE REVIEW,30.555,4.779999999999999,8.43,90,1.13,0.3
+east-range,East Court F Room 119 title,HISTORY STUDIES,ROOM TITLE,RETAIN/STYLE REVIEW,30.555,4.779999999999999,17.38,90,1.13,0.3
+east-range,East Court F Room 120 title,NATURAL HISTORY,ROOM TITLE,RETAIN/STYLE REVIEW,30.555,4.779999999999999,26.419999999999998,90,1.13,0.3
+east-range,Court upper route sign,← COURT RANGES,DIRECTION / PLACE,CHECK ROUTE AND ARROW,30.55,6.83,34.74,90,1.54,0.42
+east-range,First floor directions,FIRST FLOOR · ROOM 125,DIRECTION / PLACE,REPLACE OLD NUMBER,34.9,6.78,37.786,180,2.28,0.39
+east-range,Natural Philosophy,NATURAL PHILOSOPHY,ROOM TITLE,RETAIN/STYLE REVIEW,41.02,10.68,37.792,180,1.49,0.39
+east-range,Second floor directions,SECOND FLOOR · ROOM 225,DIRECTION / PLACE,REPLACE OLD NUMBER,34.9,10.52,37.786,180,2.28,0.39
+east-range,Public stair wayfinding from Mathematics,PUBLIC EAST STAIR →,ROOM TITLE,CHECK ROUTE AND ARROW,26.55,2.31,32.21,0,2.05,0.42
+east-range,Public stair entrance directions,← PUBLIC EAST STAIR,DIRECTION / PLACE,CHECK ROUTE AND ARROW,34.8,2.03,34.67,0,2.05,0.42
+east-range,East Range lessons,Mathematics / Sets of problems | Drawing / Bring ruled paper,NOTICE,RETAIN/STYLE REVIEW,31.28,1.91,37.794,180,1.46,0.77
+east-range,Geometry exercises,Book I / Propositions 1–5 | For Thursday / Set out the construction,NOTICE,RETAIN/STYLE REVIEW,28.45,1.72,45.775,180,1.25,0.61
+east-range,Teaching range directions,EAST RANGE | ←  Teaching rooms,DIRECTION / PLACE,CHECK ROUTE AND ARROW,12.2,2.1,37.795,180,1.24,0.54
+east-range,Teaching board,MATHEMATICS,ROOM TITLE,RETAIN/STYLE REVIEW,26,3.05,45.785,180,2.44,0.6
+east-range,Map store notice,MAP STORE | Staff only,DIRECTION / PLACE,RETAIN/STYLE REVIEW,41.2,2.13,37.78,180,1.18,0.4
+east-range,Library Court fingerboard,← LIBRARY COURT | Rooms 31–45,DIRECTION / PLACE,CHECK ROUTE AND ARROW,37.78,2.58,37.79,180,1.19,0.46
+east-range,Vestibule directions,←  CLOISTER     EAST RANGE  →,DIRECTION / PLACE,CHECK ROUTE AND ARROW,18,2.18,32.21,0,2.8,0.55
+east-range,Scholars return,SCHOLARS’ PASSAGE,DIRECTION / PLACE,RETAIN/STYLE REVIEW,18,3.75,37.79,180,2.2,0.38
+library-gallery,West Walk hall entrance,GREAT HALL,DIRECTION / PLACE,RETAIN/STYLE REVIEW,49.307,2.9,45,-90,1.46,0.29
+library-gallery,Library lending notice,Reading hours / Books to remain in the room | Catalogue slips / Write shelf and press number,NOTICE,RETAIN/STYLE REVIEW,42.7,1.73,58.706,0,1.48,0.69
+library-gallery,Gallery accession record,Benefactors’ press / Reference volumes | Bound catalogues / Consult at the gallery desk,NOTICE,RETAIN/STYLE REVIEW,45.47,3.92,58.745,0,1.24,0.51
+library-gallery,Library portrait plaque,JOHN LOCKE,DIRECTION / PLACE,RETAIN/STYLE REVIEW,38.74,2.13,64.4,90,1.02,0.25
+library-gallery,Lower Stores entrance sign,LOWER STORES,DIRECTION / PLACE,RETAIN/STYLE REVIEW,39.083,2.01,52.94,90,0.83,0.36
+library-gallery,Carriers’ return schedule,RETURNS | BEFORE EVENSONG,DIRECTION / PLACE,RETAIN/STYLE REVIEW,39.069,1.53,52.75,90,0.79,0.43
+library-gallery,Book Office,BOOK OFFICE,ROOM TITLE,RETAIN/STYLE REVIEW,46.705,3.02,46.94,90,1.28,0.36
+library-gallery,Catalogue Room,CATALOGUE ROOM,ROOM TITLE,RETAIN/STYLE REVIEW,46.705,2.14,52.56,90,1.45,0.36
+library-gallery,Old Library,OLD LIBRARY,ROOM TITLE,RETAIN/STYLE REVIEW,46.705,2.31,59.88,90,1.28,0.32
+library-gallery,Library Court entry turn sign,LIBRARY COURT →,DIRECTION / PLACE,CHECK ROUTE AND ARROW,49.29,2.3,35,-90,2.2,0.49
+library-gallery,Book-carriers’ direction,NORTH SCHOOLS | VIA BOOK-CARRIERS’ ENTRANCE ↑,DIRECTION / PLACE,CHECK ROUTE AND ARROW,46.708,3.04,49.4,90,2.1,0.43
+library-gallery,Carriers’ library entrance,OLD LIBRARY · 33,DIRECTION / PLACE,REPLACE OLD NUMBER,40.929,1.98,56.25,-90,1.48,0.34
+library-gallery,Old Library exit to schools,NORTH SCHOOLS | VIA COURT DOOR →,DIRECTION / PLACE,CHECK ROUTE AND ARROW,46.294,1.72,60.15,-90,1.64,0.55
+library-gallery,Carriers’ return direction,BOOK OFFICE & RETURNS | VIA CATALOGUE PASSAGE ↑,DIRECTION / PLACE,CHECK ROUTE AND ARROW,40.45,3.36,58.706,0,2.6,0.58
+library-gallery,Book Office fork board,↑ NORTH SCHOOLS · 41–43 | ↑ OLD LIBRARY · COURT DOOR | CARRIERS’ ENTRANCE → | ← BOOK PASSAGE · 44–45,DIRECTION / PLACE,CHECK ROUTE AND ARROW,48,2.83,47.95,180,2.3,0.95
+library-gallery,Book Passage confirmation,BOOK PASSAGE · 44–45,DIRECTION / PLACE,REPLACE OLD NUMBER,52.66,2.25,48.91,0,1.85,0.58
+library-gallery,Library Court return,↑ FIRST COURT,DIRECTION / PLACE,CHECK ROUTE AND ARROW,48,2.83,47.994,0,2.1,0.49
+library-gallery,Gallery landmark,OLD LIBRARY GALLERY,ROOM TITLE,RETAIN/STYLE REVIEW,42.14,4.42,58.71,0,2.32,0.49
+library-gallery,Library gallery stair sign,PUBLIC GALLERY →,DIRECTION / PLACE,CHECK ROUTE AND ARROW,39.95,2.16,68.3,180,1.95,0.49
+library-gallery,Great Hall via West Walk,↑  GREAT HALL,DIRECTION / PLACE,CHECK ROUTE AND ARROW,48,2.95,65.3,0,1.71,0.31
+north-teaching,Latin lesson heading,Latin prose / De amicitia | Recitation / Cicero · Chapter VI,NOTICE,RETAIN/STYLE REVIEW,54.193,2.03,76.58,90,1.72,0.64
+north-teaching,North Schools teaching notice,Latin & Greek / Exercises before dinner | Room 42 / Ordinary entrance,NOTICE,REPLACE OLD NUMBER,64.775,1.78,79.35,-90,1.32,0.67
+north-teaching,Candidates’ register,Examination entry / Candidates’ entrance only | Time of assembly / As posted by the Master,NOTICE,RETAIN/STYLE REVIEW,51.1,1.68,83.276,180,1.52,0.54
+north-teaching,History,HISTORY,ROOM TITLE,RETAIN/STYLE REVIEW,51.9,2.14,73.295,180,1.45,0.36
+north-teaching,Latin,LATIN,ROOM TITLE,RETAIN/STYLE REVIEW,61.205,2.14,75.15,90,1.18,0.36
+north-teaching,Greek,GREEK,ROOM TITLE,RETAIN/STYLE REVIEW,64.795,2.14,75.15,-90,1.18,0.36
+north-teaching,Languages west approach,↗ LANGUAGES | 42–43,DIRECTION / PLACE,CHECK ROUTE AND ARROW,61.05,2.52,72.71,-90,1.18,0.44
+north-teaching,Languages east approach,↖ LANGUAGES | 42–43,DIRECTION / PLACE,CHECK ROUTE AND ARROW,64.95,2.52,72.71,90,1.18,0.44
+north-teaching,Language lobby lintel sign,LANGUAGE SCHOOLS · 42–43,DIRECTION / PLACE,REPLACE OLD NUMBER,63,3.29,73.3,180,3.5,0.38
+north-teaching,Candidates’ approach direction,LATIN · CANDIDATES → | BY THE FORMER ENTRANCE,DIRECTION / PLACE,CHECK ROUTE AND ARROW,47.89,2.68,73.294,180,1.96,0.46
+north-teaching,Upper Schools entrance sign,UPPER SCHOOLS,DIRECTION / PLACE,RETAIN/STYLE REVIEW,63,2.99,81.292,180,1.65,0.34
+north-teaching,Candidates’ entrance,42 · LATIN | CANDIDATES’ ENTRANCE,DIRECTION / PLACE,REPLACE OLD NUMBER,56.02,2.12,81.723,0,1.72,0.44
+north-teaching,Candidates’ exit direction,WEST WALK | BY CANDIDATES’ PASSAGE ↑,DIRECTION / PLACE,CHECK ROUTE AND ARROW,59.94,2.65,81.294,180,1.52,0.46
+north-teaching,Northwest route board,← NORTH SCHOOLS,DIRECTION / PLACE,CHECK ROUTE AND ARROW,47.89,3.24,73.29,180,2.2,0.44
+north-teaching,Northeast route board,NORTH SCHOOLS →,DIRECTION / PLACE,CHECK ROUTE AND ARROW,78,2.73,73.29,180,2.2,0.49
+north-teaching,Great Hall from North Teaching junction,←  GREAT HALL,DIRECTION / PLACE,CHECK ROUTE AND ARROW,63,2.68,72.4,0,1.64,0.31
+book-passage,Book Passage hall entrance,GREAT HALL,DIRECTION / PLACE,RETAIN/STYLE REVIEW,64,3.22,48.895,0,1.56,0.2
+book-passage,Map collection notice,County surveys / Keep maps flat | Estate plans / Enquire at the Book Office,NOTICE,RETAIN/STYLE REVIEW,85.094,1.73,64.95,-90,1.34,0.59
+book-passage,Binding Room,BINDING ROOM | STAFF ONLY,ROOM TITLE,RETAIN/STYLE REVIEW,79.095,2.98,55,-90,1.45,0.48
+book-passage,Map Room,MAP ROOM,ROOM TITLE,RETAIN/STYLE REVIEW,79.095,2.14,60.62,-90,1.45,0.36
+book-passage,Book Passage north sign,↑ NORTH SCHOOLS | 41–43,DIRECTION / PLACE,CHECK ROUTE AND ARROW,78,2.76,65.68,180,1.9,0.61
+book-passage,Book Passage south sign,↑ FIRST COURT VIA BOOK PASSAGE,DIRECTION / PLACE,CHECK ROUTE AND ARROW,78,2.76,53,0,1.9,0.49
+book-passage,Book Passage west return sign,↑ FIRST COURT,DIRECTION / PLACE,CHECK ROUTE AND ARROW,55.5,2.82,50,90,1.88,0.49
+lower-stores,Deliveries turn,LOWER STORES | TO SERVANTS’ STAIR,DIRECTION / PLACE,RETAIN/STYLE REVIEW,35.416,0.6,54.55,90,1.44,0.42
+lower-stores,Delivery stair direction,SERVANTS’ STAIR ↑,DIRECTION / PLACE,CHECK ROUTE AND ARROW,38.95,0.51,83.167,0,1.55,0.4
+upper-schools,Writing Room,WRITING ROOM,ROOM TITLE,RETAIN/STYLE REVIEW,46.2,5.36,99.523,180,1.62,0.34
+upper-schools,Cartography Room,CARTOGRAPHY ROOM,ROOM TITLE,RETAIN/STYLE REVIEW,66,5.36,99.523,180,1.62,0.34
+upper-schools,Master’s Records,MASTER’S RECORDS,ROOM TITLE,RETAIN/STYLE REVIEW,66.9,2.12,93.323,180,1.62,0.34
+upper-schools,Great Stair public approach,← GREAT STAIR · U1–U2,DIRECTION / PLACE,CHECK ROUTE AND ARROW,61.877,2.15,84.3,90,2.56,0.47
+upper-schools,Ground link at stair tower,SERVANTS’ STAIR · G,DIRECTION / PLACE,RETAIN/STYLE REVIEW,40.177,2.86,88.9,90,1.95,0.35
+upper-schools,Stair tower lower approach,STAIR TOWER | UP TO G & U,DIRECTION / PLACE,RETAIN/STYLE REVIEW,37.977,0.66,85.55,90,1.04,0.4
+upper-schools,Upper Gallery stair landing,UPPER GALLERY · U,DIRECTION / PLACE,RETAIN/STYLE REVIEW,54,3.84,99.522,180,2.2,0.35
+upper-schools,Upper Gallery return,SERVANTS’ STAIR | ↓ LOWER STORES,DIRECTION / PLACE,CHECK ROUTE AND ARROW,37.977,4.96,98.25,90,1.68,0.42
+upper-schools,Great Hall from Cartography landing,↑ GREAT HALL,DIRECTION / PLACE,CHECK ROUTE AND ARROW,61.6,5.82,98.16,90,1.78,0.31
+upper-schools,Great Hall from stair foot,GREAT HALL  →,DIRECTION / PLACE,CHECK ROUTE AND ARROW,59.85,2.51,86.166,0,1.64,0.31
+great-hall,Hall west exit,WEST WALK,DIRECTION / PLACE,RETAIN/STYLE REVIEW,52.377,3.43,42.7,90,1.68,0.32
+great-hall,Hall north exit,BOOK PASSAGE,DIRECTION / PLACE,RETAIN/STYLE REVIEW,64,3.43,44.123,180,1.92,0.32
+great-hall,Short Way north sign,SHORT WAY,DIRECTION / PLACE,PROTECT EXACT WORDING,72,3.7,44.123,180,1.68,0.32
+great-hall,Short Way east sign,SHORT WAY,DIRECTION / PLACE,PROTECT EXACT WORDING,75.623,3.7,35,-90,1.68,0.32
+great-hall,Assembly notice,SCHOOL ASSEMBLY,DIRECTION / PLACE,RETAIN/STYLE REVIEW,65.231,1.74,46.53,-90,1.2,0.36
+great-hall,Long Way choice,LONG WAY TO UTILITY CLOSET,ROOM TITLE,PROTECT EXACT WORDING,75.608,3.7,31.65,-90,2.75,0.31
+great-hall,Utility Closet,UTILITY CLOSET,ROOM TITLE,PROTECT EXACT WORDING,71.638,2.6,18.575,90,1.45,0.31

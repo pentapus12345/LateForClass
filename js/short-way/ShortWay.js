@@ -1,3 +1,38 @@
+function makeSchoolDoorways(doorways, space, world) {
+    return doorways.flatMap(pair => {
+        const [a, b] = pair.map(frame => {
+            const mouth = new Threshold({ ...frame, space });
+            mouth.collision = world;
+            mouth.ready = () => pair.every(({ areaId }) => world.active.has(areaId));
+            mouth.visibleFrom = eye => withinRegion(eye, frame.view, 1.8);
+            return mouth;
+        });
+        a.connect(b);
+        b.connect(a);
+        return [a, b];
+    });
+}
+
+function renderThresholds(link, renderer, camera, spaces) {
+    if (!link.apertures) {
+        link.apertures = new ApertureRenderer(renderer, spaces);
+    }
+    const originalNear = camera.near;
+    camera.near = .015;
+    camera.updateProjectionMatrix();
+    try {
+        link.apertures.render(link.space, camera);
+    } finally {
+        camera.near = originalNear;
+        camera.updateProjectionMatrix();
+        // Also hide the surfaces from ordinary exterior scene renders.
+        for (const mouth of spaces[0].apertureMouths) {
+            mouth.surface.visible = false;
+            mouth.nearSurface.visible = false;
+        }
+    }
+}
+
 // The local passage belongs to the streamed hall but has its own coordinates.
 class ShortWay {
     constructor(level, scene, config, doorways = [], world) {
@@ -41,18 +76,7 @@ class ShortWay {
             this.passage.mouths.push(target);
         }
         this.hallRoom = level.rooms.find(room => room.id === level.areaId).bounds;
-        this.doorways = doorways.flatMap(pair => {
-            const [a, b] = pair.map(frame => {
-                const mouth = new Threshold({ ...frame, space: this.hall });
-                mouth.collision = world;
-                mouth.ready = () => pair.every(({ areaId }) => world.active.has(areaId));
-                mouth.visibleFrom = eye => withinRegion(eye, frame.view, 1.8);
-                return mouth;
-            });
-            a.connect(b);
-            b.connect(a);
-            return [a, b];
-        });
+        this.doorways = makeSchoolDoorways(doorways, this.hall, world);
         this.hall.apertureMouths = [...this.hall.mouths, ...this.doorways];
     }
 
@@ -74,23 +98,7 @@ class ShortWay {
         if (!this.localLevel && !inHall && !inWestLobby && !inBookLink && !inServiceEntrance && !atDoorway) {
             return false;
         }
-        if (!this.apertures) {
-            this.apertures = new ApertureRenderer(renderer, [this.hall, this.passage]);
-        }
-        const originalNear = camera.near;
-        camera.near = .015;
-        camera.updateProjectionMatrix();
-        try {
-            this.apertures.render(this.space, camera);
-        } finally {
-            camera.near = originalNear;
-            camera.updateProjectionMatrix();
-            // Also hide the surfaces from ordinary exterior scene renders.
-            for (const mouth of this.hall.apertureMouths) {
-                mouth.surface.visible = false;
-                mouth.nearSurface.visible = false;
-            }
-        }
+        renderThresholds(this, renderer, camera, [this.hall, this.passage]);
         return true;
     }
 

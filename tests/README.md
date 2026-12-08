@@ -42,6 +42,31 @@ Both runners execute the async A/B fixture using Three.js r128, the actual GLTFL
 
 For performance comparison, use the milestone-19 network settings, resolution, and three timed Room 102 runs. The benchmark and representative paired first-person views are recorded in the [architecture decision](../docs/connected-school-architecture.md#verification).
 
+## Whole-school geometry audit
+
+Run this after rebuilding GLBs or editing structural placements, stairs, area boundaries or portal mouths. Run the shared browser suite for changes that affect views through impossible doorways.
+
+```bash
+node scripts/audit-school.cjs > school-geometry-report.json
+node --test tests/geometry/audit.test.cjs
+```
+
+The command uses the production manifest, GLTFLoader, World, Level and Player. It indexes triangles from generated GLBs and runtime surfaces in a two-metre grid. It checks overlapping co-facing patches within 1 mm, keeps adjacent edges and opposed faces out of the overlap report, and sweeps recorded Player routes at body height. It probes vertical support, standing clearance, both sides of ordinary streamed openings, the closed and both open door poses, and the receiving plane of each impossible doorway. The shared Chrome suite also renders all eight directed portal views with the production aperture renderer and verifies that a marker is visible just inside each receiving plane and clipped just outside it.
+
+The JSON records world coordinates in metres, area and placement names, asset URLs where applicable, mesh and triangle identifiers, and camera `eye` and `target` coordinates in `school` or local `short-way` space. Set an inspection camera to `eye`, point it at `target` with +Y up, and render with the indicated space active. An archived replay can override the manifest and GLB files by basename. Files absent from the override directory resolve from the current checkout.
+
+```bash
+node scripts/audit-school.cjs --manifest /path/to/archived-school.json \
+    --models /path/to/archived-models > archived-geometry-report.json
+node scripts/audit-school.cjs --inject-phantom > phantom-control.json
+```
+
+- `failure` identifies a deterministic invariant violation. It exits nonzero, as do a failed source load or a failed sampled route.
+- `high` identifies a visible or route-backed finding to inspect. `review` identifies a weaker geometric indication. These readings need visual judgment. The default report groups related samples and shows up to eight pose-backed advisories per check. Use `--all` to include the rest.
+- Add confirmed intentional interfaces to [exemptions.json](geometry/exemptions.json) using `kind`, exact `sources` IDs, world-space `min` and `max` arrays, and a `reason` that explains the intended construction. Confirm that the report's match count covers the expected interface. An exemption applies within its bounds and cannot hide a deterministic failure. Use `--exemptions PATH` to review a proposed set separately.
+
+The offline run loads all areas in its own process for cross-area comparisons. Its route evidence comes from the existing traversal scenarios with collision-bound body samples. Coverage of unwalked floor corners and fine trim is heuristic. Texture alpha and moment-to-moment streaming visibility are checked in the browser where relevant. The audit never rebuilds models or changes geometry.
+
 ## First Court blockout
 
 The shared tests load the actual First Court manifest and its GLBs. They cross all three apertures at three offsets, on foot and mid-jump, reverse direction, check the lintels, open the lodge and classroom, climb and descend the lookout stair, and attempt to jump the court parapet. A Three.js ray from each overlook must hit the same cloister-owned tower before any opaque obstruction. Both runners also walk the complete loop in both directions, check the seven public plaques, both staff doors, and validate schedule eligibility. The Node integration cases check both classroom destinations, renumbering across all UI states and the onward sign, the timed and development URLs, the exact deadline and retry. [First-person walk](../docs/first-court-blockout.md)

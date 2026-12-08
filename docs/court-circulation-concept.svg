@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="690" viewBox="0 0 960 690">
+<rect width="960" height="690" fill="#f7f4ed"/>
+<text x="50" y="56" font-family="Arial" font-size="26" font-weight="bold" fill="#2d373c">First Court — upper circulation reconstruction</text>
+<text x="50" y="85" font-family="Arial" font-size="15" fill="#59676c">Conceptual topology based on facade orientation; NOT a construction coordinate survey</text>
+<rect x="280" y="234" width="390" height="314" fill="#e8eee7" stroke="#7d9c88" stroke-width="2"/>
+<text x="475" y="388" text-anchor="middle" font-family="Arial" font-size="23" fill="#597460">FIRST COURT</text>
+<text x="475" y="414" text-anchor="middle" font-family="Arial" font-size="14" fill="#597460">Open courtyard retained</text>
+<rect x="262" y="548" width="429" height="76" rx="5" fill="#d3e4e9" stroke="#52808a" stroke-width="2"/>
+<text x="466" y="583" text-anchor="middle" font-family="Arial" font-size="19" font-weight="bold" fill="#244e59">SOUTH RANGE · FIRST FLOOR</text>
+<text x="466" y="605" text-anchor="middle" font-family="Arial" font-size="13" fill="#244e59">Real windows · real upper rooms · continuous corridor</text>
+<rect x="669" y="213" width="152" height="411" rx="5" fill="#d7e4d6" stroke="#638469" stroke-width="2"/>
+<text x="745" y="352" text-anchor="middle" font-family="Arial" font-size="18" font-weight="bold" fill="#345639" transform="rotate(-90 745 352)">EAST COURT RANGE · FIRST FLOOR</text>
+<text x="790" y="429" text-anchor="middle" font-family="Arial" font-size="13" fill="#345639" transform="rotate(-90 790 429)">Rooms and corridor behind seven bays</text>
+<rect x="270" y="146" width="400" height="87" rx="5" fill="#e3d6cd" stroke="#967b68" stroke-width="2"/>
+<text x="469" y="180" text-anchor="middle" font-family="Arial" font-size="19" font-weight="bold" fill="#654b3b">NORTH / EXISTING EAST RANGE</text>
+<text x="469" y="202" text-anchor="middle" font-family="Arial" font-size="13" fill="#654b3b">Keep Mathematics, lookout and Public East Stair</text>
+<rect x="37" y="546" width="207" height="78" rx="5" fill="#e3d8c9" stroke="#967b68" stroke-width="2"/>
+<text x="140" y="579" text-anchor="middle" font-family="Arial" font-size="18" fill="#654b3b" font-weight="bold">RECEPTION</text>
+<text x="140" y="602" text-anchor="middle" font-family="Arial" font-size="13" fill="#654b3b">New accessible stair nearby</text>
+<path d="M244 581 H270" stroke="#b97733" stroke-width="9"/>
+<path d="M654 588 H743 V540" fill="none" stroke="#247d88" stroke-width="9" stroke-linecap="round"/>
+<path d="M744 232 V198 H668" fill="none" stroke="#247d88" stroke-width="9" stroke-linecap="round"/>
+<rect x="834" y="269" width="103" height="100" rx="5" fill="#f2dfbf" stroke="#aa834f"/>
+<text x="885" y="296" text-anchor="middle" font-family="Arial" font-size="14" fill="#654b3b" font-weight="bold">Short</text>
+<text x="885" y="314" text-anchor="middle" font-family="Arial" font-size="14" fill="#654b3b" font-weight="bold">stepped</text>
+<text x="885" y="332" text-anchor="middle" font-family="Arial" font-size="14" fill="#654b3b" font-weight="bold">link</text>
+<text x="885" y="352" text-anchor="middle" font-family="Arial" font-size="11" fill="#654b3b">~3m → 4.86m</text>
+<path d="M820 317 H832" stroke="#b97733" stroke-width="6"/>
+<text x="51" y="664" font-family="Arial" font-size="14" fill="#59676c">Upper loop: Reception stair → South F → East F → stepped link → Public East Stair → ground → Reception</text>
+<text x="65" y="191" font-family="Arial" font-size="16" fill="#59676c">NORTH ↑</text>
+</svg>

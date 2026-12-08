@@ -84,6 +84,7 @@ Level definitions can include an optional `platforms` array of solid boxes. Each
 - [LightingManager](js/LightingManager.js) registers school-wide illumination and releases each area’s lights, shadow maps and fixtures independently.
 - [EnvironmentObjectFactory](js/EnvironmentObjectFactory.js) instantiates GLB templates and builds furniture and collision boxes from level placements. Procedural resources are shared within a build. Imported resources stay shared across restarts.
 - [tests/](tests/README.md) contains the offline test runner and the browser test page. [AGENTS.md](AGENTS.md) documents the development workflow.
+- Run the [whole-school geometry audit](tests/README.md#whole-school-geometry-audit) after rebuilding an architectural model or changing a corridor, stair, streamed boundary or portal.
 
 ## Tests
 

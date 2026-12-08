@@ -405,7 +405,7 @@ class Game {
 
     render() {
         this.runEngineWork(() => {
-            if (!this.world.shortWay?.render(this.renderer, this.player.camera)) {
+            if (!this.world.renderPortals(this.renderer, this.player.camera)) {
                 this.renderer.render(this.scene, this.player.camera);
             }
         });

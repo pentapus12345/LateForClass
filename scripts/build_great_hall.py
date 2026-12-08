@@ -216,7 +216,7 @@ def maintenance_fittings(f):
         f.box('trim',66.99,67.11,.00,.16,z-.07,z+.07)
 
 
-def hall(f, definition):
+def hall(f, definition, gallery_threshold):
     roof_and_trusses(f)
     # Lead covers on the low links meet the existing walls below their rooflines.
     f.box('roof', 49.68, 52.03, 3.358, 3.45, 44, 46.28)
@@ -253,7 +253,7 @@ def hall(f, definition):
             if wall['windowOpening']['bottom'] and name != 'Hall east balcony portal':
                 glazing(f,wall)
     gallery_joinery(f)
-    gallery_blank(f)
+    gallery_blank(f, gallery_threshold)
     under_gallery(f, SOUTH_CORBELS)
     # The outdoor elevations read as blind masonry at these bays. The
     # outward-only backs sit beyond the threshold clip planes.
@@ -391,9 +391,9 @@ def build(temporary):
     materials['soffit'] = soffit_material(temporary)
     materials['heraldry'] = woven_heraldry(temporary)
     materials['hearthFlame'] = hearth_flame_material(temporary)
-    materials['blindOak'] = trim.copy()
-    materials['blindOak'].name = 'Exterior gallery shutter oak'
-    materials['blindOak'].use_backface_culling = True
+    materials['blindStone'] = materials['cut'].copy()
+    materials['blindStone'].name = 'Exterior gallery blind limestone'
+    materials['blindStone'].use_backface_culling = True
     for name,color in (
         ('opal',(.42,.48,.47)), ('lead',(.17,.22,.217)),
         ('roof',(.095,.116,.127)),('glassLight',(.39,.51,.53)),('glassShade',(.30,.43,.46)),
@@ -408,9 +408,6 @@ def build(temporary):
         ('stoneware',(.30,.36,.25)),('bread',(.52,.265,.098)),('crumb',(.77,.52,.27)),
     ):
         materials[name] = solid_material(name,color)
-    materials['shutterIron'] = materials['iron'].copy()
-    materials['shutterIron'].name = 'Exterior gallery shutter iron'
-    materials['shutterIron'].use_backface_culling = True
     # Author the warm lift in these finishes so Hall residency cannot change
     # the point-light count used to compile shaders for the rest of the school.
     for name, color, strength in (
@@ -429,7 +426,9 @@ def build(temporary):
     materials['pewter'].node_tree.nodes.get('Principled BSDF').inputs['Metallic'].default_value = .22
     manifest = json.loads(FIRST_COURT_MANIFEST.read_text())
     definition = finish_source(manifest['areas'],'great-hall',key='id')['definition']
-    hall(Finish(definition,materials), definition)
+    gallery_threshold = next(frame for pair in manifest['doorways'] for frame in pair
+                             if frame['areaId'] == 'great-hall' and frame['normalZ'] == -1)
+    hall(Finish(definition,materials), definition, gallery_threshold)
     door_leaf(Finish({'platforms': []},materials),'HallOakLeaf','trim','oak')
     leaf = bpy.data.objects['HallOakLeaf']
     leaf.scale = (1.50/1.548,1,2.23/2.25)

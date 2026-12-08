@@ -1,6 +1,6 @@
 # LateForClass — Milestone 25: The Upper School Network
 
-**Design status:** Approved architectural direction; **Gate A is the only authorized implementation gate**. Owner review required between gates.  
+**Design status:** Revised after 4 December 2026 Gate A geometry stop. The original westward extension is rejected; **revised Gate A (eastern turn / cross-range continuation) is approved for implementation subject to the explicit clearance stop conditions below**. Owner review required between gates.  
 **Prepared:** 4 December 2026.  
 **Current gameplay baseline:** Accepted five-class school day, ending in **Applied Maintenance — Great Hall Utility Closet**; accepted reversible open-arch SHORT WAY; preserve the subsequently extended Cartography allowance and all established lesson state, retries, clock fairness, room IDs and streamed areas. The local source snapshot used for the detailed geometric anchors below predates the Great Hall and fifth-class implementation: **Codex must read the current committed checkout for exact construction geometry**. This caveat is not an invitation to redesign the plan.
 
@@ -41,9 +41,9 @@ The accepted Gate B1 geometry survey found that connecting the East Range to the
 
 ### A. Expand the East Range *as a coherent building*
 
-Retain the current three-level eastern slice, then make its two upper corridors long, room-bearing circulation. Favor extending westward **within the East Range's historic alignment** because this allows the player to recognize the ground-floor plan from upstairs. Treat the Mathematics roof collision as a real design problem: the upper structure must be integrated with redesigned roof volumes, setbacks or a different surveyed partial alignment that leaves the existing Mathematics room, lookout and court view untouched. An unsupported floating deck or a corridor intersecting a pitched roof is unacceptable.
+Retain the current three-level eastern slice, then make its two upper corridors long, room-bearing circulation. The 4 December survey conclusively rules out westward extension on the existing x/z alignment: it destroys the lookout-to-bell-tower sightline, while a rearward shift would intersect the Mathematics roof. **Do not retry the westward scheme.** The approved replacement extends both upper corridors **east through the present X≈42 gables, then turns north along West Walk near X≈48 toward Z≈46**. This is explicitly a **cross-range expansion**, not a claim that the entire new corridor overlies the ground-floor East Range. Keep the existing 11.29 m physically stacked sample and make its two upper levels part of a genuinely longer, connected, architecturally supported L-shaped route. Avoid exposed sky bridges or a floating deck. The first- and second-floor continuations should be vertically related to each other and should read as inhabitable upper storeys above the established ground circulation.
 
-If extending west in the expected line makes a credible school impossible without sacrificing protected views, **stop with the exact occupied volumes and propose a measured alternative at the same architectural scale**. Don't implement an 8-metre substitute and declare the milestone done.
+**Do not force a full 20-m straight corridor or move the lookout.** Preserve the original design goal of more extensive directly stacked floorplates for a future wing that is designed for them from the outset.
 
 First-floor rooms continue the 12x numbering (existing 125); second-floor rooms continue 22x (existing 225). Provisional additions may include 123–124, 126 and 223–224, 226, but **final numbers must follow approach/walking order**, avoiding conflicts with established rooms. Stable IDs: `ER-F-*`, `ER-S-*`. Keep the public stairs and room 125/225 where they are. Match window rhythm across all three levels; distinguish by wood finish, teaching collections, notices and roof beams. Avoid large new textures if existing assets suffice.
 
@@ -78,19 +78,26 @@ Different stairs should have different reach: Public East Stair G↔F↔S; an ad
 
 ## 4. Gate plan and ownership
 
-### Gate A — Full-length East Range upper-corridor extension (**IMPLEMENT NEXT**)
+### Gate A — East Range upper-floor cross-range continuation (**REVISED; IMPLEMENT NEXT**)
 
-**Scope:** Extend existing first and second floors substantially in the historic East Range; integrate roofs, walls, windows, floor slabs, collision and doors. Fit at least **two new accessible room openings on each of F and S** where the physically possible layout permits; actual room use/furnishings can be restrained pending later details. Keep room 125 and 225. Existing Public East Stair must still reach both. Test and measure the actual two long upper corridors; they must read as one coherent range and not a second isolated annex.
+**Decision and source of measurements (4 December 2026).** The previous Gate A stopped without edits. Its measured 11.29 m clear span cannot be lengthened westward while preserving protected architecture: the proposed slab would intercept 2,015 of 2,133 sampled bell-tower sightline rays; a full-volume extension intersects all 2,133. The lookout ray crosses the proposed volume at `(29.52,6.40,37.82)` and `(25.94,8.75,35.00)`. Mathematics roof occupies X 22.25–30.56, Z 38.105–45.895 and reaches Y 6.155; at Y=4.86 the narrow rear strip between Z=37.0 and the roof is only 1.105 m before finishes. These measurements come from the user's latest Codex report; they are not independently remeasured here. Their geometry is consistent with the supplied manifest/builders. **Abandon the westward proposal.**
 
-**Hard preservation:** protect Mathematics 25 and Map Store 26, existing lookout/bell-tower view, East Range links, current five-class school day and Great Hall/SHORT WAY/LONG WAY. Use a coherent roof and structural envelope above the extended upper floors. No sixth class, no new impossible link, no neighbouring-wing implementation yet.
+**Approved circulation concept:** retain the existing G/F/S East Range slice, extend **both** F (Y=4.86) and S (Y=8.60) through the existing eastern X≈42 gables, turn toward the West Walk alignment around X≈48, then run north to approximately Z≈46. This yields an *estimated* ~28 m continuous upper circulation on each level, including existing 11.29 m; build-stage as-built lengths must be measured. The turning section crosses over the existing Library Court entry and part of West Walk. It is therefore a **coherent cross-range upper addition**, not a westward East Range extension or a pair of elevated pedestrian tubes. Do not extend toward the Great Hall beyond its protected west edge X=52, or obstruct its arches, SHORT WAY, LONG WAY or Utility Closet. Allow space for two new classroom bays per upper level only where real clearance permits; keep existing 125/225.
 
-**Acceptance requires:** clear before/after overhead and courtyard views; long same-coordinate comparison across all three floors; room entrance and stair tests; the owner can walk along a meaningful upper corridor rather than a tiny platform. Target ~20 m per upper level unless a documented approved alternative accomplishes the same experience. No disguised eight-metre extension.
+**Construction requirements:**
+- Treat the east gable openings and turning upper block as one plausible structural composition, supported and enclosed from the ground-level architecture. Provide aligned first/second-floor circulation, exterior walls, real roofs, stairs/thresholds as needed, working windows and safe parapets. Preserve the public ground-level library entrance and West Walk below, with their full practical head clearance and unmodified navigation.
+- Inspect and fit the existing Library Court entry roof/soffit around Y≈3.55, neighbouring Book Office/Catalogue roofs, ornamental facades, the Great Hall western edge and windows. A corridor floor at Y=4.86 is not automatically clear just because its centreline is unobstructed. Resolve *local* roof-and-wall junctions without modifying landmark geometry. Never create a slab through an occupied building or a structurally implausible hanging corridor.
+- Maintain unobstructed tower lookout sightlines, original windows and all ground-floor links. Protect the Great Hall sightlines and the Book Office entrance. Preserve all five scheduled classes, Short Way and Long Way in their accepted form.
+- Make the cross-range segment long enough to feel useful and contain multiple recognisable architectural bays and room entrances, not another 5-m bridge. Maintain stable floor-specific visual differences. Both F and S must remain walkable and have measurable additional distance.
+- Accommodate actual streaming boundaries and overlap of x/z across different y; verify correct collision, area residency, unloading and return. Keep architecture streamed on demand and monitor the existing over-budget startup transfer.
 
-**Stop condition:** If existing roof, building density or bell-tower sightline prevents an architecturally credible extension at this scale, STOP before altering geometry and report exact volume conflict plus a *specific* alternative scheme preserving the desired long upper circulation. Do not have Codex spend time trying multiple speculative variants.
+**Hard stop before extensive construction:** If the **West Walk or library-entry roof clearance**, the **Great Hall envelope**, or **existing occupied upper volumes** make the outlined L-shaped block impossible without destroying protected architecture or reducing ground-level access, stop and report the specific exact collision and one alternative. Do not shift back west, remove the roof, close the existing West Walk, or substitute another tiny sample. Small local fitting changes are acceptable if the protected routes and the essential L-shaped network remain.
+
+**Acceptance:** owner can walk a substantially longer F corridor and S corridor via the X≈42→48 turn, passing multiple coherent bays and classroom entrances; upper floors remain accessible from Public East Stair, existing 125/225 work, and original ground-level circulation remains intact. Provide photographs inside each level, from courtyard, West Walk, lookout and Great Hall approaches; report exact geometry, crossing clearances, route distances, startup delta, sightline survey and normal streamed entry/re-entry. Headless focused tests throughout, one full suite at the end. **This gate need not yet create an independent elevated loop or second staircase**; those remain Gates B/C.
 
 ### Gate B — Construct adjoining multistorey range and direct upper-level links (**requires owner approval after A**)
 
-Use the site-aware circulation concept above to build the new wing with meaningful upper corridors and direct F/S horizontal links to East Range. Include ordinary ground connections and an independent stair. Preserve all known landmark view cones and Great Hall/service footprints. Build a *network*, not isolated structures with a ground-only connecting walk.
+Use the newly built Gate A upper-level turn as an anchor for a genuinely adjacent, multistorey wing, with meaningful upper corridors and direct F/S horizontal links to the existing route. Include ordinary ground connections and an independent stair. Preserve all known landmark view cones and Great Hall/service footprints. Build a *network*, not isolated structures with a ground-only connecting walk.
 
 ### Gate C — Alternative stairs, loops and wrong-floor navigation (**requires approval**)
 
@@ -120,3 +127,9 @@ Choose the next subject, destination, checkpoint and deadline only after the upp
 5. Does Gate A finally feel like a substantial piece of school, even before the neighbouring wing arrives?
 
 **Gate B cannot be approved simply because Gate A tests pass; owner must experience the enlarged corridors first.**
+
+## 7. Pending design opportunities (do not implement in Gates A–C)
+
+- A **Great Hall Gallery**, entered from a remote high-floor corridor, above the hall and overlooking the dais; eventually a deliberate jump-down route with consistent fall/recovery behavior. Not an ordinary stair accessed only inside the Great Hall.
+- A navigable **bell tower with a summit classroom**, multiple entrances at different elevations and at least one high-level route from the future upper network. Avoid using the protected tower lookout as a new construction footprint.
+- No sixth lesson, hall gallery jumping mechanic or tower summit class until the connected-floor layout is built and the owner has approved it.

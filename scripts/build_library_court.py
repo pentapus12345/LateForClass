@@ -414,7 +414,6 @@ def teaching(f):
     f.opening('Latin north wall', 'cut')
     f.opening('North west end', 'cut')
     f.opening('North extension bay', 'cut')
-    f.box('cut', 60.82, 65.18, 2.86, 3.0, 73.31, 73.66)
     f.box('painted', 46.68, 79.12, 3.55, 3.71, 73.2, 73.33)
     f.box('painted', 46.68, 79.12, 3.58, 3.71, 70.64, 70.76)
     for x in (50.2, 54.3, 58.4, 63.0, 67.6, 71.7, 75.8):

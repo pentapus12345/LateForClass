@@ -522,10 +522,10 @@ class Level {
     }
 
     swingDirection(door, position) {
-        const { x, z, axis } = door.definition;
+        const { x, z, axis, openingSwing } = door.definition;
         const normalIsX = axis === 'x';
         const normalDistance = normalIsX ? position.x - x : position.z - z;
-        return normalDistance <= 0 ? 1 : -1;
+        return openingSwing ?? (normalDistance <= 0 ? 1 : -1);
     }
 
     swingDoor(door, swing) {

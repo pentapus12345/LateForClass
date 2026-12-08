@@ -61,6 +61,14 @@ def opening(face, center, base, width, height, rise, kind, depth, top):
     left, right = center - width / 2, center + width / 2
     spring = base + height - rise
     samples = head(left, right, spring, rise)
+    if kind == 'doorway':
+        # Open masonry passage with a dressed head, no glazing or sill.
+        face.field('ashlar', left, right, base + height, top, depth)
+        face.box('dressings', (left - .12, depth - .078, base), (left, depth + .004, base + height))
+        face.box('dressings', (right, depth - .078, base), (right + .12, depth + .004, base + height))
+        face.box('dressings', (left - .12, depth - .09, base + height),
+                 (right + .12, depth + .004, base + height + .19))
+        return left, right
     inset = depth + (0.38 if kind == 'louvre' else 0.31)
     # The inhabited ranges have a separate inner masonry leaf at depth 0.18.
     # Keep the glazing recessed and carry the sill and reveals to that leaf.
@@ -216,10 +224,11 @@ def range_front(face, centers, style, gate=None, inhabited=False):
 
 def tower(meshes):
     for rotation, x, z in [(0, 0, 2), (90, 2, 0), (180, 0, -2), (270, -2, 0)]:
-        # Local outward normals point +Z, +X, -Z, -X respectively.
         face = Facade(x, 0, z, rotation, meshes)
-        storey(face, -2.22, 2.22, -0.28, 5.3, [])
-        storey(face, -2.22, 2.22, 5.3, 10.58, [(0, 6.09, 0.89, 2.79, 0.48, 'glass')])
+        door = [(-1.37, 0, 1.10, 2.18, 0, 'doorway')] if rotation == 270 else []
+        storey(face, -2.22, 2.22, -0.28, 5.3, door)
+        opening_kind = 'clear glass' if rotation == 270 else 'glass'
+        storey(face, -2.22, 2.22, 5.3, 10.58, [(0, 6.09, 0.89, 2.79, 0.48, opening_kind)])
         storey(face, -2.22, 2.22, 10.58, 13.91,
                [(u, 11.22, 0.82, 2.19, 0.43, 'louvre') for u in (-0.71, 0.71)])
         face.box('ashlar', (-1.75, -0.25, 14.15), (1.75, 0.23, 14.65))
@@ -229,12 +238,10 @@ def tower(meshes):
             width = 0.16 if round(h / 0.6) % 2 else 0.34
             for low, high in [(-2.22, -2.22 + width), (2.22 - width, 2.22)]:
                 face.box('dressings', (low, -0.246, h), (high, -0.213, h + 0.57))
-    # Full square courses share their corners without overlapping face caps.
-    for y, scale in [(0.12, 1.6), (5.12, 0.76), (10.58, 1.18), (13.86, 1.58)]:
-        for a, b, projection in [(0, 0.07, 0.07), (0.07, 0.14, 0.13), (0.14, 0.19, 0.09)]:
-            edge = 2.22 + projection * scale
-            passage_box(meshes['dressings'], (-edge, y + a * scale, -edge),
-                        (edge, y + b * scale, edge), 2.45)
+        for y, scale in [(0.12, 1.6), (5.12, 0.76), (10.58, 1.18), (13.86, 1.58)]:
+            spans = [(-2.22, -2.04), (-.70, 2.22)] if door and y < 1 else [(-2.22, 2.22)]
+            for left, right in spans:
+                course(face, left, right, y, -.22, scale)
     for x in (-2.0, 2.0):
         for z in (-2.0, 2.0):
             for a, b, width in [(13.89, 14.96, 0.65), (14.96, 15.39, 0.40)]:
@@ -250,8 +257,9 @@ def tower(meshes):
 
 def cloister(meshes):
     stone, dressings = meshes['arcade stone'], meshes['dressings']
-    passage_box(stone, (4.75, 0, 4.0), (5.12, 1.42, 32.0), 2.4)
-    passage_box(dressings, (4.679, 1.42, 4.0), (5.191, 1.51, 32.0), 1.65)
+    for start, end in ((4, 29.07), (30.93, 32)):
+        passage_box(stone, (4.75, 0, start), (5.12, 1.42, end), 2.4)
+        passage_box(dressings, (4.679, 1.42, start), (5.191, 1.51, end), 1.65)
     for z in range(4, 33, 4):
         passage_box(stone, (4.600, 0, z - 0.23), (5.260, 2.55, z + 0.23), 2.4)
         passage_box(dressings, (4.479, 2.55, z - 0.34), (5.351, 2.86, z + 0.34), 1.65)
@@ -286,6 +294,10 @@ def lookout(meshes):
 
 
 def east_range_stack_roof(meshes):
+    manifest = json.loads(FIRST_COURT_MANIFEST.read_text())
+    definition = finish_source(manifest['areas'], 'east-range', key='id')['definition']
+    rear_wall = finish_source(definition['platforms'], 'Court ranges rear east wall')
+    garden_edge = platform_edge(rear_wall, 'x', 1)
     # The classroom roof meets the main north eave at z=38.31.
     face = Facade(42.31, 0, 32, 180, meshes)
     roof(face, 0, 12.16, 11.68, 13.48, 6.31, hip=2.2)
@@ -295,8 +307,9 @@ def east_range_stack_roof(meshes):
 
     # Close the view below the windows at the back of the adjoining court range.
     passage_box(meshes['ashlar'], (30.35, -0.24, 31.82), (42, 0, 32.02), 2.45)
-    passage_box(meshes['lawn'], (25.08, -0.30, 19), (43.1, -0.20, 31.82), 3.7)
-    passage_box(meshes['ashlar'], (25.08, -0.20, 19), (43.1, 0.98, 19.3), 2.45)
+    # The former garden footprint now contains the occupied East Court range.
+    passage_box(meshes['lawn'], (garden_edge, -0.30, 19), (43.1, -0.20, 31.82), 3.7)
+    passage_box(meshes['ashlar'], (garden_edge, -0.20, 19), (43.1, 0.98, 19.3), 2.45)
     passage_box(meshes['ashlar'], (42.80, -0.20, 19.3), (43.1, 0.98, 31.82), 2.45)
 
 

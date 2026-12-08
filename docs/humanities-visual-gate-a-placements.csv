@@ -1,0 +1,9 @@
+id,priority,feature,location_anchor,approx_x,approx_y,approx_z,requirements
+H1,1,Large woven Humanities tapestry,North Teaching south approach near language entrance,63,2.1,72.0,Choose clear wall bay; no existing sign/window/door blockage; hanging bar and folds
+H2,1,First original humanist portrait,Language lobby west wall free bay,61.2,1.8,75.3,Distinct fictional scholar; keep Latin entrance sign and door swing clear
+H3,1,Second original linguist portrait,Language lobby east wall free bay,64.8,1.8,78.7,Distinct age pose and frame; keep Greek entrance sign and door swing clear
+H4,1,Examination honours board,Candidates passage wall near alternate entrance,51.1,1.7,83.2,Do not replace candidates register or cover existing signage
+H5,2,Folio and grammar wall chart,History-to-languages approach clear wall,54,1.6,72.8,Original handwritten-looking educational diagram; not actionable navigation
+H6,2,Selective dark oak panelling,North teaching southern corridor wall section,56,0.7,73.1,Fitted to material/architecture; avoid doorway and signs
+H7,2,Small burgundy fabric hanging,Candidates return passage verified wall,45,1.8,77.5,Optional only if clear and safe
+H8,2,Carved wooden book stand / lectern,Language department bay with verified circulation clearance,63,0,79.0,Only if no collision or route narrowing; reusable compact mesh

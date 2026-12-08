@@ -8,6 +8,45 @@ file paths and test status from the time of the change.
 
 ## [Unreleased]
 
+### 2026-12-07 — Campanology in the Bell Tower
+
+- Opened the existing First Court tower from the west cloister and paved court approach. Eight stone flights climb to G-301 at Y=11.04 m inside the existing silhouette. The chamber has a fixed bell and rope, resonance slate, lectern and bench. The west lancet gives a guarded view over the court.
+- Fitted a reversible doorway from the East Range first floor at Y=4.86 m to the tower's Y=6.90 m landing. The source finish now clears the aperture, and the stone sills have single visible surfaces. The portal reuses the existing crossing and clipping code and works with the Great Hall unloaded. Tower scenery streams for the measured cloister and upper-wing sightlines. The tower lights use the school's existing fixed light setup to prevent shader changes on retirement.
+- Added Campanology as the sixth lesson. Applied Maintenance still rings at 15:19. Its Utility Closet checkpoint starts Campanology at 16:00, with an 80-second allowance until 17:20. Keyboard walkthroughs took about 32 seconds by the court, 23 by the upper doorway, and 26 with a wrong turn toward Library Court. First-time player timing is still unverified.
+- Verified the full school day, deadline, retry, restart, and all existing portal views. Both tower approaches passed reverse traversal, unloading and re-entry. Passed 171 shared Node tests, 137 shared headless Chrome tests, and the standalone SHORT WAY fixture in Node and Chrome. The geometry audit reported zero deterministic failures across 16 sampled routes and ten directed portal mouths. Existing overlap advisories outside the tower remain open.
+- Cold startup transferred 8,879,433 bytes on localhost, up 57,511 bytes from the working baseline and above the existing 8 MiB target. The 77,940-byte chamber fittings GLB loads with the tower. The new doorway's controlled views used 5.0–8.0 ms of median CPU render time at 1920×1080. Owner visual and gameplay review is pending.
+
+### 2026-12-07 — Whole-school geometry integrity audit
+
+- Added a development-only audit of the generated First Court GLBs, manifest surfaces and colliders. It indexes triangles, checks production movement traces and streamed boundaries, and records source and camera coordinates for review. The browser suite checks both sides of all eight directed portal clip planes using the production renderer.
+- The archived replay detected the C-004 retaining wall and viewing-balcony shutter. A separate injected render-only wall verified phantom-wall detection. The original reported walk-through wall near the Public East Stair remains unconfirmed.
+- The current scan passed all 15 sampled movement scenarios and found 34 high-confidence overlaps, including visible z-fighting at the High Teaching gable and Book Passage link. Left the flagged geometry for review. Passed 168 Node and 134 isolated headless Chrome tests.
+
+### 2026-12-07 — First Court architectural integrity repair
+
+- Moved the East Range garden and retaining wall outside the rebuilt Court Schools envelope. The old exterior GLB crossed the ground corridor beside History Studies C-004 at Z=19. Chrome showed the masonry obstruction before the rebuild and clear flagstones after it. The player walked the corridor in both directions and opened and entered C-004.
+- Fitted the northern stair landing to the masonry return, closed the exposed joint over the wayfinding wall and replaced the overlapping landing and return faces with adjoining stone surfaces. The signed wall in the reported Public East Stair view stopped the player at Z=32.50. A separate walk-through wall did not reproduce there. The adjoining ground arch at X=28.80 remained open in both directions.
+- Replaced the south gallery's exterior shutter with a masonry blind face beyond the portal clipping plane. The lookout view now shows the real Hall through the arch, and keyboard crossings reached Y=3.05 in the Hall and returned to Y=1.44 at the lookout. Fitted the Language Lobby soffit as one structural limestone lintel, removing the separate render-only strip.
+- Rebuilt and versioned `first_court_exterior.glb` (`56f5dd3f725a`, 700,704 B), `great_hall.glb` (`33b34fc74b4c`, 2,864,240 B) and `library_court.glb` (`49e7a265b9d8`, 978,516 B). Combined model size fell by 2,740 B. The focused keyboard route recorded zero loading holds, a 16.7 ms p95 callback interval and a 66.6 ms maximum.
+- The full runs passed 162 Node checks, 133 shared headless Chrome checks and the standalone SHORT WAY fixture's six Node and four Chrome checks. Three new geometry regressions cover the retaining wall, portal clipping and stair and lintel surface ownership. A separate keyboard run completed all five lessons, retries and Restart Day with zero loading holds.
+
+### 2026-12-05 — The Living School campus furnishings
+
+- Gave the East Range green teaching slates, brass instruments and specimen cabinets. Furnished the High Teaching Wing with drawing easels, plaster casts, an indigo seminar room and a survey table with plans and a theodolite.
+- Fitted the Old Library with tall book presses and map tables. Gave the Book Office a receiving counter and dispatch pigeonholes, the Catalogue Room index drawers and a glazed manuscript table, and Book Passage a shallow inventory display. The shelf depth, table placement and map height leave the west reading aisle and existing exit sign clear.
+- Retained the Humanities reference sample and fitted History, Latin and Greek with distinct study displays, keeping the existing Latin lesson notice visible. Gave the Court Schools reading, languages, drawing, history and natural history rooms subject-specific furnishings on both floors.
+- Four area-owned GLBs use the established oak texture and original compact atlases. Furniture uses the existing placement collision, and mounted displays use the existing visual-only placements. East Range and Court Schools use 1,195,100 B, Library 533,364 B, Book Passage 70,880 B and Humanities 190,092 B. Cold startup gained 3,957 B from the manifest and fetched none of the new models.
+- Captured 21 matched headless Chrome views. Median CPU render time at fixed views rose from 1.7 to 2.4 ms in Natural Philosophy, 1.8 to 2.7 ms in Drawing Studio, 1.2 to 2.7 ms in the Old Library, and 1.7 to 2.5 ms in Court Natural History. Keyboard exploration recorded zero loading holds, a 16.7 ms p95 callback interval and maxima of 50 ms and 66.6 ms on the two routes. Cold startup transferred 8,821,917 B, still above the existing 8 MiB target.
+- Passed 130 shared Chrome checks, six Node and four Chrome SHORT WAY fixture checks, and the five-class keyboard playthrough with retries and Restart Day. The focused furniture check verified two-way access through 25 classroom doors. The final full Node run passed 152 of 159 checks. All seven failed movement and lifecycle checks passed on a focused rerun with the unchanged committed movement settings.
+
+### 2026-12-05 — Humanities Reference Wing visual sample
+
+- Hung a 1.83 × 1.85 m folded burgundy tapestry on a timber rod in the approach to the language lobby. Fitted 7.46 m of dark oak dado and a grammar folio along the same wall. Added a smaller textile at the Candidates’ return.
+- Framed two original fictional scholars in distinct period styles. Mounted them farther into the language lobby to clear the Latin plaques and Greek teaching notice. Fitted the aged oak Examination Distinctions board beside the Candidates’ register. Omitted the optional lectern because the lobby has no recess clear of circulation.
+- The North Teaching model (`67518e142805`) adds 457,024 B on approach, with 3,144 triangles and 25 material batches. Cold startup transferred 8,817,959 B, up 264 B for the manifest and still above the existing 8 MiB budget. Startup deferred the Humanities model. Warm startup transferred 1,235 B. At matched approach and lobby views, median CPU render time rose by 0.2–0.8 ms.
+- Captured nine matched first-person viewpoints and three views from a production keyboard walkthrough. Opened and entered History, Greek and both Latin doors, crossed into Upper Schools and checked unloading, cached re-entry, persistent door state and restart. The walkthrough recorded zero loading holds, a 16.7 ms p95 callback interval and an 83.4 ms maximum.
+- Passed 158 Node and 129 shared headless Chrome tests with the committed movement settings, plus six Node and four Chrome checks for the standalone SHORT WAY fixture. The added geometry test checks wall fit and door leaf clearance. Completed the five-class day, including retries and Restart Day, with zero loading holds. Latin took 14.38 s against its 30 s deadline.
+
 ### 2026-12-05 — Repair the Great Hall dais fireplace
 
 - Rebuilt the firebox around a shared jamb and arch profile. The lower stone boxes and their trim previously exposed masonry at the inner cheeks. The new surround meets dark cheeks, a continuous arch lining, a fitted back and a raised hearth beneath the existing mantel. The fireplace collision footprint stayed in place.
