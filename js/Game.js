@@ -61,6 +61,12 @@ class Game {
                 solidRendering: true
             };
             const experiment = params.get('experiment');
+            if (requestedLevelId === 4 && mode === 'practice' && ['paper-trail', 'records'].includes(experiment)) {
+                const { PaperTrail } = await import('./PaperTrail.js?v=20261217-slip');
+                this.paperTrail = new PaperTrail();
+                trialCheckpoint = this.paperTrail.configurePractice(school);
+                Object.assign(levelDefinition, trialCheckpoint);
+            }
             if (requestedLevelId === 4 && explore && experiment === 'self-sighting') {
                 const { SelfSighting } = await import('./short-way/SelfSighting.js?v=20261209');
                 this.drawSelf = (scene, draw) => {
@@ -86,7 +92,7 @@ class Game {
         this.world = new World(school, this.config, LEVELS_URL, work => this.runEngineWork(work));
         this.day = daySchedule ? new SchoolDay(daySchedule, this.world) : null;
         if (trialCheckpoint) {
-            this.prefectTrial.setEnabled(this.world, true);
+            this.prefectTrial?.setEnabled(this.world, true);
             this.practiceDeparture = trialCheckpoint.departure;
         }
         this.session = this.day?.createSession() ?? new GameSession(levelDefinition);
@@ -321,6 +327,7 @@ class Game {
         this.player.resetPosition(position, lookAt, this.world);
         this.session.reset();
         this.prefectTrial?.reset();
+        this.paperTrail?.reset();
         this.selfSighting?.resetMotion();
         this.pointerLockFailed = false;
         this.syncPlayState();
@@ -372,6 +379,10 @@ class Game {
         }
         if (action === 'interact') {
             const now = performance.now();
+            if (this.paperTrail?.interact(this.player.position, this.world.getEnteredRoomId(this.player.position), now)) {
+                this.updateObjective(now);
+                return;
+            }
             if (this.prefectTrial?.takePass(this.player.position, this.session, now)) {
                 this.updateObjective(now);
                 return;
@@ -451,6 +462,9 @@ class Game {
         } else if (classroom && !destinationRoomId && this.world.canConfirmArrival(position)) {
             instruction = 'Press E to enter the classroom';
         }
+        if (this.paperTrail) {
+            instruction = this.paperTrail.objective(position, this.world.getEnteredRoomId(position), instruction, now);
+        }
         this.ui.renderObjective(instruction);
         if (this.prefectTrial) {
             this.ui.renderPrefect(this.prefectTrial.status(now), true);
@@ -466,6 +480,7 @@ class Game {
     render() {
         this.runEngineWork(() => {
             this.prefectTrial?.updateVisuals(this.world);
+            this.paperTrail?.updateVisuals(this.world);
             if (!this.world.renderPortals(this.renderer, this.player.camera, this.drawSelf)) {
                 this.renderer.render(this.scene, this.player.camera);
             }
@@ -533,7 +548,7 @@ class Game {
             return;
         }
         const roomId = this.world.getEnteredRoomId(this.player.position);
-        if (this.session.enterRoom(roomId, now)) {
+        if (this.session.enterRoom(roomId, now, this.paperTrail?.canAttend)) {
             this.presentResult(now);
         } else {
             this.ui.renderTiming(this.session.snapshot(now));

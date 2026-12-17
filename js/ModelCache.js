@@ -1,3 +1,5 @@
+const MODEL_FETCH_TIMEOUT_MS = 10000;
+
 // A world owns one cache. Instances borrow template resources until world teardown.
 class ModelCache {
     constructor(levelsUrl) {
@@ -54,11 +56,7 @@ class ModelCache {
 
     async readTemplate(url) {
         try {
-            const response = await fetch(url, { signal: AbortSignal.timeout(10000) });
-            if (!response.ok) {
-                throw new Error(`HTTP ${response.status}`);
-            }
-            const data = await response.arrayBuffer();
+            const data = await this.#readModelData(url);
             const loader = new THREE.GLTFLoader();
             const { scene } = await new Promise((resolve, reject) => {
                 loader.parse(data, THREE.LoaderUtils.extractUrlBase(url), resolve, reject);
@@ -72,6 +70,26 @@ class ModelCache {
             return new THREE.Group().add(scene);
         } catch (error) {
             throw new Error(`Failed to load furniture model ${url}`, { cause: error });
+        }
+    }
+
+    async #readModelData(url) {
+        const read = async () => {
+            const response = await fetch(url, { signal: AbortSignal.timeout(MODEL_FETCH_TIMEOUT_MS) });
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}`);
+            }
+            return await response.arrayBuffer();
+        };
+        try {
+            return await read();
+        } catch (error) {
+            // Fetch and body reads can fail transiently while an area streams.
+            // Keep the retry shared by all placements waiting on this model.
+            if (this.disposed || !['TypeError', 'TimeoutError', 'AbortError'].includes(error.name)) {
+                throw error;
+            }
+            return await read();
         }
     }
 

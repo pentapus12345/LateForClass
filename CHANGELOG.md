@@ -8,6 +8,18 @@ file paths and test status from the time of the change.
 
 ## [Unreleased]
 
+### 2026-12-17 — Paper Trail pickup and C-104 finishes
+
+- Replaced the Correction Slip label with a removable, sealed document visible from the C-104 spawn. The pickup prompt appears within reach of the sheet. Pickup and countersigning now confirm the action and show the next objective.
+- Stopped the central gate masonry at the underside of the first-floor slab so its top cannot compete with the boards. Aligned the curved window infill texture with the interior masonry in the exterior builder and rebuilt the GLB.
+- Completed practice from the regular spawn using keyboard controls through the Cloister, Book Office, and Catalogue Room. Verified a natural timeout and Retry, and walked the standard six-class game's Mathematics leg through to the Latin departure. Passed 172 shared Node checks, 140 shared Chrome checks, three focused checks, and the whole-school geometry audit. [Walkthrough](docs/references/paper-trail-practice/walkthrough.mp4) · [Before](docs/references/paper-trail-practice/before-spawn.png) · [After](docs/references/paper-trail-practice/after-spawn.png)
+
+### 2026-12-17 — Paper Trail practice and Cloister streaming
+
+- Added Records & Corrections as a standalone practice at `/?level=4&mode=practice&experiment=paper-trail` (`experiment=records` is also accepted in practice mode). The design-only entry previously fell through to Mathematics. Practice starts in C-104 at 19:45 and requires collecting the slip, countersigning it at L-001, and entering L-002 before 21:15. Retry clears the paperwork. The eighth lesson remains outside the school-day timetable.
+- Retry a model transfer once when a network or timeout error interrupts the request. Chrome reproduced “Passage unavailable” when the East Range model connection was reset near the Cloister entrance. Verified that the failed request recovered and the normal Mathematics route crossed both Cloister thresholds in both directions.
+- Verified the Paper Trail checkpoint, objective and slip pickup in headless Chrome. Checked countersigning and arrival gating from staged room positions. Passed 172 shared Node checks, 140 shared Chrome checks, five prefect checks, and two focused Paper Trail and streaming regression checks.
+
 ### 2026-12-11 — Overnight gameplay corrections
 
 - Matched First Court collision to the full visible flagstone walk, lawn and four curbs. Reproduced falls on the south paving in three lanes, then verified supported walking, jumping, the tower threshold and a return after streamed unload.

@@ -355,7 +355,9 @@ class Level {
         canvas.width = secondaryFrom === undefined ? 512 : 1024;
         canvas.height = Math.round(canvas.width * height / width);
         const context = canvas.getContext('2d');
-        if (notices) {
+        if (style === 'document') {
+            this.drawDocument(context, canvas, lines);
+        } else if (notices) {
             this.drawNoticeboard(context, canvas, name, notices);
         } else {
             this.drawSign(context, canvas, lines, backgroundColor, style, secondaryFrom);
@@ -407,6 +409,34 @@ class Level {
             }
             context.fillText(line, canvas.width / 2, (index + 1) * lineHeight, canvas.width - 32);
         }
+    }
+
+    drawDocument(context, { width, height }, [heading, title, instruction]) {
+        context.fillStyle = '#fff1c7';
+        context.fillRect(0, 0, width, height);
+        context.strokeStyle = '#83442f';
+        context.lineWidth = 5;
+        context.strokeRect(18, 18, width - 36, height - 36);
+
+        context.fillStyle = '#3a271e';
+        context.textAlign = 'center';
+        context.textBaseline = 'middle';
+        context.font = 'bold 53px Georgia';
+        context.fillText(heading, width / 2, height * .23, width - 60);
+        context.fillText(title, width / 2, height * .33, width - 60);
+        context.font = 'bold 23px Georgia';
+        context.fillText(instruction, width / 2, height * .46, width - 60);
+
+        for (const line of [.57, .64, .71]) {
+            context.fillRect(width * .17, height * line, width * .54, 2);
+        }
+        context.fillStyle = '#ae4034';
+        context.beginPath();
+        context.arc(width * .73, height * .78, 45, 0, Math.PI * 2);
+        context.fill();
+        context.fillStyle = '#fff1c7';
+        context.font = 'bold 30px Georgia';
+        context.fillText('C-104', width * .73, height * .78);
     }
 
     drawNoticeboard(context, { width, height }, title, notices) {

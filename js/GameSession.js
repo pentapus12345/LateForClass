@@ -64,11 +64,11 @@ class GameSession {
         return this.#schoolClock?.creditEngineStall(durationMs) ?? 0;
     }
 
-    enterRoom(roomId, now) {
+    enterRoom(roomId, now, canAttend = true) {
         if (this.checkDeadline(now)) {
             return true;
         }
-        if (!this.isRunning || roomId === null || roomId !== this.destinationRoomId) {
+        if (!this.isRunning || !canAttend || roomId === null || roomId !== this.destinationRoomId) {
             return false;
         }
         this.#finish('arrived', roomId, now);

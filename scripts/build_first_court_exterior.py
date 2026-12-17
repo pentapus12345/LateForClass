@@ -56,7 +56,7 @@ def head(left, right, spring, rise):
     return [(left, spring), (right, spring)]
 
 
-def opening(face, center, base, width, height, rise, kind, depth, top):
+def opening(face, center, base, width, height, rise, kind, depth, top, match_inner_wall=False):
     """Fill the wall above a real reveal, then add its sill, hood and inset."""
     left, right = center - width / 2, center + width / 2
     spring = base + height - rise
@@ -83,9 +83,11 @@ def opening(face, center, base, width, height, rise, kind, depth, top):
             crown = base + height
             # Match the interior ashlar's world-space course projection across
             # the rectangular inner leaf and the curved window head.
+            # Blender inverts V at export; the runtime box UVs use height directly.
             corners = [face.point(point) for point in
                        [(u, reveal, v), (x, reveal, y), (x, reveal, crown), (u, reveal, crown)]]
-            face.meshes['ashlar'].quad(corners, [(z / 2.45, h / 2.45) for _, z, h in corners])
+            face.meshes['ashlar'].quad(corners, [(z / 2.45, 1 - h / 2.45 if match_inner_wall else h / 2.45)
+                                                 for _, z, h in corners])
         face.quad('dressings', [(x, depth - 0.08, y), (u, depth - 0.08, v),
                                 (u, depth - 0.08, v + surround), (x, depth - 0.08, y + surround)])
         face.quad('dressings', [(x, depth - 0.08, y + surround), (u, depth - 0.08, v + surround),
@@ -127,10 +129,10 @@ def opening(face, center, base, width, height, rise, kind, depth, top):
     return left, right
 
 
-def storey(face, left, right, bottom, top, windows, depth=-0.22):
+def storey(face, left, right, bottom, top, windows, depth=-0.22, match_inner_wall=False):
     current = left
     for center, base, width, height, rise, kind in windows:
-        start, end = opening(face, center, base, width, height, rise, kind, depth, top)
+        start, end = opening(face, center, base, width, height, rise, kind, depth, top, match_inner_wall)
         face.field('ashlar', current, start, bottom, top, depth)
         face.field('ashlar', start, end, bottom, base, depth)
         current = end
@@ -194,8 +196,8 @@ def range_front(face, centers, style, gate=None, inhabited=False):
         def glazed(windows):
             return [(*row[:-1], 'clear glass' if row[-1] == 'glass' else row[-1]) for row in windows]
 
-        storey(face, left, right, 0, split, glazed(lower))
-        storey(face, left, right, split, eave, glazed(upper))
+        storey(face, left, right, 0, split, glazed(lower), match_inner_wall=True)
+        storey(face, left, right, split, eave, glazed(upper), match_inner_wall=True)
     else:
         storey(face, left, right, 0, split, lower)
         storey(face, left, right, split, eave, upper)
