@@ -13,7 +13,7 @@ function makeSchoolDoorways(doorways, space, world) {
     });
 }
 
-function renderThresholds(link, renderer, camera, spaces) {
+function renderThresholds(link, renderer, camera, spaces, renderPass) {
     if (!link.apertures) {
         link.apertures = new ApertureRenderer(renderer, spaces);
     }
@@ -21,7 +21,7 @@ function renderThresholds(link, renderer, camera, spaces) {
     camera.near = .015;
     camera.updateProjectionMatrix();
     try {
-        link.apertures.render(link.space, camera);
+        link.apertures.render(link.space, camera, renderPass);
     } finally {
         camera.near = originalNear;
         camera.updateProjectionMatrix();
@@ -84,7 +84,7 @@ class ShortWay {
         return this.space === this.passage ? this.passage.level : null;
     }
 
-    render(renderer, camera) {
+    render(renderer, camera, drawSelf) {
         const { x, z } = camera.position;
         const { minX, maxX, minZ, maxZ } = this.hallRoom;
         // Include the full door reveals beyond the registered room bounds.
@@ -98,7 +98,16 @@ class ShortWay {
         if (!this.localLevel && !inHall && !inWestLobby && !inBookLink && !inServiceEntrance && !atDoorway) {
             return false;
         }
-        renderThresholds(this, renderer, camera, [this.hall, this.passage]);
+        // A two-hop view through the passage returns to the actual Hall.
+        // A balcony or tower pass can never expose the first-person figure.
+        const renderPass = drawSelf && this.space === this.hall ? (space, entrance, depth, draw) => {
+            if (depth === 2 && space === this.hall && this.hall.mouths.includes(entrance)) {
+                drawSelf(space.scene, draw);
+            } else {
+                draw();
+            }
+        } : undefined;
+        renderThresholds(this, renderer, camera, [this.hall, this.passage], renderPass);
         return true;
     }
 

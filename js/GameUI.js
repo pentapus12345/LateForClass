@@ -72,6 +72,59 @@ class GameUI {
         this.container.appendChild(canvas);
     }
 
+    renderPrefect(status, visible) {
+        if (!this.prefectStatus && !status) {
+            return;
+        }
+        if (!this.prefectStatus) {
+            this.prefectStatus = this.document.createElement('div');
+            this.prefectStatus.id = 'prefect-status';
+            this.passStatus = this.document.createElement('span');
+            this.inspectionStatus = this.document.createElement('span');
+            this.inspectionStatus.setAttribute('role', 'status');
+            this.prefectStatus.append(this.passStatus, this.inspectionStatus);
+            this.container.append(this.prefectStatus);
+        }
+        const { hasPass, message } = status ?? {};
+        this.prefectStatus.hidden = !visible || !(hasPass || message);
+        this.passStatus.hidden = !hasPass;
+        this.passStatus.textContent = 'Hall Pass';
+        this.inspectionStatus.hidden = !message;
+        if (this.inspectionStatus.textContent !== (message ?? '')) {
+            this.inspectionStatus.textContent = message ?? '';
+        }
+    }
+
+    showPrefectDialogue(hasPass, respond) {
+        const dialog = this.document.createElement('dialog');
+        dialog.id = 'prefect-dialogue';
+        dialog.setAttribute('aria-labelledby', 'prefect-question');
+        dialog.innerHTML = '<h2 id="prefect-question">Hall Pass, please.</h2><p></p><button type="button"></button>';
+        const action = dialog.querySelector('button');
+        dialog.querySelector('p').textContent = hasPass
+            ? 'The prefect waits while you show your pass.'
+            : 'You need a Hall Pass for this passage. The public route is still open.';
+        action.textContent = hasPass ? 'Show Hall Pass' : 'Return to the notice';
+        dialog.addEventListener('cancel', event => event.preventDefault());
+        dialog.addEventListener('keydown', event => {
+            if (event.code === 'Enter' || event.code === 'Space') {
+                event.preventDefault();
+                event.stopPropagation();
+                if (!event.repeat) {
+                    action.click();
+                }
+            }
+        });
+        action.addEventListener('click', () => {
+            dialog.close();
+            dialog.remove();
+            respond();
+        }, { once: true });
+        this.container.append(dialog);
+        dialog.showModal();
+        action.focus();
+    }
+
     setEnabled(enabled) {
         this.startButton.disabled = !enabled;
         this.optionsButton.disabled = !enabled;
@@ -83,10 +136,10 @@ class GameUI {
         this.screenMessage.textContent = message;
     }
 
-    renderSession(session, pointerLockFailed, passageState, day) {
+    renderSession(session, pointerLockFailed, passageState, day, prefectEncounter) {
         const { phase, schedule, arrivedRoomId } = session;
         const running = phase === 'running';
-        this.startScreen.hidden = running || this.optionsOpen;
+        this.startScreen.hidden = running || this.optionsOpen || Boolean(prefectEncounter);
         this.optionsScreen.hidden = !this.optionsOpen;
         this.schedulePanel.hidden = !schedule || this.optionsOpen;
         this.restartDayButton.hidden = !day || day.phase === 'complete';

@@ -293,9 +293,9 @@ class World {
         return link ? moveThroughThreshold(link, player, axis, distance, this) : null;
     }
 
-    renderPortals(renderer, camera) {
+    renderPortals(renderer, camera, drawSelf) {
         if (this.shortWay) {
-            return this.shortWay.render(renderer, camera);
+            return this.shortWay.render(renderer, camera, drawSelf);
         }
         const link = this.schoolDoorways;
         if (link.space.apertureMouths.some(mouth => mouth.ready() && mouth.visibleFrom(camera.position))) {

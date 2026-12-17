@@ -716,6 +716,58 @@ function registerFirstCourtTests(test, manifest, levelsUrl) {
             check(player.position.x < 4.75 && player.isGrounded, 'Player jumped through the courtyard parapet');
         }));
 
+    test('First Court supports walking and jumping across the visible courtyard floor', () => withSchool(world => {
+        const player = new Player(GAME_CONFIG);
+        const routes = [
+            [6.25, 4.45, 6.25, 3.45, -0.195],
+            [14, 4.45, 14, 3.45, -0.195],
+            [23.65, 4.45, 23.65, 3.45, -0.195],
+            [6.25, 3.55, 23.65, 3.55, -0.195, 'moveBack'],
+            [23.65, 3.55, 23.65, 28.8, -0.195],
+            [23.65, 25.4, 6.25, 25.4, -0.195],
+            [6.25, 28.8, 6.25, 3.55, -0.195],
+            [6.25, 6, 23.5, 24, -0.195],
+            [14, 4.45, 14, 8, -0.195, 'moveForward', true],
+            [14, 6, 14, 24, -0.121],
+            [6.25, 30, 3.8, 30, -0.195],
+            [3.8, 30, 6.25, 30, -0.195]
+        ];
+        for (const [x, z, targetX, targetZ, minimumY, action = 'moveForward', jump] of routes) {
+            const floor = world.getVerticalCollision({ x, y: 0, z }, -0.25, GAME_CONFIG.playerRadius,
+                GAME_CONFIG.playerHeight) ?? -0.195;
+            const direction = action === 'moveBack' ? -1 : 1;
+            player.resetPosition({ x, y: floor, z }, {
+                x: x + (targetX - x) * direction, y: floor + GAME_CONFIG.cameraHeight,
+                z: z + (targetZ - z) * direction
+            }, world);
+            player.pressAction(action);
+            if (jump) {
+                player.pressAction('jump');
+            }
+            const distance = Math.hypot(targetX - x, targetZ - z);
+            const steps = Math.ceil(distance / GAME_CONFIG.moveSpeed * 120);
+            for (let step = 0; step < steps; step++) {
+                player.update(1 / 120, world);
+                const position = player.position;
+                if (position.y < minimumY - 0.01) {
+                    const below = [...world.active.values()].flatMap(level => level.solids.filter(solid =>
+                        solid.maxY <= minimumY + 0.1 &&
+                        position.x >= solid.minX && position.x <= solid.maxX &&
+                        position.z >= solid.minZ && position.z <= solid.maxZ))
+                        .sort((a, b) => b.maxY - a.maxY).slice(0, 3)
+                        .map(solid => ({ id: solid.id, top: solid.maxY }));
+                    throw new Error(JSON.stringify({
+                        route: [x, z, targetX, targetZ], position: position.toArray(),
+                        minimumY, activeAreas: [...world.active.keys()], surfacesBelow: below
+                    }));
+                }
+            }
+            check(Math.hypot(player.position.x - targetX, player.position.z - targetZ) < 0.3,
+                'Obstructed courtyard route to ' + [targetX, targetZ] + ' at ' + player.position.toArray());
+            player.clearInput();
+        }
+    }));
+
     test('All school rooms have unique public labels and only classrooms are schedulable', () =>
         withSchool((world, scene) => {
             const approved = new Map([
@@ -1465,6 +1517,168 @@ function registerFirstCourtTests(test, manifest, levelsUrl) {
         }));
 
     if (typeof window !== 'undefined') {
+        test('Institutional Conduct departs from the streamed Bell Chamber floor', async () => {
+            const { PrefectTrial } = await import('../../js/PrefectTrial.js?v=20261209');
+            const trial = await PrefectTrial.load();
+            const world = new World(schoolFromManifest(manifest), GAME_CONFIG, levelsUrl);
+            const scene = new THREE.Scene();
+            try {
+                const day = new SchoolDay(trial.extendDay(manifest.daySchedule), world);
+                while (day.advance()) {
+                    // Advance the timetable to the departure being tested.
+                }
+                trial.setEnabled(world, true);
+                world.attach(scene, new LightingManager(scene, { shadowMap: {} }));
+                const checkpoint = day.checkpoint;
+                const { playerRadius, playerHeight } = GAME_CONFIG;
+                const areaIds = new Set([checkpoint.areaId, ...world.requiredAreasAt(checkpoint.position, playerRadius)]);
+                for (const id of areaIds) {
+                    await world.loadArea(id);
+                    world.activateArea(id);
+                }
+                const player = new Player(GAME_CONFIG);
+                const game = {
+                    world, config: GAME_CONFIG, pendingDayCheckpoint: checkpoint,
+                    resetRun(position, lookAt) { player.resetPosition(position, lookAt, world); },
+                    updateInterface() {}
+                };
+                Game.prototype.prepareDayCheckpoint.call(game);
+                check(!game.dayCheckpointError && !game.pendingDayCheckpoint && player.isGrounded,
+                    'A supported Bell Chamber departure must be accepted');
+                check(world.getEnteredRoomId(player.position) === 'bell-chamber' &&
+                    !world.isBlocked(player.position, playerRadius, playerHeight),
+                    'The player must start inside the Bell Chamber with a clear footing');
+                check(trial.canTakePass(player.position), 'The issuing point must be within reach at departure');
+                scene.updateMatrixWorld(true);
+                const notice = scene.getObjectByName('Hall Pass issue notice');
+                const direction = notice.position.clone().sub(player.camera.position);
+                const ray = new THREE.Raycaster(player.camera.position, direction.clone().normalize(), 0, direction.length() + .005);
+                const firstSurface = ray.intersectObjects(scene.children, true).find(hit =>
+                    hit.object.visible && hit.object.parent.visible && hit.object.material.opacity > 0);
+                check(firstSurface?.object === notice, 'The tower louvre must not obscure the Hall Pass notice');
+
+                // The first departure still faces the exit. A genuine timeout
+                // retries the same checkpoint on a fresh clock facing the rack.
+                game.day = day;
+                game.prefectTrial = trial;
+                game.ui = { renderSchedule() {} };
+                game.session = day.createSession();
+                game.session.start();
+                game.session.setPlayAccess(true, 0);
+                check(game.session.snapshot(0).remainingMs === 85000, 'The practice bell must be at 19:10');
+                check(game.session.checkDeadline(85000), 'The seventh lesson did not time out at the bell');
+                game.prepareDayCheckpoint = Game.prototype.prepareDayCheckpoint;
+                Game.prototype.resetDayLeg.call(game);
+                const rack = trial.definition.retryLookAt;
+                const directionToRack = new THREE.Vector3(rack.x, rack.y, rack.z).sub(player.camera.position).normalize();
+                check(player.camera.getWorldDirection(new THREE.Vector3()).dot(directionToRack) > .9999 &&
+                    player.isGrounded && !trial.hasPass && game.session.snapshot(85000).remainingMs === 85000,
+                    'A late retry must face the rack, grounded, without a pass and with a fresh deadline');
+                check(day.snapshot('ready').lessons.slice(0, 6).every(lesson => lesson.status === 'attended'),
+                    'Retry lost a previous attendance');
+
+                await world.loadArea(trial.definition.gateAreaId);
+                world.activateArea(trial.definition.gateAreaId);
+                scene.updateMatrixWorld(true);
+                for (const [side, target] of Object.entries(trial.definition.gateApproaches)) {
+                    player.resetPosition(target.position, target.lookAt, world);
+                    check(player.isGrounded && !world.isBlocked(player.position, playerRadius, playerHeight),
+                        side + ' notice return must be a clear grounded position');
+                    const warningRay = new THREE.Raycaster(player.camera.position,
+                        player.camera.getWorldDirection(new THREE.Vector3()), 0, 3);
+                    const warning = warningRay.intersectObjects(scene.children, true).find(hit =>
+                        hit.object.visible && hit.object.parent.visible && hit.object.material.opacity > 0);
+                    check(warning?.object.name === (side === 'north' ? 'North stair restriction' : 'Court Schools restriction'),
+                        side + ' return is not facing a visible restriction sign');
+                }
+            } finally {
+                world.dispose();
+            }
+        });
+
+        test('The optional SHORT WAY figure is visible only after the two-mouth return', async () => {
+            const { SelfSighting } = await import('../../js/short-way/SelfSighting.js?v=20261209');
+            await withSchool((world, scene) => {
+                const renderer = new THREE.WebGLRenderer({ preserveDrawingBuffer: true });
+                const self = new SelfSighting();
+                const player = new Player(GAME_CONFIG);
+                const camera = player.camera;
+                const hall = world.shortWay;
+                let figurePasses = 0;
+                renderer.setSize(320, 200, false);
+                player.resizeCamera(320, 200);
+                const gl = renderer.getContext();
+                const readFrame = () => {
+                    const pixels = new Uint8Array(320 * 200 * 4);
+                    gl.readPixels(0, 0, 320, 200, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+                    return pixels;
+                };
+                const drawSelf = (scene, draw) => self.draw(scene, player, () => {
+                    check(renderer.getRenderTarget(), 'The first-person screen received the figure');
+                    check(self.figure.position.equals(player.position) && self.figure.rotation.y === player.yaw,
+                        'The rendered figure did not use the current player pose');
+                    figurePasses++;
+                    draw();
+                });
+                try {
+                    for (const mouth of hall.hall.mouths) {
+                        player.resetPosition({ x: 72, y: 0, z: 35 }, {
+                            x: mouth.origin.x, y: 1.6, z: mouth.origin.z
+                        }, world);
+                        world.renderPortals(renderer, camera);
+                        const baseline = readFrame();
+                        const passes = hall.apertures.passes;
+                        figurePasses = 0;
+                        world.renderPortals(renderer, camera, drawSelf);
+                        check(figurePasses > 0 && hall.apertures.passes === passes,
+                            'The figure required a new portal pass or was never drawn');
+                        const frame = readFrame();
+                        check(frame.some((value, index) => Math.abs(value - baseline[index]) > 12),
+                            'The figure was fully occluded at the reciprocal sightline');
+                        check(!self.figure.parent, 'The figure leaked into the world scene');
+                    }
+                    const animate = () => {
+                        const before = player.position.clone();
+                        player.update(1 / 30, world);
+                        self.updateMotion(player, before, 1 / 30);
+                    };
+                    player.pressAction('moveForward');
+                    animate();
+                    const walking = self.legs.map(leg => leg.rotation.x);
+                    check(Math.abs(walking[0]) > .05 && walking[0] === -walking[1],
+                        'Walking must visibly alternate the leg swing');
+                    const forwardPhase = self.phase;
+                    player.releaseAction('moveForward');
+                    player.pressAction('moveBack');
+                    animate();
+                    check(self.phase < forwardPhase, 'The gait must reverse with backwards movement');
+                    player.clearInput();
+                    animate();
+                    check(self.legs.every(leg => leg.rotation.x === 0), 'Standing still must stop the gait');
+                    player.pressAction('jump');
+                    animate();
+                    check(player.position.y > 0 && self.legs.every(leg => leg.rotation.x < -.1),
+                        'A real jump uses the distinct airborne pose');
+                    self.resetMotion();
+                    check(self.phase === 0 && self.legs.every(leg => leg.rotation.x === 0),
+                        'Reset must clear the procedural pose');
+                    for (const mouth of hall.doorways.slice(0, 4)) {
+                        camera.position.copy(mouth.origin).addScaledVector(mouth.normal, -1.3);
+                        camera.position.y += 1.5;
+                        camera.lookAt(mouth.origin.clone().addScaledVector(mouth.up, 1.5));
+                        figurePasses = 0;
+                        check(world.renderPortals(renderer, camera, drawSelf) &&
+                            hall.apertures.passes > 1 && figurePasses === 0,
+                            'An ordinary balcony aperture rendered the first-person figure');
+                    }
+                    check(!scene.getObjectByName(self.figure.name), 'The figure persisted after rendering');
+                } finally {
+                    self.dispose();
+                    renderer.dispose();
+                }
+            });
+        });
+
         test('Every impossible doorway renders only the receiving side of its clip plane', () =>
             withSchool((world, scene) => {
                 const renderer = new THREE.WebGLRenderer({ preserveDrawingBuffer: true });

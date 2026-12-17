@@ -1,10 +1,11 @@
-"""Resize embedded PNG/JPEG textures in a static GLB using macOS sips."""
+"""Resize embedded GLB textures with macOS sips or recompress PNG data losslessly."""
 
 import argparse
 import json
 import struct
 import subprocess
 import tempfile
+import zlib
 from pathlib import Path
 
 
@@ -18,7 +19,39 @@ def pad(data, value=b'\0'):
     return data + value * (-len(data) % 4)
 
 
-def optimize(source, destination, max_edge):
+def recompress_png(data):
+    signature = b'\x89PNG\r\n\x1a\n'
+    if not data.startswith(signature):
+        raise ValueError('Invalid embedded PNG signature.')
+    before, payload, after = [], [], []
+    offset = len(signature)
+    while offset < len(data):
+        size, kind = struct.unpack_from('>I4s', data, offset)
+        end = offset + size + 12
+        if end > len(data):
+            raise ValueError('Truncated embedded PNG chunk.')
+        if kind == b'IDAT':
+            if after:
+                raise ValueError('Expected consecutive PNG IDAT chunks.')
+            payload.append(data[offset + 8:end - 4])
+        else:
+            (after if payload else before).append(data[offset:end])
+        offset = end
+    if not payload:
+        raise ValueError('Missing embedded PNG image data.')
+
+    # Re-encode the existing filtered scanlines. Retain every metadata chunk,
+    # including color and gamma information that can affect browser decoding.
+    compressed = zlib.compress(zlib.decompress(b''.join(payload)), level=9)
+    chunk = b'IDAT' + compressed
+    packed = b''.join([
+        signature, *before, struct.pack('>I', len(compressed)), chunk,
+        struct.pack('>I', zlib.crc32(chunk)), *after
+    ])
+    return packed if len(packed) < len(data) else data
+
+
+def optimize(source, destination, max_edge, lossless_png=False):
     if source.resolve() == destination.resolve():
         raise ValueError('Choose a separate output path for the runtime copy.')
     with source.open('rb') as original, tempfile.TemporaryDirectory() as temporary:
@@ -46,7 +79,9 @@ def optimize(source, destination, max_edge):
                 raise ValueError('Invalid view into the embedded buffer.')
             original.seek(binary_start + offset)
             chunk = original.read(size)
-            if index in image_formats:
+            if lossless_png and image_formats.get(index) == 'png':
+                chunk = recompress_png(chunk)
+            elif not lossless_png and index in image_formats:
                 extension = image_formats[index]
                 image = Path(temporary) / f'source.{extension}'
                 resized = Path(temporary) / f'resized.{extension}'
@@ -73,11 +108,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('source', type=Path)
     parser.add_argument('destination', type=Path)
-    parser.add_argument('--max-edge', type=int, default=1024)
+    encoding = parser.add_mutually_exclusive_group()
+    encoding.add_argument('--max-edge', type=int, default=1024)
+    encoding.add_argument('--lossless-png', action='store_true', help='Recompress embedded PNGs at their existing resolution.')
     args = parser.parse_args()
     if args.max_edge < 1:
         parser.error('--max-edge must be positive')
-    optimize(args.source, args.destination, args.max_edge)
+    optimize(args.source, args.destination, args.max_edge, args.lossless_png)
 
 
 if __name__ == '__main__':

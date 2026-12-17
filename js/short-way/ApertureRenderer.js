@@ -131,7 +131,7 @@ class ApertureRenderer {
         return layer.targets[index];
     }
 
-    render(space, camera) {
+    render(space, camera, renderPass) {
         this.passes = 0;
         this.depthLimited = 0;
         this.resize();
@@ -139,14 +139,14 @@ class ApertureRenderer {
         const clippingPlanes = this.renderer.clippingPlanes;
         const renderTarget = this.renderer.getRenderTarget();
         try {
-            this.draw(space, camera, camera.projectionMatrix, null, null, [-1, 1, -1, 1], 0);
+            this.draw(space, camera, camera.projectionMatrix, null, null, [-1, 1, -1, 1], 0, renderPass);
         } finally {
             this.renderer.clippingPlanes = clippingPlanes;
             this.renderer.setRenderTarget(renderTarget);
         }
     }
 
-    draw(space, camera, projection, target, entrance, bounds, depth) {
+    draw(space, camera, projection, target, entrance, bounds, depth, renderPass) {
         camera.updateMatrixWorld(true);
         const views = new Map();
         const mouths = space.apertureMouths ?? space.mouths;
@@ -172,7 +172,7 @@ class ApertureRenderer {
             remote.projectionMatrix.copy(projection);
             remote.updateMatrixWorld(true);
             const view = this.viewTarget(layer, views.size);
-            this.draw(mouth.destination.space, remote, projection, view, mouth.destination, aperture, depth + 1);
+            this.draw(mouth.destination.space, remote, projection, view, mouth.destination, aperture, depth + 1, renderPass);
             views.set(mouth, { target: view, nearMask });
         }
 
@@ -196,7 +196,11 @@ class ApertureRenderer {
             new THREE.Plane().setFromNormalAndCoplanarPoint(entrance.normal.clone().negate(), entrance.origin)
         ] : [];
         this.renderer.setRenderTarget(target);
-        this.renderer.render(space.scene, camera);
+        if (renderPass) {
+            renderPass(space, entrance, depth, () => this.renderer.render(space.scene, camera));
+        } else {
+            this.renderer.render(space.scene, camera);
+        }
         this.passes++;
     }
 

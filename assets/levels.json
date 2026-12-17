@@ -180,7 +180,7 @@
       },
       "modelCatalog": {
         "studentDesk": { "model": "models/runtime/lfc_student_desk.glb" },
-        "studentChair": { "model": "models/runtime/lfc_student_chair.glb", "rotationOffset": -180 },
+        "studentChair": { "model": "models/runtime/lfc_student_chair.glb?v=c11d2482a010", "rotationOffset": -180 },
         "teacherDesk": { "model": "models/runtime/lfc_teacher_desk.glb" },
         "standingChalkboard": { "model": "models/runtime/lfc_standing_chalkboard.glb" },
         "woodenDisplayShelves": { "model": "models/runtime/lfc_wooden_display_shelves.glb" },

@@ -8,6 +8,21 @@ file paths and test status from the time of the change.
 
 ## [Unreleased]
 
+### 2026-12-11 — Overnight gameplay corrections
+
+- Matched First Court collision to the full visible flagstone walk, lawn and four curbs. Reproduced falls on the south paving in three lanes, then verified supported walking, jumping, the tower threshold and a return after streamed unload.
+- Replaced the opt-in prefect time toll with a keyboard-accessible dialogue. The clock and movement pause during inspection. Presenting a pass permits passage, and refusal returns the player to the warning notice on the side they entered.
+- Set the optional Institutional Conduct bell to 19:10 for an 85-second active window. A late retry faces the Bell Chamber pass rack while retaining the prior six attendances. The longest measured refusal and public-route recovery took 36.3 active seconds.
+- Animated the existing SHORT WAY self-sighting figure with motion-driven hip pivots and an airborne pose. Verified both portal views with no additional rendering passes.
+- Passed 172 shared Node checks, 5 prefect checks, 140 shared Chrome checks and the standalone SHORT WAY fixture in Node and Chrome. Completed both school days with retries and Restart Day. The standard cold startup transferred 8,388,190 B. Both optional entries remain slightly over 8 MiB including response overhead. [Review and evidence](docs/overnight-gameplay-corrections-review-2026-12-09.md)
+
+### 2026-12-09 — Overnight opt-in gameplay experiments
+
+- Added standalone Prefect and Hall Pass practice and a seven-class experimental day. Institutional Conduct departs the Bell Chamber at 17:45 for C-104, with a provisional 18:27 bell. The public route took 23.5 active seconds. The latched North Link took 10.6 seconds with a pass and charged four school minutes. Crossing without a pass immediately made the player late. Retry restores the starting pass, latch and clock state.
+- Added an opt-in SHORT WAY self-sighting. The moving uniformed figure appears through the existing two-hop Hall view in both directions, using the real player pose and no extra scene passes.
+- Recovered 500,240 bytes through lossless texture compression of two existing models. The ordinary six-class day transferred 8,385,234 bytes cold. The experimental day is 6,690 bytes above 8 MiB at cold startup and defers the encounter model until the final leg.
+- Verified both full days, both tower approaches, all three prefect outcomes, Retry, Restart Day and streaming. Passed 171 shared Node tests, 11 focused Node tests and 139 shared Chrome tests. The standalone portal Chrome run passed after synchronizing fixture input with pointer lock. See the [review and evidence](docs/overnight-batch-review-2026-12-08.md) for measurements, prior failed attempts and open limitations.
+
 ### 2026-12-07 — Campanology in the Bell Tower
 
 - Opened the existing First Court tower from the west cloister and paved court approach. Eight stone flights climb to G-301 at Y=11.04 m inside the existing silhouette. The chamber has a fixed bell and rope, resonance slate, lectern and bench. The west lancet gives a guarded view over the court.

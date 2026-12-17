@@ -3,8 +3,8 @@ class SchoolDay {
     #lessons;
 
     constructor({ startTime, timeScale, lessons }, world) {
-        if (!Array.isArray(lessons) || lessons.length < 2 || lessons.length > 6) {
-            throw new Error('The school-day trial requires two to six lessons');
+        if (!Array.isArray(lessons) || lessons.length < 2 || lessons.length > 7) {
+            throw new Error('The school-day trial requires two to seven lessons');
         }
         const ids = new Set();
         this.#lessons = lessons.map((lesson, index) => {
@@ -28,7 +28,9 @@ class SchoolDay {
             const departure = hasNextLesson ? this.checkDeparture(lesson.departure, room, areaId, area) : null;
             return {
                 id, endTime: lesson.endTime, roomNumber: world.roomNumbers.get(roomId), departure,
-                schedule: { className, roomId, startTime: bell, announcementRoom, destinationLabel: room.destinationLabel }, clock: { startTime: entryTime, timeScale }
+                schedule: { className, roomId, startTime: bell, announcementRoom,
+                    destinationLabel: lesson.destinationLabel ?? room.destinationLabel },
+                clock: { startTime: entryTime, timeScale }
             };
         });
     }
@@ -52,6 +54,10 @@ class SchoolDay {
 
     get checkpoint() {
         return this.#lessons[this.#index - 1]?.departure;
+    }
+
+    get lessonId() {
+        return this.#lessons[this.#index].id;
     }
 
     createSession() {

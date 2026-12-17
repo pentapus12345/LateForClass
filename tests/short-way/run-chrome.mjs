@@ -147,7 +147,8 @@ try {
     for (const type of ['mousePressed', 'mouseReleased']) {
         await send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 });
     }
-    await until('!!document.pointerLockElement', 'pointer lock');
+    // Wait for pointerlockchange, which clears input as it closes the menu.
+    await until("!!document.pointerLockElement && document.getElementById('menu').hidden", 'pointer lock');
 
     await tap('KeyE');
     assert.equal(await evaluate('s.marker.active'), true);

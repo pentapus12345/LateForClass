@@ -341,7 +341,7 @@ test('the game and test pages load dependencies in order with exact filename cas
     assert.deepEqual(gameFiles, [...dependencies, 'js/GameUI.js', 'js/Game.js', 'js/main.js']);
     assert.equal(path.posix.join(path.posix.dirname(BROWSER_TEST_PAGE), browserTestScripts[0]), library);
     assert.equal(path.posix.join(path.posix.dirname(BROWSER_TEST_PAGE), browserTestScripts[1]), loader);
-    assert.deepEqual(browserTestFiles, [...dependencies, 'tests/movement/test-movement.js', 'tests/movement/test-world.js',
+    assert.deepEqual(browserTestFiles, [...dependencies, 'js/Game.js', 'tests/movement/test-movement.js', 'tests/movement/test-world.js',
         'tests/movement/test-first-court.js']);
     for (const file of [library, loader, ...gameFiles, ...browserTestFiles, 'assets/levels.json']) {
         assertExactPath(file);
@@ -495,9 +495,10 @@ async function loadGame(response, search = '', storage = new Map(), loadModel = 
         fetch: async (url, { cache, signal }) => {
             assert.ok(signal instanceof AbortSignal);
             if (url.startsWith('http://localhost/assets/models/')) {
-                url = new URL(url).pathname.slice(1);
-                modelRequests.push(url);
-                return loadModel(url);
+                const { pathname, search } = new URL(url);
+                const path = pathname.slice(1);
+                modelRequests.push(path + search);
+                return loadModel(path);
             }
             assert.equal(cache, 'no-cache');
             if (url === 'http://localhost/assets/schools/first-court.json') {
