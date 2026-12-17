@@ -1,6 +1,6 @@
 # LateForClass
 
-LateForClass is a first-person browser game written in JavaScript, HTML, and CSS with Three.js r128. The default level is a wireframe hallway with twelve outer edges, ten pillars, and invisible perimeter collision. Reach the far end and press **E** when prompted to complete the level.
+LateForClass is a first-person browser game written in JavaScript, HTML, and CSS with Three.js r128. The main game is a six-class school day in First Court. Follow the signs and reach each scheduled classroom before the bell.
 
 ## Run locally
 
@@ -10,11 +10,11 @@ From the repository root, start a static server with Python 3.
 python3 -m http.server 8090
 ```
 
-Open <http://localhost:8090> in a desktop browser and click **Start Game**. The browser needs WebGL and Pointer Lock. The game includes Three.js r128 and runs directly from source. [Three.js license](assets/vendor/three-r128/LICENSE)
+Open <http://localhost:8090> in a desktop browser and click **Begin Journey** to start Mathematics, the first class. The browser needs WebGL and Pointer Lock. The game includes Three.js r128 and runs directly from source. [Three.js license](assets/vendor/three-r128/LICENSE)
 
 Open the [level picker](http://localhost:8090/levels/) or click **Choose a level** from the game screen to browse all levels by name. The list comes from `assets/levels.json` and includes new levels automatically.
 
-Select **The School — First Court** for the timed challenge. Read your timetable when you gain control. For a first-time playtest, try the timed entry before opening the development view. [Timed First Court](http://localhost:8090/?level=4) · [Explore First Court](http://localhost:8090/?level=4&mode=explore)
+Share the main game URL to send players straight to the school day. The level picker also links to the [standalone Mathematics challenge](http://localhost:8090/?level=4). Use [Explore First Court](http://localhost:8090/?level=4&mode=explore) to visit the school at your own pace.
 
 ## Controls and options
 
@@ -35,7 +35,7 @@ Choose **Play Again** on the completion screen to return to the starting positio
 
 ## Physics Playground
 
-Open <http://localhost:8090/?level=2> to load the development level. The blue decks mark the gap to jump across. On the far side, try the purple platforms, the amber staircase and elevated deck, and the red low ceiling. Press **R** to restart after a fall into the pit. Open the default URL to return to the hallway.
+Open <http://localhost:8090/?level=2> to load the development level. The blue decks mark the gap to jump across. On the far side, try the purple platforms, the amber staircase and elevated deck, and the red low ceiling. Press **R** to restart after a fall into the pit. Open [Hallway](http://localhost:8090/?level=1) for the original wireframe level.
 
 ## Corridor and Classroom
 

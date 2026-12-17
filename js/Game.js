@@ -1,4 +1,5 @@
-const STARTING_LEVEL_ID = 1;
+const HALLWAY_LEVEL_ID = 1;
+const SCHOOL_LEVEL_ID = 4;
 const LEVELS_URL = 'assets/levels.json';
 const LEVEL_LOAD_TIMEOUT_MS = 10000;
 const HALLWAY_OBJECTIVE = 'Reach the far end of the hallway';
@@ -22,12 +23,13 @@ class Game {
         }
         const { levels } = await response.json();
         const params = new URLSearchParams(window.location.search);
-        const requestedLevel = params.get('level');
-        const requestedLevelId = Number(requestedLevel || STARTING_LEVEL_ID);
+        const defaultEntry = !['level', 'mode', 'challenge', 'experiment'].some(key => params.has(key));
+        const defaultLevelId = defaultEntry ? SCHOOL_LEVEL_ID : HALLWAY_LEVEL_ID;
+        const requestedLevelId = Number(params.get('level') || defaultLevelId);
         let levelDefinition = levels.find(level => level.id === requestedLevelId) ??
-            levels.find(level => level.id === STARTING_LEVEL_ID);
+            levels.find(level => level.id === defaultLevelId);
         if (!levelDefinition) {
-            throw new Error(`Level ${STARTING_LEVEL_ID} is missing`);
+            throw new Error(`Level ${defaultLevelId} is missing`);
         }
         let school;
         let daySchedule;
@@ -42,7 +44,7 @@ class Game {
             }
             const manifest = await response.json();
             school = schoolFromManifest(manifest);
-            const mode = params.get('mode');
+            const mode = defaultEntry ? 'day' : params.get('mode');
             const explore = mode === 'explore';
             daySchedule = mode === 'day' ? manifest.daySchedule : null;
             const challengeId = params.get('challenge');
@@ -61,20 +63,20 @@ class Game {
                 solidRendering: true
             };
             const experiment = params.get('experiment');
-            if (requestedLevelId === 4 && mode === 'practice' && ['paper-trail', 'records'].includes(experiment)) {
+            if (requestedLevelId === SCHOOL_LEVEL_ID && mode === 'practice' && ['paper-trail', 'records'].includes(experiment)) {
                 const { PaperTrail } = await import('./PaperTrail.js?v=20261217-slip');
                 this.paperTrail = new PaperTrail();
                 trialCheckpoint = this.paperTrail.configurePractice(school);
                 Object.assign(levelDefinition, trialCheckpoint);
             }
-            if (requestedLevelId === 4 && explore && experiment === 'self-sighting') {
+            if (requestedLevelId === SCHOOL_LEVEL_ID && explore && experiment === 'self-sighting') {
                 const { SelfSighting } = await import('./short-way/SelfSighting.js?v=20261209');
                 this.drawSelf = (scene, draw) => {
                     this.selfSighting ??= new SelfSighting();
                     this.selfSighting.draw(scene, this.player, draw);
                 };
             }
-            if (requestedLevelId === 4 && ((mode === 'practice' && experiment === 'prefect') ||
+            if (requestedLevelId === SCHOOL_LEVEL_ID && ((mode === 'practice' && experiment === 'prefect') ||
                 (mode === 'day' && experiment === 'conduct'))) {
                 const { PrefectTrial } = await import('./PrefectTrial.js?v=20261209');
                 this.prefectTrial = await PrefectTrial.load();
@@ -113,7 +115,7 @@ class Game {
         }
 
         this.ui.configure({
-            title: levelDefinition.id === STARTING_LEVEL_ID ? 'Late For Class' : levelDefinition.name,
+            title: levelDefinition.id === HALLWAY_LEVEL_ID ? 'Late For Class' : levelDefinition.name,
             message: levelDefinition.instructions ?? (schedule
                 ? `${schedule.className} starts at ${schedule.startTime} in ${schedule.destinationLabel ?? `Room ${this.destinationNumber}`}.`
                 : `${HALLWAY_OBJECTIVE}.`),

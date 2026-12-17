@@ -27,7 +27,7 @@
     <script src="../../js/SchoolClock.js?v=20261209-corrections"></script>
     <script src="../../js/GameSession.js?v=20261217-paper-trail"></script>
     <script src="../../js/SchoolDay.js?v=20261209-corrections"></script>
-    <script src="../../js/Game.js?v=20261217-slip"></script>
+    <script src="../../js/Game.js?v=20261217-default-day"></script>
     <script src="test-movement.js?v=20261124-195"></script>
     <script src="test-world.js"></script>
     <script src="test-first-court.js?v=20261209-corrections"></script>
@@ -39,7 +39,7 @@
             const page = document.createElement('iframe');
             page.title = 'Six-class day startup test';
             page.style.cssText = 'position: absolute; left: -900px; width: 800px; height: 600px';
-            page.src = '/?level=4&mode=day';
+            page.src = '../../';
             document.body.append(page);
             try {
                 const deadline = performance.now() + 15000;

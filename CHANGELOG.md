@@ -8,6 +8,11 @@ file paths and test status from the time of the change.
 
 ## [Unreleased]
 
+### 2026-12-17 — School day opens from the main URL
+
+- The main game URL opens the standard six-class school day at the Mathematics announcement. Shared links with tracking parameters open the same day. Explicit level, challenge, and practice links still open their selected entries.
+- Updated the README and startup regression to use the main URL. Played Mathematics through to Latin in Chrome and checked the existing Hallway, Mathematics, school-day, and Paper Trail links. Passed 172 shared Node checks, 140 shared Chrome checks, and eight focused checks.
+
 ### 2026-12-17 — Paper Trail pickup and C-104 finishes
 
 - Replaced the Correction Slip label with a removable, sealed document visible from the C-104 spawn. The pickup prompt appears within reach of the sheet. Pickup and countersigning now confirm the action and show the next objective.

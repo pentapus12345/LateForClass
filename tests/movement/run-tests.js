@@ -432,7 +432,7 @@ function createGameElements() {
     return elements;
 }
 
-async function loadGame(response, search = '', storage = new Map(), loadModel = localModelResponse, beforeStart) {
+async function loadGame(response, search = '?level=1', storage = new Map(), loadModel = localModelResponse, beforeStart) {
     const elements = createGameElements();
     let hasFocus = true;
     const document = Object.assign(new EventTarget(), {
@@ -1032,7 +1032,7 @@ test('invalid or blocked local storage leaves Options usable', async () => {
         keyboardLayout: 'unknown', keyboardLook: false, keyboardLookSpeed: -500,
         mouseLook: 'false', mouseSensitivity: 70
     })]]);
-    const { elements } = await loadGame(response, '', corrupted);
+    const { elements } = await loadGame(response, '?level=1', corrupted);
     const fields = elements.get('control-form').elements;
     assert.equal(fields.namedItem('keyboardLayout').value, 'standard');
     assert.equal(fields.namedItem('keyboardLook').checked, false);
@@ -1044,7 +1044,7 @@ test('invalid or blocked local storage leaves Options usable', async () => {
         get() { throw new Error('Storage unavailable'); },
         set() { throw new Error('Storage unavailable'); }
     };
-    const session = await loadGame(response, '', blocked);
+    const session = await loadGame(response, '?level=1', blocked);
     assert.deepEqual(session.errors, []);
     const form = session.elements.get('control-form');
     assert.equal(form.elements.namedItem('keyboardLayout').value, 'standard');
@@ -1122,10 +1122,10 @@ test('Library Court Latin uses the shared school, exact deadline and normal retr
     assert.equal(explore.elements.get('schedule-panel').hidden, true);
 });
 
-test('day mode keeps one world and restores lesson departures on retries', async () => {
+test('the default school day keeps one world and restores lesson departures on retries', async () => {
     let game;
     const { document, elements, frames, errors, renderers } =
-        await loadGame({ ok: true, json: async () => ({ levels }) }, '?level=4&mode=day',
+        await loadGame({ ok: true, json: async () => ({ levels }) }, '?utm_source=share',
             new Map(), localModelResponse, page => {
                 page.observeGame = value => { game = value; };
                 vm.runInContext(`
