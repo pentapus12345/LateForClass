@@ -12,32 +12,34 @@
     <script src="../../assets/vendor/three-r128/three.min.js"></script>
     <script src="../../assets/vendor/three-r128/GLTFLoader.js"></script>
     <script src="../../assets/gameConfig.js"></script>
-    <script src="../../js/controls.js"></script>
+    <script src="../../js/controls.js?v=school-life"></script>
     <script src="../../js/Wall.js"></script>
     <script src="../../js/EnvironmentObjectFactory.js?v=20261124-195"></script>
     <script src="../../js/ModelCache.js?v=20261217-paper-trail"></script>
-    <script src="../../js/LightingManager.js?v=20261124-195"></script>
-    <script src="../../js/SchoolDefinition.js?v=20261205-balcony-portals"></script>
-    <script src="../../js/Level.js?v=20261217-slip"></script>
+    <script src="../../js/LightingManager.js?v=refectory-1"></script>
+    <script src="../../js/SchoolDefinition.js?v=school-life"></script>
+    <script src="../../js/Level.js?v=refectory-1"></script>
     <script src="../../js/short-way/Threshold.js?v=20261205-balcony-portals"></script>
     <script src="../../js/short-way/ApertureRenderer.js?v=20261209-corrections"></script>
     <script src="../../js/short-way/ShortWay.js?v=20261209-corrections"></script>
-    <script src="../../js/World.js?v=20261209-corrections"></script>
+    <script src="../../js/World.js?v=refectory-1"></script>
     <script src="../../js/Player.js?v=20261204-short-way"></script>
     <script src="../../js/SchoolClock.js?v=20261209-corrections"></script>
-    <script src="../../js/GameSession.js?v=20261217-paper-trail"></script>
+    <script src="../../js/GameSession.js?v=school-life"></script>
     <script src="../../js/SchoolDay.js?v=20261209-corrections"></script>
-    <script src="../../js/Game.js?v=20261217-default-day"></script>
+    <script src="../../js/SchoolAudio.js"></script>
+    <script src="../../js/SchoolInhabitants.js"></script>
+    <script src="../../js/Game.js?v=school-life"></script>
     <script src="test-movement.js?v=20261124-195"></script>
     <script src="test-world.js"></script>
-    <script src="test-first-court.js?v=20261209-corrections"></script>
+    <script src="test-first-court.js?v=20261217-refectory"></script>
     <script>
         const button = document.getElementById('run');
         const results = document.getElementById('results');
 
         async function verifySchoolDayBootstrap() {
             const page = document.createElement('iframe');
-            page.title = 'Six-class day startup test';
+            page.title = 'Eight-class day startup test';
             page.style.cssText = 'position: absolute; left: -900px; width: 800px; height: 600px';
             page.src = '../../';
             document.body.append(page);
@@ -51,13 +53,13 @@
                     if (game?.querySelector('#start-button')?.disabled === false &&
                         game.querySelector('#lesson-announcement')?.hidden === false &&
                         game.querySelector('#announcement-class')?.textContent === 'Mathematics' &&
-                        game.querySelector('#day-lessons')?.children.length === 6 &&
-                        game.querySelector('#day-lessons')?.lastElementChild?.textContent.includes('G-301 · Bell Chamber')) {
+                        game.querySelector('#day-lessons')?.children.length === 8 &&
+                        game.querySelector('#day-lessons')?.lastElementChild?.textContent.includes('L-002 · Catalogue Room')) {
                         return;
                     }
                     await new Promise(resolve => setTimeout(resolve, 50));
                 }
-                throw new Error('The normal game page did not show Mathematics and the six-class timetable');
+                throw new Error('The normal game page did not show Mathematics and the eight-class timetable');
             } finally {
                 page.remove();
             }
@@ -84,7 +86,7 @@
                 }, levels, cache.modelsFor(levels[2]));
                 cache.dispose();
                 const cases = [];
-                cases.push({ name: 'The six-class day opens through the normal game page', run: verifySchoolDayBootstrap });
+                cases.push({ name: 'The eight-class day opens through the normal game page', run: verifySchoolDayBootstrap });
                 registerWorldTests((name, run) => cases.push({ name, run }), levels, '../../assets/levels.json');
                 const schoolUrl = new URL(levels.find(level => level.id === 4).schoolFile, response.url);
                 const schoolResponse = await fetch(schoolUrl);

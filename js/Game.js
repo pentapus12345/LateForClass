@@ -1,5 +1,7 @@
-const HALLWAY_LEVEL_ID = 1;
 const SCHOOL_LEVEL_ID = 4;
+// The picker also lists this entry, alongside the complete older levels.
+// Entering First Court only needs its own manifest.
+const SCHOOL_ENTRY = { id: SCHOOL_LEVEL_ID, name: 'The School — First Court', schoolFile: 'schools/first-court.json' };
 const LEVELS_URL = 'assets/levels.json';
 const LEVEL_LOAD_TIMEOUT_MS = 10000;
 const HALLWAY_OBJECTIVE = 'Reach the far end of the hallway';
@@ -11,9 +13,10 @@ class Game {
         this.pointerLockFailed = false;
     }
 
-    async init() {
-        this.controlSettings = loadControlSettings();
-
+    async loadLevelEntry(requestedLevelId) {
+        if (!Number.isSafeInteger(requestedLevelId) || requestedLevelId <= 0 || requestedLevelId === SCHOOL_LEVEL_ID) {
+            return SCHOOL_ENTRY;
+        }
         const response = await fetch(LEVELS_URL, {
             cache: 'no-cache',
             signal: AbortSignal.timeout(LEVEL_LOAD_TIMEOUT_MS)
@@ -22,15 +25,31 @@ class Game {
             throw new Error(`Failed to load levels.json: ${response.status}`);
         }
         const { levels } = await response.json();
-        const params = new URLSearchParams(window.location.search);
-        const defaultEntry = !['level', 'mode', 'challenge', 'experiment'].some(key => params.has(key));
-        const defaultLevelId = defaultEntry ? SCHOOL_LEVEL_ID : HALLWAY_LEVEL_ID;
-        const requestedLevelId = Number(params.get('level') || defaultLevelId);
-        let levelDefinition = levels.find(level => level.id === requestedLevelId) ??
-            levels.find(level => level.id === defaultLevelId);
-        if (!levelDefinition) {
-            throw new Error(`Level ${defaultLevelId} is missing`);
+        const entry = levels.find(level => level.id === requestedLevelId) ??
+            levels.find(level => level.id === SCHOOL_LEVEL_ID);
+        if (!entry) {
+            throw new Error(`Level ${requestedLevelId} is missing`);
         }
+        return entry;
+    }
+
+    async loadDayActivities() {
+        const [{ PrefectTrial }, { PaperTrail }] = await Promise.all([
+            import('./PrefectTrial.js?v=day-8'),
+            import('./PaperTrail.js?v=day-8')
+        ]);
+        return { conduct: await PrefectTrial.load(), records: new PaperTrail() };
+    }
+
+    async createDayCast() {
+        const { FirstTwoBells } = await import('./FirstTwoBells.js?v=morning-1');
+        return new FirstTwoBells(this.scene, this.world, this.audio);
+    }
+
+    async init() {
+        this.controlSettings = loadControlSettings();
+        const params = new URLSearchParams(window.location.search);
+        let levelDefinition = await this.loadLevelEntry(Number(params.get('level') || SCHOOL_LEVEL_ID));
         let school;
         let daySchedule;
         let trialCheckpoint;
@@ -44,12 +63,23 @@ class Game {
             }
             const manifest = await response.json();
             school = schoolFromManifest(manifest);
-            const mode = defaultEntry ? 'day' : params.get('mode');
-            const explore = mode === 'explore';
-            daySchedule = mode === 'day' ? manifest.daySchedule : null;
+            const firstCourt = levelDefinition.id === SCHOOL_LEVEL_ID;
+            const mode = params.get('mode');
+            const experiment = params.get('experiment');
             const challengeId = params.get('challenge');
-            const challenge = manifest.challenges && Object.hasOwn(manifest.challenges, challengeId)
-                ? manifest.challenges[challengeId] : manifest.challenge;
+            const namedChallenge = manifest.challenges && Object.hasOwn(manifest.challenges, challengeId);
+            const challenge = namedChallenge ? manifest.challenges[challengeId] : manifest.challenge;
+            const explore = mode === 'explore';
+            const paperTrail = firstCourt && mode === 'practice' && ['paper-trail', 'records'].includes(experiment);
+            const prefectPractice = firstCourt && mode === 'practice' && experiment === 'prefect';
+            const singleClass = mode !== 'day' && (challengeId === 'mathematics' || namedChallenge);
+            // All school links start the campaign unless they explicitly select another activity.
+            if (!explore && !singleClass && !paperTrail && !prefectPractice) {
+                daySchedule = manifest.daySchedule;
+                if (!daySchedule) {
+                    throw new Error('School day schedule is missing');
+                }
+            }
             const destination = school.areas.flatMap(area => areaRooms(area.definition))
                 .find(room => room.id === challenge.schedule?.roomId);
             levelDefinition = {
@@ -62,22 +92,36 @@ class Game {
                 instructions: explore ? manifest.explorationInstructions : manifest.instructions,
                 solidRendering: true
             };
-            const experiment = params.get('experiment');
-            if (requestedLevelId === SCHOOL_LEVEL_ID && mode === 'practice' && ['paper-trail', 'records'].includes(experiment)) {
-                const { PaperTrail } = await import('./PaperTrail.js?v=20261217-slip');
+            if (paperTrail) {
+                const { PaperTrail } = await import('./PaperTrail.js?v=day-8');
                 this.paperTrail = new PaperTrail();
                 trialCheckpoint = this.paperTrail.configurePractice(school);
                 Object.assign(levelDefinition, trialCheckpoint);
             }
-            if (requestedLevelId === SCHOOL_LEVEL_ID && explore && experiment === 'self-sighting') {
-                const { SelfSighting } = await import('./short-way/SelfSighting.js?v=20261209');
+            const conductDay = firstCourt && mode === 'day' && experiment === 'conduct';
+            if (firstCourt && ((daySchedule && !conductDay) || (explore && experiment === 'self-sighting'))) {
+                // ShortWay calls this only for the Hall seen through both mouths.
+                // The first such pass can draw normally while the uniform loads.
                 this.drawSelf = (scene, draw) => {
-                    this.selfSighting ??= new SelfSighting();
-                    this.selfSighting.draw(scene, this.player, draw);
+                    if (this.selfSighting) {
+                        this.selfSighting.draw(scene, this.player, draw);
+                        return;
+                    }
+                    this.sightingLoad ??= import('./short-way/SelfSighting.js?v=20261209').then(({ SelfSighting }) => {
+                        if (!this.world.disposed) {
+                            this.selfSighting = new SelfSighting();
+                        }
+                    }).catch(error => console.error('Could not load the SHORT WAY figure', error));
+                    draw();
                 };
             }
-            if (requestedLevelId === SCHOOL_LEVEL_ID && ((mode === 'practice' && experiment === 'prefect') ||
-                (mode === 'day' && experiment === 'conduct'))) {
+            // The original seven-lesson and changeover links remain comparison controls.
+            if (daySchedule && !conductDay && experiment !== 'changeover') {
+                const { conduct, records } = await this.loadDayActivities();
+                this.prefectTrial = conduct;
+                this.dayPaperTrail = records;
+                daySchedule = records.extendDay(conduct.extendDay(daySchedule));
+            } else if (prefectPractice || conductDay) {
                 const { PrefectTrial } = await import('./PrefectTrial.js?v=20261209');
                 this.prefectTrial = await PrefectTrial.load();
                 if (daySchedule) {
@@ -91,6 +135,9 @@ class Game {
             school = schoolFromLevel(levelDefinition);
         }
         this.definition = levelDefinition;
+        if (school.soundscapes) {
+            this.audio = new SchoolAudio(this.controlSettings);
+        }
         this.world = new World(school, this.config, LEVELS_URL, work => this.runEngineWork(work));
         this.day = daySchedule ? new SchoolDay(daySchedule, this.world) : null;
         if (trialCheckpoint) {
@@ -109,13 +156,32 @@ class Game {
 
         this.renderer = new THREE.WebGLRenderer({ antialias: true });
 
-        this.world.attach(this.scene, new LightingManager(this.scene, this.renderer));
+        let inhabitants;
+        const lighting = new LightingManager(this.scene, this.renderer);
+        const experiment = params.get('experiment');
+        if (this.day && this.dayPaperTrail && experiment !== 'changeover') {
+            inhabitants = await this.createDayCast();
+            lighting.morning = inhabitants.morning;
+            await inhabitants.prepare();
+        } else if (levelDefinition.id === SCHOOL_LEVEL_ID && this.day && experiment === 'changeover') {
+            const { Changeover } = await import('./Changeover.js?v=morning-1');
+            inhabitants = new Changeover(this.scene, this.world, this.audio);
+            await inhabitants.prepare();
+        } else if (levelDefinition.id === SCHOOL_LEVEL_ID && params.get('mode') === 'explore' &&
+            params.get('experiment') === 'audition') {
+            const { Audition } = await import('./Cast.js?v=morning-1');
+            inhabitants = new Audition(this.scene, this.world);
+            await inhabitants.prepare();
+        } else if (school.areas.some(area => area.definition.inhabitants)) {
+            inhabitants = new SchoolInhabitants(this.scene);
+        }
+        this.world.attach(this.scene, lighting, inhabitants);
         for (const id of this.world.initialAreaIds) {
             this.world.activateArea(id);
         }
 
         this.ui.configure({
-            title: levelDefinition.id === HALLWAY_LEVEL_ID ? 'Late For Class' : levelDefinition.name,
+            title: levelDefinition.name,
             message: levelDefinition.instructions ?? (schedule
                 ? `${schedule.className} starts at ${schedule.startTime} in ${schedule.destinationLabel ?? `Room ${this.destinationNumber}`}.`
                 : `${HALLWAY_OBJECTIVE}.`),
@@ -132,7 +198,18 @@ class Game {
         if (this.practiceDeparture) {
             this.world.resetDoors(this.practiceDeparture);
         }
-        this.resetRun();
+        if (inhabitants?.eventId && params.get('mode') === 'practice' &&
+            ['changeover', 'first-two-bells'].includes(experiment)) {
+            this.day.advance();
+            const { areaId, position } = this.day.checkpoint;
+            // A slow first frame can reach farther than the stationary footprint.
+            const reach = this.config.playerRadius + this.config.moveSpeed * MAX_MOVEMENT_FRAME_MS / 1000;
+            const areas = new Set([areaId, ...this.world.requiredAreasAt(position, reach)]);
+            await Promise.all([...areas].map(id => this.world.streamArea(id)));
+            this.resetDayLeg();
+        } else {
+            this.resetRun();
+        }
         this.ui.mountCanvas(this.renderer.domElement);
 
         this.ui.bindActions({
@@ -166,6 +243,12 @@ class Game {
             this.render();
         });
 
+        // A history restore can bypass all HTTP validation of the document.
+        window.addEventListener('pageshow', event => {
+            if (event.persisted && !window.location.search) {
+                window.location.reload();
+            }
+        });
         window.addEventListener('pagehide', event => {
             if (!event.persisted) {
                 this.dispose();
@@ -176,6 +259,7 @@ class Game {
     }
 
     dispose() {
+        this.audio?.dispose();
         this.world?.dispose();
         this.selfSighting?.dispose();
         this.renderer?.dispose();
@@ -218,6 +302,7 @@ class Game {
                 return;
             }
         }
+        this.audio?.unlock();
         this.session.start();
         this.pointerLockFailed = false;
         this.updateInterface();
@@ -240,7 +325,13 @@ class Game {
     }
 
     syncPlayState(now = performance.now()) {
-        const finished = this.session.setPlayAccess(this.hasPlayAccess(), now);
+        const allowed = this.hasPlayAccess();
+        const finished = this.session.setPlayAccess(allowed, now);
+        if (document.hidden || !document.hasFocus()) {
+            this.audio?.stopAll();
+        } else if (!allowed) {
+            this.audio?.stopWorld();
+        }
         this.lastMovementAt = now;
         if (finished) {
             this.presentResult(now);
@@ -283,6 +374,11 @@ class Game {
                 };
             }
         }
+        if (this.dayPaperTrail) {
+            const active = this.dayPaperTrail.isLesson(this.day.lessonId);
+            this.dayPaperTrail.setEnabled(this.world, active);
+            this.paperTrail = active ? this.dayPaperTrail : null;
+        }
         this.session = this.day.createSession();
         this.destinationNumber = this.world.roomNumbers.get(this.session.destinationRoomId);
         this.ui.renderSchedule(this.session.schedule, this.destinationNumber);
@@ -309,12 +405,12 @@ class Game {
         }
         this.world.resetDoors(checkpoint);
         this.pendingDayCheckpoint = null;
-        // Use the same stationary floor contact as Player.resetPosition, including
-        // the floating-point rounding of the top of a collision slab.
+        // Check permanent geometry. A pupil on the previous run's path will move
+        // back to the start of the procession in resetRun.
         const floorY = this.world.getVerticalCollision(position, position.y, playerRadius, playerHeight);
         const supportedPosition = { ...position, y: floorY };
         if (floorY === null || this.world.getEnteredRoomId(supportedPosition) !== roomId ||
-            this.world.isBlocked(supportedPosition, playerRadius, playerHeight)) {
+            this.world.isBlocked(supportedPosition, playerRadius, playerHeight, false)) {
             this.dayCheckpointError = 'The departure checkpoint is inaccessible.';
             console.error(this.dayCheckpointError, checkpoint);
             this.updateInterface();
@@ -325,6 +421,8 @@ class Game {
 
     resetRun(position = this.definition.playerStart, lookAt = this.definition.playerLookAt) {
         this.blockedArea = null;
+        this.audio?.stopAll();
+        this.world.inhabitants?.reset(this.world.debugView, this.day?.lessonId);
         this.world.resetLocalSpace();
         this.player.resetPosition(position, lookAt, this.world);
         this.session.reset();
@@ -355,6 +453,10 @@ class Game {
             return;
         }
 
+        if (action === 'timetable' && this.day && isPlaying) {
+            this.ui.toggleTimetable();
+            return;
+        }
         if (action === 'restart') {
             if (this.day && ['running', 'paused', 'late'].includes(this.session.phase)) {
                 this.resetDayLeg();
@@ -381,15 +483,21 @@ class Game {
         }
         if (action === 'interact') {
             const now = performance.now();
+            if (this.session.checkDeadline(now)) {
+                this.presentResult(now);
+                return;
+            }
             if (this.paperTrail?.interact(this.player.position, this.world.getEnteredRoomId(this.player.position), now)) {
+                this.audio?.cue(this.paperTrail.canAttend ? 'stamp' : 'paper');
                 this.updateObjective(now);
                 return;
             }
             if (this.prefectTrial?.takePass(this.player.position, this.session, now)) {
+                this.audio?.cue('pass');
                 this.updateObjective(now);
                 return;
             }
-            if (this.world.openDoor(this.player.position)) {
+            if (this.world.openDoor(this.player.position, door => this.audio?.door(door, this.player))) {
                 this.updateObjective();
                 return;
             }
@@ -403,6 +511,11 @@ class Game {
     }
 
     presentResult(now) {
+        if (this.session.phase === 'arrived') {
+            this.world.inhabitants?.prepareDeparture?.(this.day?.lessonId);
+        }
+        this.audio?.stopWorld();
+        this.audio?.cue(this.session.phase === 'late' ? 'bell' : 'arrival');
         this.blockedArea = null;
         this.player.clearInput();
         this.updateInterface(now);
@@ -421,7 +534,8 @@ class Game {
         }
         this.ui.renderView(this.world.debugView, running);
         if (this.prefectTrial) {
-            this.ui.renderPrefect(this.prefectTrial.status(now), running || this.session.phase === 'late');
+            const status = this.prefectTrial.status(now);
+            this.ui.renderPrefect(status, !this.ui.optionsOpen && (running || Boolean(status?.message)));
         }
         if (running) {
             this.updateObjective();
@@ -437,6 +551,7 @@ class Game {
     applyControlSettings(settings) {
         this.controlSettings = settings;
         this.player.controlSettings = settings;
+        this.audio?.setSettings(settings);
         this.player.clearInput();
         this.ui.renderControls(settings);
         this.ui.renderControlsStatus(saveControlSettings(settings));
@@ -467,7 +582,7 @@ class Game {
         if (this.paperTrail) {
             instruction = this.paperTrail.objective(position, this.world.getEnteredRoomId(position), instruction, now);
         }
-        this.ui.renderObjective(instruction);
+        this.ui.renderObjective(instruction || this.world.inhabitants?.notice || '');
         if (this.prefectTrial) {
             this.ui.renderPrefect(this.prefectTrial.status(now), true);
         }
@@ -529,14 +644,24 @@ class Game {
             document.exitPointerLock();
             return;
         }
-        const before = this.prefectTrial?.enabled || this.selfSighting ? this.player.position.clone() : null;
+        const self = this.world.shortWay && this.selfSighting;
+        const before = this.prefectTrial?.enabled || self ? this.player.position.clone() : null;
+        const footfall = this.audio?.audible ? {
+            x: this.player.position.x, y: this.player.position.y, z: this.player.position.z,
+            grounded: this.player.isGrounded
+        } : null;
         this.player.update(deltaTime, this.world);
-        this.selfSighting?.updateMotion(this.player, before, deltaTime);
+        const elapsedMs = this.session.elapsedMs(now);
+        this.audio?.walk(footfall, this.player, this.world, deltaTime, this.session.hasClock ? elapsedMs : now);
+        this.world.inhabitants?.update(deltaTime, this.world.debugView, this.player, elapsedMs);
+        self?.updateMotion(this.player, before, deltaTime);
         if (before && this.prefectTrial?.cross(before, this.player.position, this.session)) {
             this.syncPlayState(now);
             document.exitPointerLock();
+            this.audio?.cue('inspection');
             this.ui.showPrefectDialogue(this.prefectTrial.hasPass, () => {
                 const retreat = this.prefectTrial.respond(performance.now());
+                this.audio?.cue(retreat ? 'refused' : 'allowed');
                 if (retreat) {
                     this.player.resetPosition(retreat.position, retreat.lookAt, this.world);
                 }

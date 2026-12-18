@@ -63,6 +63,9 @@ function moveThroughThreshold(link, player, axis, distance, collision) {
     const end = start.clone();
     end[axis] += distance;
     for (const mouth of link.space.apertureMouths ?? link.space.mouths) {
+        if (mouth.enabled?.() === false) {
+            continue;
+        }
         const hit = mouth.crossing(start, end, playerRadius, playerHeight);
         if (!hit || collision.isBlocked(hit.point, playerRadius, playerHeight)) {
             continue;
@@ -74,6 +77,7 @@ function moveThroughThreshold(link, player, axis, distance, collision) {
             return 0;
         }
         link.space = mouth.destination.space;
+        mouth.onCross?.();
         start.copy(arrival);
         player.velocity.copy(mouth.mapDirection(player.velocity));
         player.turnCamera(mouth.yaw, 0);

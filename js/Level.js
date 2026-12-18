@@ -42,6 +42,14 @@ class Level {
             const sections = platform.windowOpening ? this.windowOpeningWalls(platform.windowOpening, bounds, platform.archSpring) : [bounds];
             for (const [index, section] of sections.entries()) {
                 section.id = this.objectId('platform', platform, index);
+                const timber = platform.surfaceFinish === 'boards';
+                if (/\btread\b/i.test(platform.name)) {
+                    section.stepSurface = timber ? 'timberStairs' : 'stairs';
+                } else if (platform.surfaceFinish === 'lawn' || platform.name === 'Court lawn support') {
+                    section.stepSurface = 'grass';
+                } else {
+                    section.stepSurface = timber ? 'boards' : 'stone';
+                }
                 this.solids.push(section);
                 const name = index ? `${platform.name} section ${index + 1}` : platform.name;
                 if (platform.archSpring === undefined || section.maxY > platform.windowOpening.bottom + platform.windowOpening.height + CONTACT_TOLERANCE ||
@@ -135,6 +143,14 @@ class Level {
                 continue;
             }
             geometries.add(object.geometry);
+            // A hanging sign owns its backing and both straps. Door panels
+            // also have children, but borrow their groups from ModelCache.
+            if (object.material.map?.isCanvasTexture) {
+                for (const fitting of object.children) {
+                    geometries.add(fitting.geometry);
+                    materials.add(fitting.material);
+                }
+            }
             if (!sharedMaterials.has(object.material)) {
                 materials.add(object.material);
                 if (object.material.map) {
@@ -186,14 +202,17 @@ class Level {
         return frame;
     }
 
-    addPlatformVisuals(scene, bounds, { color, name, surfaceColor = DEFAULT_SURFACE_COLOR, surfaceFinish, opacity,
+    addPlatformVisuals(scene, bounds, { color, name, minZCladding = 0, surfaceColor = DEFAULT_SURFACE_COLOR, surfaceFinish, opacity,
         castShadow = false, receiveShadow = false }) {
         if (!this.definition.solidRendering) {
             this.addWireframeBox(scene, bounds, color, name);
             return;
         }
 
-        const { minX, maxX, minY, maxY, minZ, maxZ } = bounds;
+        // The court GLB provides the outer leaf, including recessed glass.
+        // Only the backing mesh is inset. Collision and debug use both leaves.
+        const { minX, maxX, minY, maxY, maxZ } = bounds;
+        const minZ = bounds.minZ + minZCladding;
         const geometry = new THREE.BoxGeometry(maxX - minX, maxY - minY, maxZ - minZ);
         const position = { x: (minX + maxX) / 2, y: (minY + maxY) / 2, z: (minZ + maxZ) / 2 };
         let material;
@@ -212,6 +231,13 @@ class Level {
                 : new THREE.MeshLambertMaterial({ color: surfaceColor });
         }
         const surface = new THREE.Mesh(geometry, material);
+        if (surfaceFinish === 'flags') {
+            // Adjacent paving can round in opposite directions in the
+            // Float32 vertex buffer. Fit each slab back to its surveyed
+            // span so a ray exactly on a shared edge still hits the flags.
+            const span = length => length / Math.fround(length);
+            surface.scale.set(span(maxX - minX), span(maxY - minY), span(maxZ - minZ));
+        }
         surface.name = name;
         surface.castShadow = castShadow;
         surface.receiveShadow = receiveShadow;

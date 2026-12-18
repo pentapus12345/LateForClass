@@ -1,6 +1,6 @@
 # LateForClass — Development roadmap
 
-**Reconciled:** 5 December 2026  
+**Reconciled:** 18 December 2026<br>
 **Product direction:** [VISION.md](VISION.md)  
 **Historical planning record:** [December 5 roadmap archive](docs/roadmap-history-through-2026-12-05.md)  
 **Implementation evidence:** [CHANGELOG.md](CHANGELOG.md)
@@ -9,13 +9,11 @@
 
 ## At a glance
 
-**The current game is a continuous five-lesson day in First Court and connected Library Court**, with accelerated 60× school time, the five-class retry/checkpoint model, navigable upper floors, school-wide public room codes, redesigned wayfinding signs, a fully explorable Great Hall and three working impossible spatial experiences. The game is playable and enjoyable, but it remains a developing prototype, **not** a completed campus or finalized visual experience.
+The [root game](http://localhost:8090/) opens the most complete playable school day. Every playable improvement belongs on that path immediately. Visual and listening review continues after integration. Preserve the Great Changeover, SHORT WAY and the latest inhabitants on the default day. See [AGENTS.md](AGENTS.md) for the standing convention.
 
-**Current implementation boundary:** The **Great Hall visual-identity Gate A** (heraldry, portrait variety, fabrics and trophy cabinet) was under implementation at this reconciliation; do **not** mark it completed until the owner reports results and approves the visuals.
+The manifest defines the original six lessons. The normal day appends the existing prefect trial and the records challenge. Both have been completed from the Gatehouse with ordinary browser controls. Previous milestones below are retained for historical context.
 
-**Latest accepted owner observations:** Five-class Applied Maintenance and SHORT WAY work as intended; the two Great Hall balconies were tested, accepted and committed; the reworked public room numbering and signage pilot were accepted; High Teaching Wing circulation works. The repaired South/East Court visual returns were improved after multiple iterations. Other architectural imperfections and performance debt remain.
-
-### Shipped/owner-played five-class day
+### Current eight-class timetable
 
 | Leg | Class | Destination | Bell | Time available from prior departure | State |
 | --- | --- | --- | --- | --- | --- |
@@ -24,8 +22,11 @@
 | 3 | English Composition | Schoolroom, canonical `GH-G-02` | 11:45 | 45 s from 11:00 | Playable |
 | 4 | Cartography | Upper Schools, canonical `upper-cartography` | 14:12 | 102 s from 12:30 | Playable; allowance expanded by owner |
 | 5 | Applied Maintenance | **Great Hall Utility Closet**, canonical `utility-closet` | 15:19 | 34 s from 14:45 | Playable; SHORT WAY deliberately misleading |
+| 6 | Campanology | G-301 Bell Chamber, `bell-chamber` | 17:20 | 80 s from 16:00 | Playable |
+| 7 | Institutional Conduct | C-104 History Studies, `EC-F-02` | 19:10 | 85 s from 17:45 | Hall Pass, latch and prefect |
+| 8 | Records & Corrections (Paper Trail) | L-002 Catalogue Room, `catalogue-room` | 21:15 | 90 s from 19:45 | Correction Slip via L-001 |
 
-These are the most recent reported lesson timings, **not a guarantee that the checked-out manifest was inspected after every subsequent local edit**. Always preserve canonical IDs and verify the local manifest before changing schedules. The public wing-code mapping is in [school-room-map.csv](docs/school-room-map.csv) and its design in [school-identity-and-room-numbering.md](docs/school-identity-and-room-numbering.md). Public labels can change without changing game identities.
+Time runs at 60 school seconds per real second. Retry restores the current departure. The timetable and final attendance count cover all eight. The original six-class Changeover and seven-class Conduct experiments remain available for comparisons. See the [room map](docs/school-room-map.csv) for public labels.
 
 ## 1. Delivered foundation — historical milestones 1–25 and approved recovery gates
 
@@ -44,14 +45,9 @@ The old roadmap used milestone numbers for **proposals** that subsequently diver
 
 **Do not repeat as future proposals:** “first connected school,” “two or three classes,” “first multistorey staircase,” “build Great Hall,” “prove SHORT WAY,” “first impossible geometry,” “add Utility Closet,” “introduce five-class day,” “invent wing numbering.” They have already been done. Where the old roadmap called for something *different* (e.g. service grounds or historic clue puzzles), retain the idea below as an optional future design, not an obligation to execute an obsolete milestone.
 
-## 2. Current gate — Great Hall visual identity
+## 2. Integrated work for owner review
 
-**Status: in implementation / awaiting owner visual review.** [Gate A design](docs/visual-identity-gate-a.md) and [location mapping](docs/visual-identity-gate-a-locations.csv).
-
-- Original fictional heraldic arms, three distinctive fictional historical portraits, selectively placed fabric/banners, and an oak-and-glass trophy cabinet at a useful approach.
-- Preserve both impossible balconies, SHORT WAY, LONG WAY, the Utility Closet, all signs, five-class timetable, streaming, collision and view lines.
-- **Approval depends on noticeable visual improvement from ordinary player viewpoints**, not test counts or tiny pixel deltas alone. Do not spread a generic style everywhere without a successful reference area.
-- After owner approval, record the actual state and choose the next gate; no automatic expansion.
+The Great Hall has its heraldry, portraits, joinery, table settings, gallery and lighting. The morning route now includes directional daylight, differentiated classrooms, a lifting service shutter, eight pupils, an usher, two Latin routes and a compact timetable. The soundscape uses movement-driven footsteps, local voices and intermittent room sounds. Review the first-person recordings for art, animation, sound and discoverability.
 
 ## 3. Recommended next gates — explicit order, none auto-approved
 
@@ -61,19 +57,19 @@ The old roadmap used milestone numbers for **proposals** that subsequently diver
 
 ### P1. Focused unfamiliar-player playtests and route fairness
 
-**Status: proposed; high priority before a sixth class.** Observe an unfamiliar player entering the day in timed mode, ideally without prompting. Record recognition of the new wing-letter numbering, where overloaded but accurate signs help or frustrate, whether they discover SHORT WAY by inference, and whether current five lessons are fairly repeatable. **This is not a request to nerf tight deadlines automatically.** Document failures that yield useful knowledge vs failures caused by illegibility, collision or ambiguous directions.
+**Status: proposed for the eight-class day.** Observe an unfamiliar player entering the day in timed mode, ideally without prompting. Record recognition of the new wing-letter numbering, where overloaded but accurate signs help or frustrate, whether they discover SHORT WAY by inference, and whether current five lessons are fairly repeatable. **This is not a request to nerf tight deadlines automatically.** Document failures that yield useful knowledge vs failures caused by illegibility, collision or ambiguous directions.
 
-### N1. A sixth lesson that exploits the existing multistorey network
+### N1. Bell Tower and subsequent lessons
 
-**Status: proposed, not scheduled.** Choose the location and name after playtesting the high-level spaces; avoid another construction gate just to host a classroom. Study measured routes, entry/checkpoint, wrong-floor recovery, and deadline calibration. Possible starting idea: an upper-floor study or tower-associated lesson, not approved as the next class.
+Delivered on the main path. Campanology uses the Bell Chamber and stairs. The last two legs use the North Link, East Court and Library Gallery.
 
-### W1. Performance and visual reliability cleanup
+### W1. Performance and physical reliability
 
-**Status: ongoing debt, not a blocker to every artistic gate.** Most recent reported cold campaign startup was **8,815,442 bytes** versus an **8 MiB (8,388,608-byte)** target, an overage of **426,834 bytes**, before the unfinished visual-identity work. Avoid increasing startup transfers when possible, preserve lazy-loaded models, and report portal rendering overhead, long-frame spikes, cache-version behavior, stair approaches, architectural seams and streaming. A separate optimization gate is justified if worsening metrics impact actual play; do not spend every milestone obsessively shaving a few bytes.
+In progress. The revalidating development server compresses startup and the game streams later wings and actors. The local compressed root fits 8 MiB. Profile cold transitions on target hardware. Retain the floor sweep, route, streaming and aperture checks.
 
-### E1. More campus life, carefully scoped
+### E1. Campus life
 
-**Status: design backlog.** A single predictable prefect with a legible patrol and an optional Hall Pass may create a route-choice penalty: brief inspection with a pass, potentially one simulated school hour (60 active seconds) of detention without. Avoid arbitrary unavoidable stops, random punishment, or forcing the player to watch time after a mathematically lost run. Inventory, pass acquisition, detection, reset semantics and exact timings **not decided**. Only implement alongside a specific lesson that needs the mechanic.
+Delivered on the main path. Animated residents, the changeover cohort, usher and interactive prefect coexist. The prefect inspects the Hall Pass during Institutional Conduct.
 
 ### E2. Interaction and recoverable physical hazards
 
@@ -81,12 +77,11 @@ The old roadmap used milestone numbers for **proposals** that subsequently diver
 
 ### E3. SHORT WAY self-sighting Easter egg
 
-**Status: feasibility first; not approved to implement.** Through the established Great Hall SHORT WAY portal, a very simple old-fashioned school-uniformed **player representation** may be visible from the geometrically correct viewpoint and mirror movement/jump. Normally omit it from the first-person camera. Do not fake a preplaced duplicate, demand customization or mandate expensive recursive portal rendering for a sight gag. Check real source/destination view transforms before commissioning.
+Implemented. The anonymous player proxy appears from the physically correct through-view and mirrors movement and jumping. Keep this unannounced.
 
 ## 4. Future architecture and surreal curriculum — design backlog
 
 - **Great Hall further uses:** established safe overlook and jumpable gallery are DONE; later lessons may exploit them. Do not rebuild these balconies.
-- **Bell tower upper access and summit classroom:** distinctive vertical goal with more than one learned approach. The tower's existing exterior is **not** a playable tower interior; survey and design before building it. Potential class can be absurdly mundane at an absurd height.
 - **Real grounds and service passages:** playable gardens, sports pitch, kitchens, delivery routes, boiler or furnace room, underground infrastructure. Some service passage gameplay exists already (LONG WAY, Lower Stores); new areas should be worthwhile and interconnected, not mere extensions.
 - **Investigative/historic clues:** older names, renamed doors, true but overloaded notices, institutional rules and learned relationships. Retain the *intellectual challenge* from the old M24 proposal, not its now-conflicting milestone number.
 - **Strange curricula:** eventual lessons in toilets, showers, locker rooms, janitor closet, boiler/furnace, tunnels, freezer, workshop, greenhouse, pizzeria, casino, operating theatre, airport, and ominous disciplinary rooms. Absurdity escalates without the school acknowledging it as extraordinary. See [Absurdity and Impossible Geography](docs/absurdity-and-impossible-geography.md).

@@ -18,7 +18,7 @@ def quad(f, finish, vertices, repeat=1.2):
     )
 
 
-def joinery(f, platform):
+def joinery(f, platform, plank_top):
     name, y, height = (platform[key] for key in ('name', 'y', 'height'))
     a, b = (platform_edge(platform, 'x', side) for side in (-1, 1))
     c, d = (platform_edge(platform, 'z', side) for side in (-1, 1))
@@ -34,7 +34,10 @@ def joinery(f, platform):
     bench = 'bench' in name
     high_table = name == 'Head table'
     sideboard = name == 'Serving sideboard'
-    f.box('oak', a, b, top-.08, top, c, d, .85)
+    if bench or ' table ' in name:
+        plank_top(f,platform)
+    else:
+        f.box('oak', a, b, top-.08, top, c, d, .85)
     f.box('trim', a+.035, b-.035, top-.125, top-.08, c+.035, d-.035)
     if sideboard:
         f.box('oak', a+.05, b-.05, y+.13, top-.125, c+.04, d-.04)
@@ -242,6 +245,7 @@ def candle(f, x, y, z, height=.22, foot='brass'):
     round_profile(f, foot, x,y,z,[(0,.069),(.025,.068),(.046,.027),(.10,.025),(.112,.049)], 7)
     round_profile(f, 'wax', x,y+.109,z,[(0,.032),(height,.026),(height+.006,.009)], 6)
     flame(f,x,y+.12+height,z,.056,.135+height*.22)
+    f.candle_centers.extend((x,y+.18+height,z))
 
 
 def chandelier(f, x, z, radius, y, count):
@@ -337,7 +341,7 @@ def window_hanging(f, center, wall, direction, width, top, bottom, tile, swag=Fa
 
 
 def place_setting(f, x, y, z, side, variant):
-    round_profile(f,'pewter',x,y,z,[(.009,.006),(.01,.109),(.022,.145),(.037,.155),(.040,.140),(.021,.109),(.020,.004)], 9)
+    round_profile(f,'pewter',x,y,z,[(0,.006),(.002,.103),(.019,.142),(.037,.155),(.040,.147),(.021,.109),(.020,.0001)], 12)
     if variant % 3 != 1:
         goblet_x,goblet_z = x+.23,z-side*.092
         round_profile(f,'brass' if variant % 4 == 0 else 'pewter',goblet_x,y,goblet_z,
@@ -351,7 +355,8 @@ def place_setting(f, x, y, z, side, variant):
 def pitcher(f, x,y,z, tall, finish):
     round_profile(f,finish,x,y,z,[(0,.099),(.027,.10),(.12*tall,.133),(.23*tall,.12),
                                   (.28*tall,.072),(.36*tall,.063),(.365*tall,.078),(.38*tall,.077),
-                                  (.38*tall,.060),(.32*tall,.056)], 9)
+                                  (.38*tall,.060),(.32*tall,.056)], 14)
+    round_profile(f,'brass',x,y,z,[(.264*tall,.092),(.276*tall,.081)],14)
     bends = [(x+.057,y+.321*tall,z),(x+.157,y+.289*tall,z),
              (x+.178,y+.194*tall,z),(x+.131,y+.126*tall,z)]
     for a,b in zip(bends,bends[1:]):
@@ -389,9 +394,16 @@ def dressing(f):
         north = name.startswith('North')
         index = int(name[-1])
         def runner(u,v):
-            end = max(0, abs(u-.5)*2-.94)/.06
-            return a-.05+u*(b-a+.1), y+.007-.083*end+.008*cos(v*18)*end, z+.25-v*.50
-        folded_panel(f, runner,16,6,int(north))
+            edge = (u*16-1)/14
+            fold = max(0,-edge,edge-1)*14
+            return (a-.008+max(0,min(1,edge))*(b-a+.016)+(.018 if u>.5 else -.018)*fold,
+                    y+.007-.14*fold+.009*cos(v*18)*fold, z+.25-v*.50)
+        # Woven selvedge with a narrow gold stripe on both long edges.
+        for i in range(16):
+            for v0,v1 in ((0,.042),(.042,.070),(.070,.93),(.93,.958),(.958,1)):
+                corners = [(i/16,v0),((i+1)/16,v0),((i+1)/16,v1),(i/16,v1)]
+                f.mesh('cloth').quad([(x,-z,y) for x,y,z in (runner(*p) for p in corners)],
+                                     [(.91 if v0 in (.042,.93) else (int(north)+.1+u*.8)/3,v) for u,v in corners])
         for i in range(6):
             x = a+.52+i*(b-a-1.04)/5
             for side in (-1,1):
@@ -403,9 +415,10 @@ def dressing(f):
         dish = a+(b-a)*.90
         round_profile(f,'pewter',dish,y,z,[(.018,.04),(.025,.155),(.056,.19),(.065,.182)],9)
         if index == 1:
-            round_profile(f,'bread',dish,y+.044,z,[(0,.11),(.04,.125),(.09,.106),(.135,.061),(.143,.003)],8)
-            for mark in (-.036,.029):
-                bar(f,'crumb',(dish+mark-.020,y+.17,z-.041),(dish+mark+.020,y+.17,z+.041),.005)
+            round_profile(f,'bread',dish,y+.044,z,[(0,.11),(.04,.125),(.09,.112),(.125,.082),(.141,.048),(.143,.001)],14)
+            for mark in (-.038,.006,.043):
+                bar(f,'crumb',(dish+mark-.018,y+.181,z-.047),(dish+mark,y+.19,z),.005)
+                bar(f,'crumb',(dish+mark,y+.19,z),(dish+mark+.018,y+.18,z+.05),.005)
     table = f.wall('Head table')
     x,y,z = table['x'],table['y']+table['height'],table['z']
     def high_cloth(u,v):

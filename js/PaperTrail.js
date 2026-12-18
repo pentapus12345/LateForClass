@@ -1,3 +1,5 @@
+const LESSON_ID = 'paper-trail';
+const DEPARTURE_TIME = '19:45';
 const DEPARTURE = {
     areaId: 'east-range', doorId: 'EC-F-02', swing: 1,
     position: { x: 28.15, y: 2.9, z: 16 },
@@ -33,14 +35,60 @@ export class PaperTrail {
         this.reset();
     }
 
+    isLesson(id) {
+        return id === LESSON_ID;
+    }
+
+    extendDay(day) {
+        const preceding = day.lessons.at(-1);
+        if (preceding.roomId !== DEPARTURE.doorId) {
+            throw new Error('Records & Corrections requires the C-104 checkpoint');
+        }
+        return { ...day, lessons: [
+            ...day.lessons.slice(0, -1),
+            { ...preceding, endTime: DEPARTURE_TIME, departure: DEPARTURE },
+            { ...DESTINATION, id: LESSON_ID }
+        ] };
+    }
+
+    withStation(definition, sign) {
+        const notice = { width: 1.25, height: .4, style: 'oak', ...sign };
+        return { ...definition, signs: [...definition.signs, notice] };
+    }
+
+    // Only install stations after the prefect and his gate have retired.
+    // Definitions survive streaming. Retrying the leg just restores the slip.
+    setEnabled(world, enabled) {
+        if (enabled === Boolean(this.originalAreas)) {
+            return;
+        }
+        if (enabled) {
+            this.originalAreas = new Map();
+        }
+        for (const { areaId, sign } of STATIONS) {
+            const area = world.area(areaId);
+            world.unloadArea(areaId);
+            if (enabled) {
+                this.originalAreas.set(areaId, area.definition);
+                area.definition = this.withStation(area.definition, sign);
+            } else {
+                area.definition = this.originalAreas.get(areaId);
+            }
+        }
+        if (!enabled) {
+            this.originalAreas = null;
+        }
+        this.reset();
+    }
+
     configurePractice(school) {
         school.initialAreaId = DEPARTURE.areaId;
         school.initialActiveAreaIds = school.areas
             .filter(area => area.required.some(region => withinRegion(DEPARTURE.position, region)))
             .map(area => area.id);
         for (const { areaId, sign } of STATIONS) {
-            const { definition } = school.areas.find(area => area.id === areaId);
-            definition.signs = [...definition.signs, { width: 1.25, height: .4, style: 'oak', ...sign }];
+            const area = school.areas.find(area => area.id === areaId);
+            area.definition = this.withStation(area.definition, sign);
         }
         return {
             name: 'Paper Trail Practice',
@@ -49,7 +97,7 @@ export class PaperTrail {
             playerLookAt: DEPARTURE.lookAt,
             departure: DEPARTURE,
             schedule: DESTINATION,
-            clock: { startTime: '19:45', timeScale: 60 }
+            clock: { startTime: DEPARTURE_TIME, timeScale: 60 }
         };
     }
 

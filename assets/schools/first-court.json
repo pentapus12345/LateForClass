@@ -3,6 +3,16 @@
     "initialActiveAreaIds": ["gatehouse", "west-cloister"],
     "playerStart": {"x": -16, "y": 0, "z": -13},
     "playerLookAt": {"x": -13.8, "y": 2.25, "z": 2},
+    "soundscapes": [
+        {"name": "tower", "areaId": "bell-tower", "bounds": [15.6, 20.0, 25.8, 30.9]},
+        {"name": "hall", "areaId": "great-hall", "bounds": [52, 76, 27, 44.5]},
+        {"name": "library", "areaId": "library-gallery", "bounds": [41.6, 50.2, 40, 68, -0.25, 3.7]},
+        {"name": "courtyard", "areaId": "book-passage", "bounds": [49.5, 76.7, 51.3, 70.5, -0.3, 2.5]},
+        {"name": "library", "areaId": "book-passage", "bounds": [43, 86, 39.5, 82, -0.25, 3.7]},
+        {"name": "cloister", "areaId": "west-cloister", "bounds": [0, 5.1, 3, 32, -0.3, 2.5]},
+        {"name": "courtyard", "areaId": "west-cloister", "bounds": [0, 25.2, 3, 32, -0.3, 2.5]},
+        {"name": "courtyard", "areaId": "gatehouse", "bounds": [-30, -5, -18, -9.5, -0.3, 2.5]}
+    ],
     "skyColor": "#c9d5d7",
     "explorationInstructions": "Inspect First Court at your own pace.",
     "challenge": {"schedule": {"className": "Mathematics", "roomId": "ER-G-01", "startTime": "09:00"}, "clock": {"startTime": "08:15", "timeScale": 60}},
@@ -83,7 +93,7 @@
         {"name": "Bell Chamber light","type": "point","position": {"x": 18.9,"y": 13.35,"z": 28.1},"intensity": 0.56,"distance": 5.3,"color": "#ffe2ad"}
     ]},
     "modelCatalog": {
-        "greatHallArchitecture": {"model": "models/runtime/architecture/great_hall.glb?v=33b34fc74b4c", "modelVariant": "GreatHall", "collidable": false},
+        "greatHallArchitecture": {"model": "models/runtime/architecture/great_hall.glb?v=8bddf4af1360", "modelVariant": "GreatHall", "collidable": false},
         "greatHallDaisArms": {"model": "models/runtime/architecture/great_hall_identity.glb?v=b01be486edec", "modelVariant": "DaisArms", "collidable": false},
         "greatHallEarlyMaster": {"model": "models/runtime/architecture/great_hall_identity.glb?v=b01be486edec", "modelVariant": "EarlyMaster", "collidable": false},
         "greatHallHeadmistress": {"model": "models/runtime/architecture/great_hall_identity.glb?v=b01be486edec", "modelVariant": "Headmistress", "collidable": false},
@@ -92,23 +102,23 @@
         "greatHallTapestry": {"model": "models/runtime/architecture/great_hall_identity.glb?v=b01be486edec", "modelVariant": "HearthTapestry", "collidable": false},
         "greatHallHonoursCabinet": {"model": "models/runtime/architecture/great_hall_identity.glb?v=b01be486edec", "modelVariant": "HonoursCabinet", "collidable": true},
         "greatHallBookPassageCrest": {"model": "models/runtime/architecture/great_hall_identity.glb?v=b01be486edec", "modelVariant": "BookPassageCrest", "collidable": false},
-        "greatHallOakLeaf": {"model": "models/runtime/architecture/great_hall.glb?v=33b34fc74b4c", "modelVariant": "HallOakLeaf", "collidable": false},
+        "greatHallOakLeaf": {"model": "models/runtime/architecture/great_hall.glb?v=8bddf4af1360", "modelVariant": "HallOakLeaf", "collidable": false},
         "highTeachingWing": {"model": "models/runtime/architecture/high_teaching_wing.glb?v=b5c7214cd220", "modelVariant": "HighTeachingWing", "collidable": false},
         "eastRangeStackRoof": {"model": "models/runtime/architecture/first_court_exterior.glb?v=f3939a445987", "modelVariant": "EastRangeStackRoof", "collidable": false},
         "inhabitedCourtFinish": {"model": "models/runtime/architecture/inhabited_court_finish.glb?v=eec22be4feff", "modelVariant": "InhabitedCourtFinish", "collidable": false},
         "eastRangeStackFinish": {"model": "models/runtime/architecture/first_court_interiors.glb?v=c810618b54b2", "modelVariant": "EastRangeStackFinish", "collidable": false},
-        "lowerStoresFinishes": {"model": "models/runtime/architecture/library_court.glb?v=49e7a265b9d8", "modelVariant": "LowerStores", "collidable": false},
-        "upperSchoolsFinishes": {"model": "models/runtime/architecture/library_court.glb?v=49e7a265b9d8", "modelVariant": "UpperSchools", "collidable": false},
-        "libraryCourtLibraryGallery": {"model": "models/runtime/architecture/library_court.glb?v=49e7a265b9d8", "modelVariant": "LibraryGallery", "collidable": false},
-        "libraryCourtNorthTeaching": {"model": "models/runtime/architecture/library_court.glb?v=49e7a265b9d8", "modelVariant": "NorthTeaching", "collidable": false},
+        "lowerStoresFinishes": {"model": "models/runtime/architecture/library_court.glb?v=ad5f990531cd", "modelVariant": "LowerStores", "collidable": false},
+        "upperSchoolsFinishes": {"model": "models/runtime/architecture/library_court.glb?v=ad5f990531cd", "modelVariant": "UpperSchools", "collidable": false},
+        "libraryCourtLibraryGallery": {"model": "models/runtime/architecture/library_court.glb?v=ad5f990531cd", "modelVariant": "LibraryGallery", "collidable": false},
+        "libraryCourtNorthTeaching": {"model": "models/runtime/architecture/library_court.glb?v=ad5f990531cd", "modelVariant": "NorthTeaching", "collidable": false},
         "humanitiesIdentity": {"model": "models/runtime/architecture/humanities_identity.glb?v=67518e142805", "collidable": false},
         "campusHumanities": {"model": "models/runtime/architecture/campus_humanities.glb?v=a78fd3d4cccb", "collidable": false},
         "campusBookPassage": {"model": "models/runtime/architecture/campus_book_passage.glb?v=886e211f8415", "collidable": false},
         "campusLibrary": {"model": "models/runtime/architecture/campus_library.glb?v=aa278bb5f2ac", "collidable": false},
         "campusEastRange": {"model": "models/runtime/architecture/campus_east_range.glb?v=2deea2a584e0", "collidable": false},
-        "libraryCourtBookPassage": {"model": "models/runtime/architecture/library_court.glb?v=49e7a265b9d8", "modelVariant": "BookPassage", "collidable": false},
-        "libraryCourtOakLeaf": {"model": "models/runtime/architecture/library_court.glb?v=49e7a265b9d8", "modelVariant": "OakLeaf", "collidable": false},
-        "libraryCourtPaintedLeaf": {"model": "models/runtime/architecture/library_court.glb?v=49e7a265b9d8", "modelVariant": "PaintedLeaf", "collidable": false},
+        "libraryCourtBookPassage": {"model": "models/runtime/architecture/library_court.glb?v=ad5f990531cd", "modelVariant": "BookPassage", "collidable": false},
+        "libraryCourtOakLeaf": {"model": "models/runtime/architecture/library_court.glb?v=ad5f990531cd", "modelVariant": "OakLeaf", "collidable": false},
+        "libraryCourtPaintedLeaf": {"model": "models/runtime/architecture/library_court.glb?v=ad5f990531cd", "modelVariant": "PaintedLeaf", "collidable": false},
         "pointedOakDoor": {"model": "models/runtime/architecture/pointed_oak_door.glb"},
         "masonryRoomArch": {"model": "models/runtime/architecture/first_court_joints.glb?v=95680bdbadd1", "modelVariant": "PointedRoomPortal"},
         "vaultBay": {"model": "models/runtime/architecture/vault_bay.glb"},
@@ -179,6 +189,7 @@
             "id": "gatehouse",
             "required": [[34, 46.83, 4.7, 28.6, 7.1, 11.6], [-30, 5.5, -17, 8], [-6.5, 5.5, 8, 16], [-24, -11, 4, 44], [-15, 20, 39.5, 44.5], [31.4, 42.2, 31.9, 37.8], [2, 12, -5.5, 4.5], [25.6, 33.2, 3.8, 27.3], [29.6, 31.75, 32.2, 34.05]],
             "definition": {
+                "inhabitants": [{"name": "Reception pupil", "role": "pupil", "coat": "#344760", "trim": "#8e4139", "skin": "#a7785b", "scale": 0.96, "to": [-12.3, 0, -4.5], "speed": 1.08, "offset": 1.2, "from": [-12.3, 0, -8]}],
                 "platforms": [
                     {"name": "Reception flagstones", "x": -14.0, "y": -0.25, "z": -6.0, "width": 16, "height": 0.25, "depth": 20, "surfaceColor": "#c9b9a1", "surfaceFinish": "flags"},
                     {"name": "Lodge boards", "x": -25.5, "y": -0.25, "z": -3.0, "width": 7, "height": 0.25, "depth": 8, "surfaceColor": "#c9b9a1", "surfaceFinish": "boards"},
@@ -451,7 +462,7 @@
                     {"name": "South porch stair gateway","x": 5.0,"y": 0,"z": 2.0,"width": 0.36,"height": 4.2,"depth": 4,"surfaceColor": "#dfd2b7","windowOpening": {"axis": "x","center": 1.6,"width": 1.75,"bottom": 0,"height": 2.55}},
                     {"name": "South porch soffit", "x": -0.5, "y": 3.7, "z": 2.0, "width": 11, "height": 0.5, "depth": 4, "surfaceColor": "#eadfc8"},
                     {"name": "North porch outer wall", "x": 5.0, "y": 0, "z": 36.0, "width": 10, "height": 4.7, "depth": 0.36, "surfaceColor": "#c9b9a1"},
-                    {"name": "North porch inner return", "x": 7.5, "y": 0, "z": 32.0, "width": 5, "height": 4.7, "depth": 0.36, "surfaceColor": "#c9b9a1"},
+                    {"name": "North porch inner return", "x": 7.5, "y": -0.195, "z": 31.48, "width": 5, "height": 4.895, "depth": 1.4, "minZCladding": 1.04, "surfaceColor": "#c9b9a1"},
                     {"name": "East porch south jamb", "x": 10.0, "y": 0, "z": 32.5, "width": 0.36, "height": 4.7, "depth": 1, "surfaceColor": "#c9b9a1"},
                     {"name": "East porch north jamb", "x": 10.0, "y": 0, "z": 35.5, "width": 0.36, "height": 4.7, "depth": 1, "surfaceColor": "#c9b9a1"},
                     {"name": "East porch lintel", "x": 10.0, "y": 3.45, "z": 34.0, "width": 0.36, "height": 1.25, "depth": 2, "surfaceColor": "#c9b9a1"},
@@ -560,6 +571,7 @@
             "id": "east-range",
             "required": [[33, 51.1, 4.5, 38.4], [-3, 5.5, 1.3, 22], [-5.5, 43, 22, 39.5], [2, 35, -5.5, 32], [-15, 43, 39.5, 47], [41.6, 50.2, 33, 39.8], [45, 86, 39.5, 74], [60.5, 65.5, 73.5, 82], [71.6, 73.1, 28.8, 38.2], [-28.2, -20.1, -6.15, -1.5], [-21.1, -16.0, -4.8, 0.75], [-16.65, -9.1, -3.7, 1.9], [-9.1, 2.25, -0.25, 3.05], [-21.1, -9.15, 1, 3.05], [56.2, 77.9, 29.0, 39.5]],
             "definition": {
+                "inhabitants": [{"name": "Science master", "role": "master", "coat": "#4b423e", "trim": "#496556", "skin": "#c9a48a", "scale": 1.06, "to": [23, 0, 34.1], "speed": 0.98, "offset": 2.1, "from": [19.35, 0, 34.1]}],
                 "platforms": [
                     {"name": "High Teaching lower gable threshold", "x": 42.0, "y": 8.36, "z": 35.0, "width": 0.36, "height": 0.24, "depth": 1.92, "surfaceFinish": "boards"},
                     {"name": "High Teaching cross range deck", "x": 46.39, "y": 8.36, "z": 33.3, "width": 8.42, "height": 0.24, "depth": 9.4, "surfaceFinish": "boards"},
@@ -721,8 +733,8 @@
                     {"name": "East Court masonry below upper landing","x": 26.31,"y": 0,"z": 31.64,"width": 2.26,"height": 2.67,"depth": 0.36,"surfaceFinish": "ashlar"},
                     {"name": "East Court north ground masonry","x": 30.81,"y": 0,"z": 31.64,"width": 6.74,"height": 2.9,"depth": 0.36,"surfaceFinish": "ashlar","windowOpening": {"axis": "z","center": 28.8,"width": 1.62,"bottom": 0,"height": 2.47}},
                     {"name": "East Court north first masonry","x": 29.68,"y": 2.9,"z": 31.64,"width": 9,"height": 2.77,"depth": 0.36,"surfaceFinish": "ashlar","windowOpening": {"axis": "z","center": 26.25,"width": 1.75,"bottom": 2.9,"height": 2.48}},
-                    {"name": "South Court glazed exterior","x": 15.0,"y": 0,"z": 3.0,"width": 20,"height": 5.4,"depth": 0.36,"surfaceColor": "#dfd2b7","opacity": 0},
-                    {"name": "East Court glazed exterior","x": 25.0,"y": 0,"z": 17.0,"width": 0.36,"height": 5.67,"depth": 28,"surfaceColor": "#dfd2b7","opacity": 0},
+                    {"name": "South Court glazed exterior","x": 15.0,"y": -0.195,"z": 3.02,"width": 20,"height": 5.595,"depth": 0.4,"surfaceColor": "#dfd2b7","opacity": 0},
+                    {"name": "East Court glazed exterior","x": 24.98,"y": -0.195,"z": 17.0,"width": 0.4,"height": 5.865,"depth": 28,"surfaceColor": "#dfd2b7","opacity": 0},
                     {"name": "South ground bay 1 masonry pier 1","x": 5.5575,"y": 0,"z": 2.844,"width": 1.115,"height": 2.9,"depth": 0.048,"surfaceFinish": "ashlar"},
                     {"name": "South ground bay 1 window apron 1","x": 7.0,"y": 0,"z": 2.844,"width": 1.77,"height": 0.8,"depth": 0.048,"surfaceFinish": "ashlar"},
                     {"name": "South ground bay 1 window head 1","x": 7.0,"y": 2.18,"z": 2.844,"width": 1.77,"height": 0.72,"depth": 0.048,"surfaceFinish": "ashlar"},
@@ -916,7 +928,7 @@
                     {"name": "Teaching room boards", "x": 26.0, "y": -0.25, "z": 42.0, "width": 8, "height": 0.25, "depth": 8, "surfaceColor": "#c9b9a1", "surfaceFinish": "boards"},
                     {"name": "East Range end", "x": 42.0, "y": 0, "z": 35.0, "width": 0.36, "height": 4.5, "depth": 6, "surfaceColor": "#eadfc8", "windowOpening": {"axis": "x", "center": 35, "width": 1.8, "bottom": 0, "height": 3.9}},
                     {"name": "West end north return", "x": 10.0, "y": 0, "z": 37.0, "width": 0.36, "height": 4.5, "depth": 2, "surfaceColor": "#c9b9a1"},
-                    {"name": "East Range court wall west", "x": 17.5, "y": 0, "z": 32.0, "width": 15, "height": 4.5, "depth": 0.36, "surfaceColor": "#eadfc8"},
+                    {"name": "East Range court wall west", "x": 17.5, "y": -0.195, "z": 31.48, "width": 15, "height": 4.695, "depth": 1.4, "minZCladding": 1.04, "surfaceColor": "#eadfc8"},
                     {"name": "East Range transition right wall","x": 29.98,"y": 0,"z": 32.0,"width": 0.74,"height": 2.62,"depth": 0.36,"surfaceFinish": "ashlar"},
                     {"name": "East Range transition left wall","x": 26.495,"y": 0,"z": 32.0,"width": 2.99,"height": 2.67,"depth": 0.36,"surfaceFinish": "ashlar"},
                     {"name": "East Range transition ground arch head","x": 28.8,"y": 2.47,"z": 32.0,"width": 1.62,"height": 0.15,"depth": 0.36,"surfaceFinish": "ashlar"},
@@ -1324,6 +1336,8 @@
             "id": "library-gallery",
             "required": [[46.8, 50.6, 16.5, 28.65, 7.1, 11.6], [35.1, 39.3, 53, 57], [37.8, 40.3, 86.5, 90.2], [-0.5, 42.5, 30.5, 38.5], [16, 20, 38, 41], [41.6, 50.2, 33, 49.5], [38, 86, 42, 83], [49.5, 67.5, 41.5, 49.0], [51.8, 76.15, 26.8, 44.55], [75.9, 80.3, 30.5, 32.78]],
             "definition": {
+                "lighting": {"finish": "refectory"},
+                "inhabitants": [{"name": "Library attendant", "role": "librarian", "coat": "#61473f", "trim": "#9a764a", "skin": "#9e715a", "scale": 1.02, "to": [48.85, 0, 40.75], "speed": 0.72, "offset": 0.6, "from": [48.85, 0, 39.3]}],
                 "platforms": [
                     {"name": "Entry turn floor", "x": 45.75, "y": -0.24, "z": 35.25, "width": 7.5, "height": 0.24, "depth": 3.5, "surfaceFinish": "flags"},
                     {"name": "West walk floor", "x": 48.0, "y": -0.24, "z": 52.5, "width": 3.0, "height": 0.24, "depth": 31, "surfaceFinish": "flags"},
@@ -1593,6 +1607,7 @@
             "id": "book-passage",
             "required": [[38.8, 46.5, 32.18, 37.82, 7.1, 11.6], [59, 69, 81.5, 105.2], [45.5, 50.2, 33, 42.5], [38, 86, 42, 83], [55.5, 60, 82.5, 84.65], [60.5, 70, 43.85, 49.0], [51.8, 76.15, 26.8, 44.55], [75.9, 80.3, 30.5, 32.78]],
             "definition": {
+                "lighting": {"finish": "refectory"},
                 "platforms": [
                     {"name": "South covered walk floor", "x": 66.65, "y": -0.24, "z": 50.0, "width": 25.3, "height": 0.24, "depth": 2.6, "surfaceFinish": "flags"},
                     {"name": "South covered walk ceiling", "x": 66.65, "y": 3.55, "z": 50.0, "width": 25.3, "height": 0.22, "depth": 2.6, "surfaceColor": "#bcb4a2"},
@@ -1990,6 +2005,8 @@
             "id": "great-hall",
             "required": [[46.8, 50.6, 4.7, 32.2, 7.1, 11.6], [48.85, 79, 26.6, 48.83], [36, 50, 32, 36.5], [46.6, 49.4, 41.2, 47.8], [53.5, 79.3, 48.7, 52.0], [76.7, 79.3, 51.3, 68], [46.68, 49.32, 57.15, 68], [44.12, 46.5, 58.5, 68.5], [46.68, 79.12, 70.68, 73.32], [39.5, 49.65, 36.4, 57.4], [39.5, 49.85, 54.5, 70.7], [43.2, 53.55, 68, 80], [60.5, 65.5, 72.7, 99.1], [55.5, 60.5, 81.5, 84.65], [76.5, 85.35, 60.6, 71], [66.25, 92.8, 16.3, 33.1], [17.6, 28.8, 32.8, 38.2], [31.2, 34.4, 32.05, 34], [29.6, 30.6, 32.15, 33.19]],
             "definition": {
+                "lighting": {"finish": "refectory"},
+                "inhabitants": [{"name": "Great Hall reader", "role": "reader", "coat": "#454d3a", "trim": "#772f33", "skin": "#b28873", "scale": 0.93, "to": [56.6, 0, 41.7], "speed": 0.82, "offset": 1.7, "from": [54.7, 0, 41.7]}],
                 "shortWay": {
                     "length": 7,
                     "mouths": [

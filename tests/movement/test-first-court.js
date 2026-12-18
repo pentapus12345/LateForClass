@@ -849,7 +849,7 @@ function registerFirstCourtTests(test, manifest, levelsUrl) {
             const dz = z - player.position.z;
             player.turnCamera(Math.atan2(-dx, -dz) - player.yaw, 0);
             player.pressAction('moveForward');
-            let remaining = Math.hypot(dx, dz) / GAME_CONFIG.moveSpeed;
+            let remaining = Math.hypot(dx, dz) / player.config.moveSpeed;
             while (remaining > 1e-8) {
                 const delta = Math.min(1 / 20, remaining);
                 now += delta * 1000;
@@ -962,6 +962,78 @@ function registerFirstCourtTests(test, manifest, levelsUrl) {
             check(!fittings.visible && scene.getObjectByName('Library gallery guard collision').visible,
                 'Architectural finish obscures the collision view');
         }));
+
+    test('Fitted Hall joinery follows the table collider and leaves the West Walk throat open', () =>
+        withSchool((world, scene) => {
+            scene.updateMatrixWorld(true);
+            const hall = scene.getObjectByName('GreatHall');
+            const centers = hall.userData.candleCenters;
+            check(centers.length > 0 && centers.length % 3 === 0 && centers.every(Number.isFinite),
+                'The fitted model must supply local xyz flame positions');
+            const panels = [];
+            hall.traverse(node => {
+                if (node.isMesh && /^Refectory .*oak/.test(node.material.name)) {
+                    check(node.material.normalMap && node.material.map, 'Missing directional grain or relief');
+                    panels.push(node);
+                }
+            });
+            const table = world.active.get('great-hall').definition.platforms.find(item => item.name === 'North table 1');
+            const edge = table.x + table.width / 2;
+            const endRay = new THREE.Raycaster(new THREE.Vector3(edge + 1, table.height - .04, table.z - .35),
+                new THREE.Vector3(-1, 0, 0));
+            check(Math.abs(endRay.intersectObjects(panels)[0]?.point.x - edge) < .005,
+                'Table end must coincide with the solid edge');
+            for (const z of [44.55, 45, 45.45]) {
+                const opening = new THREE.Raycaster(new THREE.Vector3(48.35, 1.55, z), new THREE.Vector3(1, 0, 0), 0, 1.9);
+                check(!opening.intersectObjects(scene.children, true).some(({ object }) =>
+                    object.isMesh && object.material.visible && object.material.opacity > 0),
+                'The fitted surround covers the walkable opening');
+            }
+        }));
+
+    test('Unloading Library Gallery releases each sign backing, strap and shared timber material once', () =>
+        withSchool((world, scene) => {
+            const fittings = scene.getObjectByName('Book Office fork board').children;
+            const resources = new Set(fittings.flatMap(mesh => [mesh.geometry, mesh.material]));
+            check(resources.size === 4, 'Expected three hanging sign meshes and a shared finish');
+            const counts = new Map();
+            for (const resource of resources) {
+                resource.addEventListener('dispose', () => counts.set(resource, (counts.get(resource) ?? 0) + 1));
+            }
+            world.unloadArea('library-gallery');
+            check([...resources].every(resource => counts.get(resource) === 1), 'Sign fittings leaked or disposed twice');
+        }));
+
+    if (typeof window !== 'undefined') {
+        test('Refectory lighting keeps shared finishes intact through release and reactivation', async () => {
+            const world = new World(schoolFromManifest(manifest), GAME_CONFIG, levelsUrl);
+            const scene = new THREE.Scene();
+            const renderer = new THREE.WebGLRenderer();
+            try {
+                world.attach(scene, new LightingManager(scene, renderer));
+                await Promise.all(['library-gallery', 'great-hall'].map(id => world.loadArea(id)));
+                const level = world.area('great-hall').level;
+                const floor = level.objects.find(object => object.name === 'Great Hall flagstone floor');
+                const flags = floor.material;
+                world.activateArea('library-gallery');
+                for (let pass = 0; pass < 2; pass++) {
+                    world.activateArea('great-hall');
+                    const glow = scene.getObjectByName('Candle glow');
+                    check(floor.material !== flags && glow?.isPoints, 'Missing local floor or candle batch');
+                    const released = new Set();
+                    for (const resource of [glow.geometry, glow.material, floor.material]) {
+                        resource.addEventListener('dispose', () => released.add(resource));
+                    }
+                    world.deactivateArea('great-hall');
+                    check(floor.material === flags && !glow.parent && released.size === 3,
+                        'Hall release must restore borrowed materials and dispose local resources');
+                }
+            } finally {
+                world.dispose();
+                renderer.dispose();
+            }
+        });
+    }
 
     test('Library Court finishes cover the exposed junctions and the Book Office sign clears both door swings', () =>
         withSchool((world, scene) => {
@@ -1320,7 +1392,7 @@ function registerFirstCourtTests(test, manifest, levelsUrl) {
                 const dz = z - player.position.z;
                 player.turnCamera(Math.atan2(-dx, -dz) - player.yaw, 0);
                 player.pressAction('moveForward');
-                let remaining = Math.hypot(dx, dz) / GAME_CONFIG.moveSpeed;
+                let remaining = Math.hypot(dx, dz) / player.config.moveSpeed;
                 while (remaining > 1e-8) {
                     const delta = Math.min(.04, remaining);
                     now += delta * 1000;
@@ -1596,7 +1668,7 @@ function registerFirstCourtTests(test, manifest, levelsUrl) {
             }
         });
 
-        test('The optional SHORT WAY figure is visible only after the two-mouth return', async () => {
+        test('The SHORT WAY figure is visible only after the two-mouth return', async () => {
             const { SelfSighting } = await import('../../js/short-way/SelfSighting.js?v=20261209');
             await withSchool((world, scene) => {
                 const renderer = new THREE.WebGLRenderer({ preserveDrawingBuffer: true });
@@ -1789,6 +1861,31 @@ function registerFirstCourtTests(test, manifest, levelsUrl) {
                 check(cameraForward.dot(destination.normal) < -.999 && player.camera.rotation.z === 0 &&
                     world.active.get('great-hall') === hall && !portal.localLevel,
                     'Crossing changed the local heading or entered a duplicate hall');
+            }
+        }));
+
+    test('Book Passage flagstones meet at the stream plane and the jump rail has full headroom', () =>
+        withSchool((world, scene) => {
+            scene.updateMatrixWorld(true);
+            const floors = ['Book Passage link floor', 'South covered walk floor'].map(name =>
+                scene.getObjectByName(name));
+            for (const x of [63.3, 64, 64.7]) {
+                for (const z of [48.699999, 48.7, 48.700001]) {
+                    const ray = new THREE.Raycaster(new THREE.Vector3(x, .09, z),
+                        new THREE.Vector3(0, -1, 0), 0, .18);
+                    check(ray.intersectObjects(floors).some(hit => Math.abs(hit.point.y) < 1e-6),
+                        'No rendered flags at ' + [x, z]);
+                }
+            }
+            const { playerHeight, jumpHeight } = GAME_CONFIG;
+            const hall = scene.getObjectByName('Great Hall roof and joinery');
+            for (let z = 42.4; z <= 43.3; z += .05) {
+                const ray = new THREE.Raycaster(new THREE.Vector3(74.5, 0, z),
+                    new THREE.Vector3(-1, 0, 0), 0, 1.8);
+                for (let y = 3.78 + jumpHeight; y <= 3.78 + jumpHeight + playerHeight; y += .05) {
+                    ray.ray.origin.y = y;
+                    check(ray.intersectObject(hall, true).length === 0, 'Overhead joinery cuts through jump at ' + [y, z]);
+                }
             }
         }));
 
@@ -2006,7 +2103,7 @@ function registerFirstCourtTests(test, manifest, levelsUrl) {
                 const dz = z - player.position.z;
                 player.turnCamera(Math.atan2(-dx, -dz) - player.yaw, 0);
                 player.pressAction('moveForward');
-                for (let remaining = Math.hypot(dx, dz) / GAME_CONFIG.moveSpeed; remaining > 1e-8;) {
+                for (let remaining = Math.hypot(dx, dz) / player.config.moveSpeed; remaining > 1e-8;) {
                     const delta = Math.min(.05, remaining);
                     now += delta * 1000;
                     world.updateResidency(player.position, now,
@@ -2159,7 +2256,7 @@ function registerFirstCourtTests(test, manifest, levelsUrl) {
         const dz = z - player.position.z;
         player.turnCamera(Math.atan2(-dx, -dz) - player.yaw, 0);
         player.pressAction('moveForward');
-        let remaining = Math.hypot(dx, dz) / GAME_CONFIG.moveSpeed;
+        let remaining = Math.hypot(dx, dz) / player.config.moveSpeed;
         while (remaining > 1e-8) {
             const frame = Math.min(remaining, 1 / 60);
             player.update(frame, world);
@@ -2208,6 +2305,86 @@ function registerFirstCourtTests(test, manifest, levelsUrl) {
         }));
 
     const receptionApproach = [[-15.8, 1.98, 0], [2.45, 2, 0]];
+    test('First Court paving meets all four walls and remains supported through the arcade gate', () =>
+        withSchool(async world => {
+            const { playerRadius, playerHeight } = GAME_CONFIG;
+            const at = (x, z) => ({ x, y: -.195, z });
+            // These are the dressed ashlar faces measured in CourtRanges.
+            // Check both the glass bays and the junction at the range boundary.
+            function press(x, z, dx, dz) {
+                const feet = at(x, z);
+                const required = world.requiredAreasAt(feet, playerRadius);
+                const supported = required.some(id =>
+                    world.active.get(id).getVerticalCollision(feet, feet.y - .01, playerRadius, playerHeight) !== null);
+                check(supported, 'No resident paving at ' + [x, z]);
+                const beyond = at(x + .04 * dx, z + .04 * dz);
+                check(required.some(id => world.active.get(id).isBlocked(beyond, playerRadius, playerHeight)),
+                    'Open masonry at ' + [x, z]);
+            }
+            for (let i = 0; i <= 378; i++) {
+                const x = 5.56 + i * .05;
+                press(x, 3.53, 0, -1);
+                press(x, 30.47, 0, 1);
+            }
+            for (let i = 0; i <= 538; i++) {
+                const z = 3.54 + i * .05;
+                press(24.47, z, 1, 0);
+                if (z >= 4 && z < 29.07) {
+                    press(5.43, z, -1, 0);
+                }
+            }
+            for (const id of ['east-range', 'west-cloister']) {
+                world.unloadArea(id);
+                check(world.requiredAreasAt(at(8, 30.4), playerRadius).includes(id),
+                    'Stream guard must hold an approach until ' + id + ' is resident');
+                await world.loadArea(id);
+                world.activateArea(id);
+                press(8, 30.47, 0, 1);
+                press(12, 30.47, 0, 1);
+            }
+            // Normal input is 6 m/s. Also exercise short walking steps at 2 m/s.
+            for (const moveSpeed of [2, GAME_CONFIG.moveSpeed]) {
+                const player = new Player({ ...GAME_CONFIG, moveSpeed });
+                player.resetPosition({ x: 4, y: 0, z: 30 }, null, world);
+                walkCourtWaypoint(player, world, 7, 30, -.195);
+                walkCourtWaypoint(player, world, 4, 30, 0);
+                for (const [x, z, dx, dz] of [
+                    [8, 30, 0, 1], [10, 30, 0, 1], [13, 30, 0, 1], [22, 30, 0, 1],
+                    [24, 30, 1, 1], [24, 4, 1, -1], [6, 4, -1, -1], [6, 30, -1, 1],
+                    [24, 17, 1, 0], [13, 4, 0, -1], [6, 14, -1, 0], [6, 28.8, -1, 0]
+                ]) {
+                    for (const jump of [false, true]) {
+                        player.resetPosition(at(x, z), { x: x + dx, y: 1.4, z: z + dz }, world);
+                        player.pressAction('moveForward');
+                        if (jump) {
+                            player.pressAction('jump');
+                        }
+                        for (let i = 0; i < 40; i++) {
+                            player.update(1 / 30, world);
+                            check(player.position.y >= -.196, 'Fell through ' + [x, z, moveSpeed, jump]);
+                        }
+                        check(player.isGrounded && (player.position.x < 5 || player.position.z < 30.5),
+                            'Lost court edge ' + [x, z, jump, moveSpeed, player.position.toArray()]);
+                    }
+                }
+            }
+        }));
+
+    test('Actual school rooms select local sounds and a closed door muffles a lesson', () =>
+        withSchool(world => {
+            for (const [x, z, name] of [
+                [2.5, 18, 'cloister'], [7, 18, 'courtyard'], [26, 40, 'classroom'],
+                [48, 54, 'library'], [62, 60, 'courtyard'], [64, 35, 'hall'], [17, 28, 'tower']
+            ]) {
+                check(world.soundscape({ x, y: 0, z }) === name, 'Wrong soundscape at ' + [x, z]);
+            }
+            const listener = { x: 26, y: 0, z: 36.9 };
+            const teacher = { x: 26, z: 41 };
+            check(world.soundBlocked(listener, teacher), 'Closed classroom let through full-band sound');
+            check(world.openDoor(listener), 'Mathematics door did not open');
+            check(!world.soundBlocked(listener, teacher), 'Open Mathematics door still muffled the lesson');
+        }));
+
     const courtStairChecks = [
         {
             name: 'Reception stair from the inside edge of the porch opening',

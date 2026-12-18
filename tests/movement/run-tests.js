@@ -201,6 +201,7 @@ class CanvasTexture extends Resource {
 function createCanvas() {
     const canvas = {
         getContext: () => ({
+            strokeRect() {}, beginPath() {}, arc() {}, fill() {},
             fillRect() { canvas.backgroundColor = this.fillStyle; },
             fillText(text) {
                 canvas.text = text;
@@ -217,8 +218,13 @@ class Mesh {
         this.material = material;
         this.position = new Vector3();
         this.rotation = new Vector3();
+        this.scale = new Vector3(1, 1, 1);
         this.children = [];
+        this.isObject3D = true;
+        this.parent = null;
     }
+
+    dispatchEvent() {}
 
     add(child) {
         this.children.push(child);
@@ -269,6 +275,8 @@ const THREE = {
     CylinderGeometry,
     BoxGeometry,
     PlaneGeometry: Resource,
+    SphereGeometry: Resource,
+    CircleGeometry: Resource,
     CanvasTexture,
     MeshBasicMaterial: Material,
     MeshLambertMaterial: Material,
@@ -334,14 +342,15 @@ test('the game and test pages load dependencies in order with exact filename cas
     assert.equal(library, THREE_LIBRARY);
     assert.equal(loader, GLTF_LOADER);
     assertExactPath('assets/vendor/three-r128/LICENSE');
+    const schoolLife = ['js/SchoolAudio.js', 'js/SchoolInhabitants.js'];
     const dependencies = ['assets/gameConfig.js', 'js/controls.js', 'js/Wall.js', 'js/EnvironmentObjectFactory.js',
         'js/ModelCache.js', 'js/LightingManager.js', 'js/SchoolDefinition.js', 'js/Level.js',
         'js/short-way/Threshold.js', 'js/short-way/ApertureRenderer.js', 'js/short-way/ShortWay.js', 'js/World.js', 'js/Player.js', 'js/SchoolClock.js', 'js/GameSession.js',
         'js/SchoolDay.js'];
-    assert.deepEqual(gameFiles, [...dependencies, 'js/GameUI.js', 'js/Game.js', 'js/main.js']);
+    assert.deepEqual(gameFiles, [...dependencies, 'js/GameUI.js', ...schoolLife, 'js/Game.js', 'js/main.js']);
     assert.equal(path.posix.join(path.posix.dirname(BROWSER_TEST_PAGE), browserTestScripts[0]), library);
     assert.equal(path.posix.join(path.posix.dirname(BROWSER_TEST_PAGE), browserTestScripts[1]), loader);
-    assert.deepEqual(browserTestFiles, [...dependencies, 'js/Game.js', 'tests/movement/test-movement.js', 'tests/movement/test-world.js',
+    assert.deepEqual(browserTestFiles, [...dependencies, ...schoolLife, 'js/Game.js', 'tests/movement/test-movement.js', 'tests/movement/test-world.js',
         'tests/movement/test-first-court.js']);
     for (const file of [library, loader, ...gameFiles, ...browserTestFiles, 'assets/levels.json']) {
         assertExactPath(file);
@@ -353,6 +362,14 @@ class Element extends EventTarget {
     style = {};
     dataset = {};
     focus() {}
+
+    setAttribute(name, value) {
+        this[name] = value;
+    }
+
+    append(...children) {
+        this.children.push(...children);
+    }
 
     get valueAsNumber() {
         return Number(this.value);
@@ -398,7 +415,9 @@ test('the level picker lists all named levels, including future additions', asyn
     });
     const links = list.children.map(item => item.children[0]);
     assert.deepEqual(links.map(link => [link.tagName, link.textContent, link.href]),
-        definitions.map(({ id, name }) => ['a', name, `../?level=${id}`]));
+        definitions.map(({ id, name }) => id === 4 ?
+            ['a', 'Mathematics · Single class', '../?level=4&challenge=mathematics'] : ['a', name, `../?level=${id}`]));
+    assert.match(read('levels/index.html'), /href="\.\.\/">School Day · Full campaign/);
     assert.equal(list.parentElement.hidden, false);
     assert.equal(status.hidden, true);
     assert.deepEqual(errors, []);
@@ -474,6 +493,8 @@ async function loadGame(response, search = '?level=1', storage = new Map(), load
             };
         }
 
+        dispose() {}
+
         setSize(width, height) {
             this.size = [width, height];
         }
@@ -526,6 +547,22 @@ async function loadGame(response, search = '?level=1', storage = new Map(), load
 
     for (const file of gameScripts.slice(2)) {
         if (file === 'js/main.js') {
+            const { PrefectTrial } = await import('../../js/PrefectTrial.js');
+            const { PaperTrail } = await import('../../js/PaperTrail.js');
+            page.loadActivities = async () => ({
+                conduct: new PrefectTrial(JSON.parse(read('assets/schools/prefect-trial.json'))),
+                records: new PaperTrail()
+            });
+            // This DOM harness uses a stub renderer with no module loader or skinning.
+            // The GLB and threshold tests exercise the production cast with real THREE.
+            vm.runInContext(`
+                Game.prototype.loadDayActivities = loadActivities;
+                Game.prototype.createDayCast = async function () {
+                    const cast = new SchoolInhabitants(this.scene);
+                    cast.prepare = async () => {};
+                    return cast;
+                };
+            `, page);
             beforeStart?.(page);
         }
         await vm.runInContext(read(file), page, { filename: file });
@@ -872,6 +909,8 @@ test('crossing the classroom before the exact deadline wins and crossing at it t
         assert.equal(elements.get('school-time').textContent, onTime ? '08:59' : '09:00');
         assert.equal(document.pointerLockElement, null);
         assert.equal(camera.position.z >= 0.425, onTime);
+        assert.equal(elements.get('result-timing').textContent, onTime
+            ? 'Arrived less than one active second before the bell.' : 'The bell rang before you arrived.');
         press('KeyE');
         frames.shift()(120000);
         assert.equal(elements.get('screen-title').textContent, onTime ? 'You made it to class!' : 'You’re Late!');
@@ -938,11 +977,11 @@ test('Options saves the selected controls, reloads them, and restores all defaul
     };
     const changed = {
         keyboardLayout: 'swapped', keyboardLook: false, keyboardLookSpeed: 165,
-        mouseLook: false, mouseSensitivity: 2.5, invertMouseY: true, clickToJump: true
+        mouseLook: false, mouseSensitivity: 2.5, invertMouseY: true, clickToJump: true, soundVolume: .25, soundMuted: true
     };
     const defaults = {
         keyboardLayout: 'standard', keyboardLook: true, keyboardLookSpeed: 120,
-        mouseLook: true, mouseSensitivity: 1, invertMouseY: false, clickToJump: false
+        mouseLook: true, mouseSensitivity: 1, invertMouseY: false, clickToJump: false, soundVolume: .55, soundMuted: false
     };
     assert.equal(elements.get('options-screen').hidden, true);
     click('options-button');
@@ -959,6 +998,7 @@ test('Options saves the selected controls, reloads them, and restores all defaul
     }
     assert.equal(elements.get('keyboard-speed-value').textContent, '165°/s');
     assert.equal(elements.get('mouse-sensitivity-value').textContent, '2.5×');
+    assert.equal(elements.get('sound-volume-value').textContent, '25%');
     click('options-back');
     assert.equal(elements.get('options-screen').hidden, true);
     assert.equal(elements.get('start-screen').hidden, false);
@@ -1072,15 +1112,56 @@ test('the level query selects the playground and restart keeps that level', asyn
     assert.equal(camera.position.z, levels[1].playerStart.z);
     assert.equal(scene.children.filter(object => object.isLineSegments).length, levels[1].platforms.length);
 
-    const fallback = await loadGame(response, '?level=unknown');
-    assert.equal(fallback.elements.get('screen-title').textContent, 'Late For Class');
-    assert.equal(fallback.renderers[0].camera.position.z, levels[0].playerStart.z);
+    const hallway = await loadGame(response, '?level=1');
+    assert.equal(hallway.elements.get('screen-title').textContent, 'Hallway');
+    assert.equal(hallway.elements.get('school-day-link').hidden, false);
+});
+
+test('ordinary, shared, incomplete and old school links all offer the full day', async () => {
+    for (const query of ['', '?level=4', '?mode=day', '?level=', '?level=unknown', '?level=999', '?experiment=']) {
+        const { elements, errors } = await loadGame({ ok: true, json: async () => ({ levels }) }, query);
+        assert.deepEqual(errors, []);
+        assert.equal(elements.get('screen-title').hidden, false, query);
+        assert.equal(elements.get('screen-title').textContent, 'School Day · Class 1 of 8', query);
+        assert.equal(elements.get('announcement-class').textContent, 'Mathematics', query);
+        assert.equal(elements.get('school-day-link').hidden, true);
+        assert.equal(elements.get('start-button').textContent, 'Begin School Day', query);
+    }
+});
+
+test('The standard day arms the reciprocal SHORT WAY view without loading the figure at startup', async () => {
+    for (const query of ['', '?level=4&mode=day', '?level=4&mode=explore&experiment=self-sighting', '?level=4&mode=explore']) {
+        let game;
+        const { errors } = await loadGame(new Error('Unexpected levels.json request'), query, new Map(),
+            localModelResponse, page => {
+                page.observeGame = value => { game = value; };
+                vm.runInContext(`
+                    const init = Game.prototype.init;
+                    Game.prototype.init = function () { observeGame(this); return init.call(this); };
+                `, page);
+            });
+        assert.deepEqual(errors, []);
+        assert.equal(Boolean(game.drawSelf), query !== '?level=4&mode=explore');
+        assert.equal(game.sightingLoad, undefined);
+        assert.equal(game.selfSighting, undefined);
+    }
+});
+
+test('First Court matches the level picker and launches without downloading other level layouts', async () => {
+    const { errors, elements } = await loadGame(new Error('Unexpected levels.json request'), '', new Map(),
+        localModelResponse, page => {
+            const entry = JSON.parse(vm.runInContext('JSON.stringify(SCHOOL_ENTRY)', page));
+            assert.deepEqual(entry, levels.find(level => level.id === 4));
+        });
+    assert.deepEqual(errors, []);
+    assert.equal(elements.get('start-button').disabled, false);
+    assert.equal(elements.get('day-lessons').children.length, 8);
 });
 
 test('First Court starts timed by default and its development entry remains playable past the deadline', async () => {
     const response = { ok: true, json: async () => ({ levels }) };
     for (const explore of [false, true]) {
-        const query = explore ? '?level=4&mode=explore' : '?level=4';
+        const query = explore ? '?level=4&mode=explore' : '?level=4&challenge=mathematics';
         const { elements, errors, frames, renderers } = await loadGame(response, query);
         assert.deepEqual(errors, []);
         const start = elements.get('start-button');
@@ -1157,7 +1238,7 @@ test('the default school day keeps one world and restores lesson departures on r
         assert.equal(clock(), '08:15');
         assert.equal(countdown(), 'Bell in 00:45');
         assert.equal(player.position.z, -13);
-        assert.deepEqual([...tally()], ['active', 'upcoming', 'upcoming', 'upcoming', 'upcoming', 'upcoming']);
+        assert.deepEqual([...tally()], ['active', 'upcoming', 'upcoming', 'upcoming', 'upcoming', 'upcoming', 'upcoming', 'upcoming']);
         click(start);
         assert.equal(game.session.enterRoom('north-latin', game.lastMovementAt), false);
         await world.streamArea('east-range');
@@ -1166,7 +1247,7 @@ test('the default school day keeps one world and restores lesson departures on r
         tick(100);
         assert.equal(start.textContent, 'Go to next class');
         assert.equal(elements.get('screen-title').textContent, 'Mathematics attended');
-        assert.deepEqual([...tally()], ['attended', 'upcoming', 'upcoming', 'upcoming', 'upcoming', 'upcoming']);
+        assert.deepEqual([...tally()], ['attended', 'upcoming', 'upcoming', 'upcoming', 'upcoming', 'upcoming', 'upcoming', 'upcoming']);
     };
     const checkCheckpoint = () => {
         sameWorld();
@@ -1179,7 +1260,7 @@ test('the default school day keeps one world and restores lesson departures on r
         assert.equal(player.pitch, 0);
         const doors = [...world.areas.values()].flatMap(area => [...area.doors.values()]);
         assert.deepEqual(doors, [-1]);
-        assert.deepEqual([...tally()], ['attended', 'active', 'upcoming', 'upcoming', 'upcoming', 'upcoming']);
+        assert.deepEqual([...tally()], ['attended', 'active', 'upcoming', 'upcoming', 'upcoming', 'upcoming', 'upcoming', 'upcoming']);
     };
     await arriveAtMath();
     const requestLock = renderer.domElement.requestPointerLock;
@@ -1230,7 +1311,7 @@ test('the default school day keeps one world and restores lesson departures on r
     assert.equal(elements.get('screen-title').textContent, 'Latin attended');
     assert.equal(elements.get('announcement-class').textContent, 'English Composition');
     assert.equal(elements.get('announcement-room').textContent, 'G-003 · Schoolroom');
-    assert.deepEqual([...tally()], ['attended', 'attended', 'upcoming', 'upcoming', 'upcoming', 'upcoming']);
+    assert.deepEqual([...tally()], ['attended', 'attended', 'upcoming', 'upcoming', 'upcoming', 'upcoming', 'upcoming', 'upcoming']);
     const checkLatinDeparture = () => {
         sameWorld();
         assert.equal(clock(), '11:00');
@@ -1242,7 +1323,7 @@ test('the default school day keeps one world and restores lesson departures on r
         const doors = [...world.areas.values()].flatMap(area =>
             (area.level?.doors ?? []).filter(door => door.isOpen).map(door => door.definition.id));
         assert.deepEqual(doors, ['north-latin']);
-        assert.deepEqual([...tally()], ['attended', 'attended', 'active', 'upcoming', 'upcoming', 'upcoming']);
+        assert.deepEqual([...tally()], ['attended', 'attended', 'active', 'upcoming', 'upcoming', 'upcoming', 'upcoming', 'upcoming']);
     };
     renderer.domElement.requestPointerLock = () => {};
     click(start);
@@ -1257,7 +1338,7 @@ test('the default school day keeps one world and restores lesson departures on r
         tick(1);
         assert.equal(clock(), '11:45');
         assert.equal(start.textContent, 'Retry English Composition');
-        assert.deepEqual([...tally()], ['attended', 'attended', 'active', 'upcoming', 'upcoming', 'upcoming']);
+        assert.deepEqual([...tally()], ['attended', 'attended', 'active', 'upcoming', 'upcoming', 'upcoming', 'upcoming', 'upcoming']);
         click(start);
         checkLatinDeparture();
     }
@@ -1272,7 +1353,7 @@ test('the default school day keeps one world and restores lesson departures on r
     assert.equal(elements.get('announcement-room').textContent, 'U-102 · Cartography');
     assert.equal(elements.get('announcement-bell').textContent, 'Be seated before 14:12');
     assert.equal(game.session.snapshot(game.lastMovementAt).arrivedRoomId, 'GH-G-02');
-    assert.deepEqual([...tally()], ['attended', 'attended', 'attended', 'upcoming', 'upcoming', 'upcoming']);
+    assert.deepEqual([...tally()], ['attended', 'attended', 'attended', 'upcoming', 'upcoming', 'upcoming', 'upcoming', 'upcoming']);
 
     const checkCartographyDeparture = () => {
         sameWorld();
@@ -1285,7 +1366,7 @@ test('the default school day keeps one world and restores lesson departures on r
         const doors = [...world.areas.values()].flatMap(area =>
             [...area.doors].filter(([, swing]) => swing).map(([id, swing]) => `${id}:${swing}`));
         assert.deepEqual(doors, ['gatehouse/door/GH-G-02/panel:1']);
-        assert.deepEqual([...tally()], ['attended', 'attended', 'attended', 'active', 'upcoming', 'upcoming']);
+        assert.deepEqual([...tally()], ['attended', 'attended', 'attended', 'active', 'upcoming', 'upcoming', 'upcoming', 'upcoming']);
     };
     renderer.domElement.requestPointerLock = () => {};
     click(start);
@@ -1300,7 +1381,7 @@ test('the default school day keeps one world and restores lesson departures on r
         assert.equal(clock(), '14:12');
         assert.equal(start.textContent, 'Retry Cartography');
         assert.equal(elements.get('announcement-room').textContent, 'U-102 · Cartography');
-        assert.deepEqual([...tally()], ['attended', 'attended', 'attended', 'active', 'upcoming', 'upcoming']);
+        assert.deepEqual([...tally()], ['attended', 'attended', 'attended', 'active', 'upcoming', 'upcoming', 'upcoming', 'upcoming']);
         click(start);
         checkCartographyDeparture();
     }
@@ -1321,7 +1402,7 @@ test('the default school day keeps one world and restores lesson departures on r
         assert.equal(clock(), '14:45');
         assert.deepEqual([player.position.x, player.position.y, player.position.z], [63, 3.24, 101.4]);
         assert.equal(elements.get('schedule-room').textContent, 'Great Hall Utility Closet');
-        assert.deepEqual([...tally()], ['attended', 'attended', 'attended', 'attended', 'active', 'upcoming']);
+        assert.deepEqual([...tally()], ['attended', 'attended', 'attended', 'attended', 'active', 'upcoming', 'upcoming', 'upcoming']);
     };
     checkMaintenanceDeparture();
     advance(fifthWindow - 1);
@@ -1347,7 +1428,7 @@ test('the default school day keeps one world and restores lesson departures on r
         assert.equal(countdown(), 'Bell in 01:20');
         assert.deepEqual([player.position.x, player.position.y, player.position.z], [70.25, 0, 18.575]);
         assert.deepEqual([...world.area('great-hall').doors.values()], [1]);
-        assert.deepEqual([...tally()], ['attended', 'attended', 'attended', 'attended', 'attended', 'active']);
+        assert.deepEqual([...tally()], ['attended', 'attended', 'attended', 'attended', 'attended', 'active', 'upcoming', 'upcoming']);
     };
     for (let attempt = 0; attempt < 2; attempt++) {
         checkBellDeparture();
@@ -1366,15 +1447,82 @@ test('the default school day keeps one world and restores lesson departures on r
     assert.notEqual(world.getEnteredRoomId({ ...bellChamber, y: 8.28 }), 'bell-chamber');
     player.position.set(bellChamber.x, bellChamber.y, bellChamber.z);
     tick(100);
+    assert.equal(elements.get('screen-title').textContent, 'Campanology attended');
+    assert.equal(elements.get('announcement-class').textContent, 'Institutional Conduct');
+    const nextLeg = async () => {
+        click(start);
+        for (let i = 0; game.pendingDayCheckpoint && i < 10; i++) {
+            await world.streamArea(game.blockedArea);
+            assert.deepEqual(errors, []);
+            tick(10);
+        }
+        assert.equal(game.dayCheckpointError, null);
+        if (!game.session.isRunning) {
+            click(start);
+        }
+        sameWorld();
+        assert.equal(game.session.phase, 'running');
+    };
+    await nextLeg();
+    assert.equal(clock(), '17:45');
+    assert.equal(countdown(), 'Bell in 01:25');
+    assert.equal(game.prefectTrial.enabled, true);
+    assert.equal(game.paperTrail, null);
+    assert.equal(game.prefectTrial.takePass(player.position, game.session, game.lastMovementAt), true);
+    advance(85000);
+    assert.equal(start.textContent, 'Retry Institutional Conduct');
+    await nextLeg();
+    assert.equal(game.prefectTrial.hasPass, false);
+    assert.equal(tally().filter(value => value === 'attended').length, 6);
+    const enter = async (x, y, z) => {
+        await Promise.all(world.requiredAreasAt({ x, y, z }, 1).map(id => world.streamArea(id)));
+        player.position.set(x, y, z);
+        tick(50);
+    };
+    await world.streamArea('east-range');
+    assert.ok(world.openDoor({ x: 31.35, y: 2.9, z: 16 }));
+    await enter(28.15, 2.9, 16);
+    assert.equal(elements.get('screen-title').textContent, 'Institutional Conduct attended');
+    assert.equal(elements.get('announcement-class').textContent, 'Records & Corrections');
+    await nextLeg();
+    assert.equal(game.prefectTrial.enabled, false);
+    assert.equal(clock(), '19:45');
+    assert.equal(countdown(), 'Bell in 01:30');
+    assert.equal(world.getEnteredRoomId(player.position), 'EC-F-02');
+    const interact = () => document.dispatchEvent(Object.assign(new Event('keydown'), { code: 'KeyE' }));
+    await enter(29.08, 2.9, 16.97);
+    interact();
+    assert.equal(game.paperTrail.completedSteps, 1);
+    await world.streamArea('library-gallery');
+    assert.ok(world.openDoor({ x: 48, y: 0, z: 54.5 }));
+    await enter(45, 0, 54.5);
+    assert.ok(game.session.isRunning);
+    assert.match(elements.get('objective').textContent, /Paperwork incomplete/);
+    advance(90000);
+    assert.equal(start.textContent, 'Retry Records & Corrections');
+    await nextLeg();
+    assert.equal(game.paperTrail.completedSteps, 0);
+    assert.equal(tally().filter(value => value === 'attended').length, 7);
+    await enter(29.08, 2.9, 16.97);
+    interact();
+    await world.streamArea('library-gallery');
+    assert.ok(world.openDoor({ x: 48, y: 0, z: 45 }));
+    await enter(44.55, 0, 45);
+    interact();
+    assert.equal(game.paperTrail.canAttend, true);
+    assert.ok(world.openDoor({ x: 48, y: 0, z: 54.5 }));
+    await enter(45, 0, 54.5);
     assert.equal(elements.get('screen-title').textContent, 'Day Complete');
-    assert.equal(game.session.snapshot(game.lastMovementAt).arrivedRoomId, 'bell-chamber');
-    assert.deepEqual([...tally()], ['attended', 'attended', 'attended', 'attended', 'attended', 'attended']);
+    assert.deepEqual([...tally()], Array(8).fill('attended'));
     click(start);
     sameWorld();
     assert.equal(clock(), '08:15');
     assert.equal(player.position.z, -13);
     assert.equal(elements.get('schedule-heading').textContent, 'Next class');
-    assert.deepEqual([...tally()], ['active', 'upcoming', 'upcoming', 'upcoming', 'upcoming', 'upcoming']);
+    assert.deepEqual([...tally()], ['active', 'upcoming', 'upcoming', 'upcoming', 'upcoming', 'upcoming', 'upcoming', 'upcoming']);
+    assert.equal(game.paperTrail, null);
+    assert.equal(game.prefectTrial.enabled, false);
+    assert.ok(!world.area('east-range').definition.signs.some(sign => sign.name === 'Correction Slip'));
     assert.deepEqual(errors, []);
 });
 
@@ -1387,7 +1535,7 @@ test('First Court presents approved plaques, ranges and standalone destinations'
         manifest.challenge.schedule.roomId = id;
         let game;
         const { elements, frames, errors, renderers } = await loadGame({ ok: true, json: async () => ({ levels }) },
-            '?level=4', new Map(), localModelResponse, page => {
+            '?level=4&challenge=mathematics', new Map(), localModelResponse, page => {
                 const fetch = page.fetch;
                 page.fetch = (url, options) => url.endsWith('/schools/first-court.json')
                     ? Promise.resolve({ ok: true, json: async () => manifest }) : fetch(url, options);
@@ -1428,7 +1576,7 @@ test('First Court presents approved plaques, ranges and standalone destinations'
 test('First Court pauses safely at a delayed passage, retries a failure and keeps the deadline', async () => {
     let game;
     const { elements, document, frames, errors } = await loadGame({ ok: true, json: async () => ({ levels }) },
-        '?level=4', new Map(), localModelResponse, page => {
+        '?level=4&challenge=mathematics', new Map(), localModelResponse, page => {
             page.observeGame = value => { game = value; };
             vm.runInContext(`
                 const init = Game.prototype.init;

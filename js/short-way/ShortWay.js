@@ -3,7 +3,11 @@ function makeSchoolDoorways(doorways, space, world) {
         const [a, b] = pair.map(frame => {
             const mouth = new Threshold({ ...frame, space });
             mouth.collision = world;
-            mouth.ready = () => pair.every(({ areaId }) => world.active.has(areaId));
+            mouth.enabled = pair.enabled;
+            if (pair.onCross) {
+                mouth.onCross = () => pair.onCross(frame);
+            }
+            mouth.ready = () => pair.enabled?.() !== false && pair.every(({ areaId }) => world.active.has(areaId));
             mouth.visibleFrom = eye => withinRegion(eye, frame.view, 1.8);
             return mouth;
         });

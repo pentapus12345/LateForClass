@@ -3,8 +3,8 @@ class SchoolDay {
     #lessons;
 
     constructor({ startTime, timeScale, lessons }, world) {
-        if (!Array.isArray(lessons) || lessons.length < 2 || lessons.length > 7) {
-            throw new Error('The school-day trial requires two to seven lessons');
+        if (!Array.isArray(lessons) || lessons.length < 2 || lessons.length > 8) {
+            throw new Error('The school day requires two to eight lessons');
         }
         const ids = new Set();
         this.#lessons = lessons.map((lesson, index) => {
@@ -12,8 +12,9 @@ class SchoolDay {
             const areaId = world.rooms.get(roomId);
             const area = world.areas.get(areaId);
             const room = area?.definition.rooms?.find(item => item.id === roomId);
+            const records = id === 'paper-trail' && roomId === 'catalogue-room' && room?.kind === 'reading';
             if (typeof id !== 'string' || !id.trim() || ids.has(id) ||
-                typeof className !== 'string' || !className.trim() || room?.kind !== 'classroom' || !room.bounds ||
+                typeof className !== 'string' || !className.trim() || (!records && room?.kind !== 'classroom') || !room.bounds ||
                 !area.definition.doors?.some(door => door.roomId === roomId && !door.locked)) {
                 throw new Error(`Invalid school-day lesson: ${id}`);
             }

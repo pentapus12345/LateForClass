@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <link rel="icon" href="data:,">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>LateForClass</title>
@@ -239,10 +240,27 @@
                 margin-bottom: 0.15rem;
             }
             .day-timetable #schedule-heading,
-            .day-timetable #day-lessons,
+            .day-timetable.compact #day-lessons,
             #lower-hud:has(.day-timetable) #view-status {
                 display: none;
             }
+        }
+        #timetable-key {
+            margin-top: .4rem;
+            font-size: .8rem;
+            color: #554323;
+        }
+        #schedule-panel[data-running="false"] #timetable-key,
+        #schedule-panel.compact[data-running="true"] :is(#schedule-heading, #day-lessons, #clock-face) {
+            display: none;
+        }
+        #schedule-panel.compact[data-running="true"] {
+            width: min(14rem, calc(100vw - 2rem));
+            padding: .55rem .75rem;
+            font-size: .86rem;
+        }
+        #schedule-panel.compact[data-running="true"] #school-time {
+            font-size: 1.15rem;
         }
         #view-status {
             margin-left: auto;
@@ -297,6 +315,11 @@
             #game-container:has(#start-screen.lesson-summons:not([hidden])) #schedule-panel {
                 visibility: hidden;
             }
+        }
+        #result-timing {
+            margin: .35rem 0 .85rem;
+            color: #f0d2a0;
+            font-variant-numeric: tabular-nums;
         }
         #screen-message {
             margin-bottom: 0;
@@ -451,12 +474,14 @@
                 <p id="schedule-class-name"></p>
                 <p><span id="schedule-room"></span> · Starts <time id="schedule-start-time"></time></p>
                 <ol id="day-lessons" aria-label="Day timetable" hidden></ol>
+                <p id="timetable-key" aria-keyshortcuts="T" hidden>T · Fold timetable</p>
             </section>
             <p id="view-status" role="status" hidden></p>
         </div>
         <section id="start-screen" aria-labelledby="screen-title">
             <h1 id="screen-title">Late For Class</h1>
-            <p id="screen-message" role="status">Loading the hallway…</p>
+            <p id="screen-message" role="status">Loading LateForClass…</p>
+            <p id="result-timing" hidden></p>
             <div id="lesson-announcement" hidden>
                 <p>The school requires your presence</p>
                 <h2 id="announcement-class"></h2>
@@ -464,10 +489,11 @@
                 <p id="announcement-bell"></p>
             </div>
             <p id="instructions"></p>
-            <button id="start-button" type="button" disabled>Start Game</button>
+            <button id="start-button" type="button" disabled>Loading…</button>
             <button id="restart-day-button" class="secondary-button" type="button" hidden>Restart Day</button>
             <button id="options-button" class="secondary-button" type="button" aria-controls="options-screen" disabled>Options</button>
             <button id="view-toggle" class="secondary-button" type="button" hidden></button>
+            <a class="level-picker-link" id="school-day-link" href="./" hidden>Play the full school day</a>
             <a class="level-picker-link" href="levels/">Choose a level</a>
         </section>
         <section id="options-screen" aria-labelledby="options-title" hidden>
@@ -504,6 +530,17 @@
                         <label class="control-check"><input name="invertMouseY" type="checkbox"> Invert vertical mouse look</label>
                         <label class="control-check"><input name="clickToJump" type="checkbox"> Left click to jump</label>
                     </fieldset>
+                    <fieldset>
+                        <legend>Sound</legend>
+                        <div class="control-range">
+                            <div class="range-heading">
+                                <label for="sound-volume">Sound volume</label>
+                                <output id="sound-volume-value" for="sound-volume"></output>
+                            </div>
+                            <input id="sound-volume" name="soundVolume" type="range" min="0" max="1" step="0.05">
+                        </div>
+                        <label class="control-check"><input name="soundMuted" type="checkbox"> Mute</label>
+                    </fieldset>
                 </div>
                 <div class="options-actions">
                     <button id="options-back" class="secondary-button" type="button">Back</button>
@@ -515,24 +552,26 @@
     </main>
     <script src="assets/vendor/three-r128/three.min.js"></script>
     <script src="assets/vendor/three-r128/GLTFLoader.js"></script>
-    <script src="assets/gameConfig.js"></script>
-    <script src="js/controls.js"></script>
-    <script src="js/Wall.js"></script>
-    <script src="js/EnvironmentObjectFactory.js?v=20261124-195"></script>
-    <script src="js/ModelCache.js?v=20261217-paper-trail"></script>
-    <script src="js/LightingManager.js?v=20261124-195"></script>
-    <script src="js/SchoolDefinition.js?v=20261205-balcony-portals"></script>
-    <script src="js/Level.js?v=20261217-slip"></script>
-    <script src="js/short-way/Threshold.js?v=20261205-balcony-portals"></script>
-    <script src="js/short-way/ApertureRenderer.js?v=20261209-corrections"></script>
-    <script src="js/short-way/ShortWay.js?v=20261209-corrections"></script>
-    <script src="js/World.js?v=20261209-corrections"></script>
-    <script src="js/Player.js?v=20261204-short-way"></script>
-    <script src="js/SchoolClock.js?v=20261209-corrections"></script>
-    <script src="js/GameSession.js?v=20261217-paper-trail"></script>
-    <script src="js/SchoolDay.js?v=20261209-corrections"></script>
-    <script src="js/GameUI.js?v=20261209-corrections"></script>
-    <script src="js/Game.js?v=20261217-default-day"></script>
-    <script src="js/main.js?v=20261124-195"></script>
+    <script src="assets/gameConfig.js?v=morning-1"></script>
+    <script src="js/controls.js?v=morning-1"></script>
+    <script src="js/Wall.js?v=morning-1"></script>
+    <script src="js/EnvironmentObjectFactory.js?v=morning-1"></script>
+    <script src="js/ModelCache.js?v=morning-1"></script>
+    <script src="js/LightingManager.js?v=morning-1"></script>
+    <script src="js/SchoolDefinition.js?v=morning-1"></script>
+    <script src="js/Level.js?v=day-8"></script>
+    <script src="js/short-way/Threshold.js?v=morning-1"></script>
+    <script src="js/short-way/ApertureRenderer.js?v=morning-1"></script>
+    <script src="js/short-way/ShortWay.js?v=morning-1"></script>
+    <script src="js/World.js?v=day-8"></script>
+    <script src="js/Player.js?v=morning-1"></script>
+    <script src="js/SchoolClock.js?v=morning-1"></script>
+    <script src="js/GameSession.js?v=morning-1"></script>
+    <script src="js/SchoolDay.js?v=day-8"></script>
+    <script src="js/GameUI.js?v=day-8"></script>
+    <script src="js/SchoolAudio.js?v=day-8"></script>
+    <script src="js/SchoolInhabitants.js?v=morning-1"></script>
+    <script src="js/Game.js?v=day-8"></script>
+    <script src="js/main.js?v=morning-1"></script>
 </body>
 </html>

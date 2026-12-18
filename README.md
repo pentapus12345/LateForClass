@@ -1,20 +1,39 @@
 # LateForClass
 
-LateForClass is a first-person browser game written in JavaScript, HTML, and CSS with Three.js r128. The main game is a six-class school day in First Court. Follow the signs and reach each scheduled classroom before the bell.
+LateForClass is a first-person browser game written in JavaScript, HTML, and CSS with Three.js r128. The main game is an eight-class school day in First Court. Follow the signs and reach each scheduled classroom before the bell.
 
 ## Run locally
 
-From the repository root, start a static server with Python 3.
+From the repository root, start the local Python 3 server. It compresses models and revalidates files on every visit so edits appear on reload.
 
 ```bash
-python3 -m http.server 8090
+python3 scripts/serve.py 8090
 ```
 
-Open <http://localhost:8090> in a desktop browser and click **Begin Journey** to start Mathematics, the first class. The browser needs WebGL and Pointer Lock. The game includes Three.js r128 and runs directly from source. [Three.js license](assets/vendor/three-r128/LICENSE)
+Open <http://localhost:8090/> in a desktop browser and click **Begin School Day**. Mathematics is class 1 of 8. Follow the signs to S-001, press **E** to open the door, enter the room and choose **Go to next class** for Latin. The browser needs WebGL and Pointer Lock. The game includes Three.js r128 and runs directly from source. [Three.js license](assets/vendor/three-r128/LICENSE)
 
 Open the [level picker](http://localhost:8090/levels/) or click **Choose a level** from the game screen to browse all levels by name. The list comes from `assets/levels.json` and includes new levels automatically.
 
-Share the main game URL to send players straight to the school day. The level picker also links to the [standalone Mathematics challenge](http://localhost:8090/?level=4). Use [Explore First Court](http://localhost:8090/?level=4&mode=explore) to visit the school at your own pace.
+Share the main game URL to send players straight to the school day. The First Court bookmark `/?level=4` opens the same campaign. The level picker also links to the [standalone Mathematics challenge](http://localhost:8090/?level=4&challenge=mathematics). Use [Explore First Court](http://localhost:8090/?level=4&mode=explore) to visit the school at your own pace.
+
+## The live school day
+
+The plain root `/` always runs the latest playable school day. It includes the Great Changeover after Mathematics, SHORT WAY in the Great Hall, the Bell Tower, Institutional Conduct and Paper Trail. The school day ends in the Catalogue Room. Keep the same entry point for sharing and development. Only explicit links select a specific old level or test. The game saves controls and audio preferences independently of the chosen level.
+
+For development, revalidate entry HTML and scripts, including nested imports, on the host. Static servers such as `python3 -m http.server 8090` can still run the game. Use [the browser replay](tests/README.md#school-day-replay) to check the actual root after changes.
+
+| Purpose | Link |
+| --- | --- |
+| Latest day | [Begin School Day](http://localhost:8090/) |
+| Current changeover from S-001 | [Practice](http://localhost:8090/?mode=practice&experiment=first-two-bells) |
+| Original changeover for comparison | [Day](http://localhost:8090/?mode=day&experiment=changeover) or [practice](http://localhost:8090/?mode=practice&experiment=changeover) |
+| Other trials | [Audition](http://localhost:8090/?mode=explore&experiment=audition), [Conduct](http://localhost:8090/?mode=day&experiment=conduct), [Paper Trail](http://localhost:8090/?mode=practice&experiment=paper-trail) |
+
+### Playing beyond the Bell Tower
+
+After Campanology, continue from the Bell Chamber. Check the Hall Pass, take the stairs down and follow the North Link to C-104. After Institutional Conduct, collect the Correction Slip by the classroom door, visit L-001 for a countersignature, then enter L-002. Use **E** when prompted. Retry restores the current departure, clock and documents. Restart Day returns to Mathematics.
+
+The clock panel folds with **T**. Sound starts with the first user gesture. Options lets you adjust volume or mute the game. See [sound credits and rebuild instructions](assets/audio/README.md) and the [eight-class timetable](ROADMAP.md).
 
 ## Controls and options
 
@@ -24,10 +43,11 @@ Changes apply when you play and are saved in this browser. **Back** returns to t
 
 | Input | Action |
 | --- | --- |
+| T | Unfold or fold the timetable during the school day |
 | WASD | Move relative to the camera |
 | Mouse or arrow keys | Look around |
 | Space | Jump from the ground or a platform |
-| E | Open a door in range, or confirm the original Hallway objective |
+| E | Open doors, operate the latch, take documents, request a countersignature or confirm the Hallway objective |
 | Escape | Pause and release the mouse. Click Resume to continue. |
 | R | Restart the level |
 

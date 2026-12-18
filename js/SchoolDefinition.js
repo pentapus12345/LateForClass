@@ -100,7 +100,7 @@ function schoolFromManifest(manifest) {
             throw new Error('Invalid school doorway pair');
         }
     }
-    return { initialAreaId, initialActiveAreaIds, areas, globalLighting, doorways };
+    return { initialAreaId, initialActiveAreaIds, areas, globalLighting, doorways, soundscapes: manifest.soundscapes };
 }
 
 function areaObjectKey(kind, item) {

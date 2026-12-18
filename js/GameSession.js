@@ -1,6 +1,7 @@
 class GameSession {
     #phase = 'ready';
     #arrivedRoomId = null;
+    #arrivalMarginMs = null;
     #schoolClock;
 
     constructor({ schedule, clock, destinationRoomId }) {
@@ -36,6 +37,7 @@ class GameSession {
             this.#phase = 'paused';
         }
         this.#arrivedRoomId = null;
+        this.#arrivalMarginMs = null;
         this.#schoolClock?.reset();
     }
 
@@ -89,11 +91,18 @@ class GameSession {
     #finish(phase, roomId, now) {
         this.#phase = phase;
         this.#arrivedRoomId = roomId;
+        if (this.#schoolClock) {
+            this.#arrivalMarginMs = this.#schoolClock.durationMs - this.#schoolClock.getElapsedMs(now);
+        }
         this.#schoolClock?.setRunning(false, now);
     }
 
     getSchoolTime(now) {
         return this.#schoolClock?.formatTime(now) ?? null;
+    }
+
+    elapsedMs(now) {
+        return this.#schoolClock?.getElapsedMs(now) ?? 0;
     }
 
     snapshot(now) {
@@ -102,7 +111,8 @@ class GameSession {
             schedule: this.schedule,
             arrivedRoomId: this.#arrivedRoomId,
             schoolTime: this.getSchoolTime(now),
-            remainingMs: this.#schoolClock?.getRemainingMs(now) ?? null
+            remainingMs: this.#schoolClock?.getRemainingMs(now) ?? null,
+            arrivalMarginMs: this.#arrivalMarginMs
         };
     }
 }

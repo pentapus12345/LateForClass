@@ -21,7 +21,38 @@ class LightingManager {
         return Array.from(this.registrations.values()).flatMap(group => group.fixtures);
     }
 
-    register(id, { lights = [], fixtures = [] } = {}) {
+    async prepareFinish(name) {
+        if (name !== 'refectory' || !this.renderer.getContext || this.refectory || this.finishUnavailable) {
+            return;
+        }
+        // Share one request across adjacent areas. A visual enhancement must
+        // never make a doorway impassable or change halfway through a visit.
+        if (!this.pendingFinish) {
+            let timer;
+            const timeout = new Promise((resolve, reject) => {
+                timer = setTimeout(() => reject(new Error('Lighting request timed out')), 10000);
+            });
+            const load = import('./HallLighting.js?v=cf13ddf31c49')
+                .then(module => module.createHallLighting())
+                .then(finish => {
+                    if (this.disposed || this.finishUnavailable) {
+                        finish.dispose();
+                    } else {
+                        this.refectory = finish;
+                    }
+                });
+            this.pendingFinish = Promise.race([load, timeout]).catch(error => {
+                this.finishUnavailable = true;
+                console.warn('Using the original Hall materials for this world', error);
+            }).finally(() => {
+                clearTimeout(timer);
+                this.pendingFinish = null;
+            });
+        }
+        await this.pendingFinish;
+    }
+
+    register(id, { lights = [], fixtures = [], finish } = {}, level) {
         if (this.registrations.has(id)) {
             throw new Error(`Lighting already registered: ${String(id)}`);
         }
@@ -46,6 +77,12 @@ class LightingManager {
                 const fixture = this.createFixture(definition);
                 group.fixtures.push(fixture);
                 this.scene.add(fixture);
+            }
+            if (finish === 'refectory' && this.refectory) {
+                group.releaseFinish = this.refectory.apply(level);
+            }
+            if (level && this.morning) {
+                group.releaseMorning = this.morning.apply(level);
             }
             this.setDebugView(this.debugView);
         } catch (error) {
@@ -128,6 +165,8 @@ class LightingManager {
             return;
         }
         this.registrations.delete(id);
+        group.releaseMorning?.();
+        group.releaseFinish?.();
         for (const light of group.lights) {
             this.scene.remove(light);
             if (light.target) {
@@ -152,5 +191,9 @@ class LightingManager {
             this.release(id);
         }
         this.lightInstances.clear();
+        this.disposed = true;
+        this.morning?.dispose();
+        this.refectory?.dispose();
+        this.refectory = null;
     }
 }

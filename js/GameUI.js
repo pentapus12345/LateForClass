@@ -5,6 +5,7 @@ class GameUI {
         this.startScreen = document.getElementById('start-screen');
         this.screenTitle = document.getElementById('screen-title');
         this.screenMessage = document.getElementById('screen-message');
+        this.resultTiming = document.getElementById('result-timing');
         this.startButton = document.getElementById('start-button');
         this.objective = document.getElementById('objective');
         this.schedulePanel = document.getElementById('schedule-panel');
@@ -31,9 +32,20 @@ class GameUI {
         this.hasInteraction = hasInteraction;
         this.supportsViewToggle = supportsViewToggle;
         this.dayMode = dayMode;
+        this.document.getElementById('timetable-key').hidden = !dayMode;
+        this.document.getElementById('school-day-link').hidden = dayMode;
         this.schedulePanel.className = hasClock ? 'day-timetable' : '';
+        if (dayMode) {
+            this.schedulePanel.className += ' compact';
+            this.document.getElementById('timetable-key').textContent = 'T · Full timetable';
+        }
         this.document.getElementById('school-clock').hidden = !hasClock;
         this.renderSchedule(schedule, destinationNumber);
+    }
+
+    toggleTimetable() {
+        const compact = this.schedulePanel.classList.toggle('compact');
+        this.document.getElementById('timetable-key').textContent = compact ? 'T · Full timetable' : 'T · Fold timetable';
     }
 
     renderSchedule(schedule, destinationNumber) {
@@ -142,12 +154,14 @@ class GameUI {
         this.startScreen.hidden = running || this.optionsOpen || Boolean(prefectEncounter);
         this.optionsScreen.hidden = !this.optionsOpen;
         this.schedulePanel.hidden = !schedule || this.optionsOpen;
-        this.restartDayButton.hidden = !day || day.phase === 'complete';
+        const firstLesson = day?.lessons[0].status === 'active';
+        this.restartDayButton.hidden = !day || day.phase === 'complete' || (phase === 'ready' && firstLesson);
         if (passageState || this.passageState) {
             this.startButton.disabled = passageState === 'loading';
             this.passageState = passageState;
         }
         this.renderTiming(session);
+        this.renderResultTiming(phase, session.arrivalMarginMs, Boolean(day));
         if (day) {
             this.renderDayLessons(day.lessons);
             this.document.getElementById('schedule-heading').textContent =
@@ -195,17 +209,41 @@ class GameUI {
                 : 'Click Resume to continue.';
             this.startButton.textContent = 'Resume';
         } else {
-            this.screenTitle.textContent = day ? 'School Day' : this.introTitle;
+            if (day) {
+                const number = day.lessons.findIndex(item => item.status === 'active') + 1;
+                this.screenTitle.textContent = `School Day · Class ${number} of ${day.lessons.length}`;
+            } else {
+                this.screenTitle.textContent = this.introTitle;
+            }
             this.screenMessage.textContent = day
                 ? `Next class is ${schedule.className} in ${schedule.destinationLabel ?? `Room ${this.destinationNumber}`}.` : this.introMessage;
-            this.startButton.textContent = schedule ? 'Begin Journey' : 'Start Game';
+            this.startButton.textContent = firstLesson ? 'Begin School Day' : schedule ? 'Begin Journey' : 'Start Game';
+        }
+    }
+
+    renderResultTiming(phase, marginMs, dayMode) {
+        const visible = marginMs != null && !this.optionsOpen;
+        this.resultTiming.hidden = !visible;
+        if (!visible) {
+            this.resultTiming.textContent = '';
+            return;
+        }
+        const seconds = Math.floor(Math.abs(marginMs) / 1000);
+        const duration = `${seconds} active ${seconds === 1 ? 'second' : 'seconds'}`;
+        if (phase === 'arrived') {
+            this.resultTiming.textContent = seconds ? `Arrived ${duration} before the bell.` :
+                'Arrived less than one active second before the bell.';
+        } else {
+            const timing = seconds ? `Late by ${duration}.` : 'The bell rang before you arrived.';
+            this.resultTiming.textContent = dayMode ? `${timing} Retry keeps your earlier attendances.` : timing;
         }
     }
 
     renderAnnouncement(lesson, phase) {
         this.announcement.hidden = !lesson;
         this.startScreen.className = lesson ? 'lesson-summons' : '';
-        this.screenTitle.hidden = this.screenMessage.hidden = Boolean(lesson && phase === 'ready');
+        this.screenMessage.hidden = Boolean(lesson && phase === 'ready');
+        this.screenTitle.hidden = this.screenMessage.hidden && !this.dayMode;
         if (lesson) {
             const { schedule, roomNumber } = lesson;
             this.document.getElementById('announcement-class').textContent = schedule.className;
@@ -284,6 +322,7 @@ class GameUI {
         }
         this.document.getElementById('keyboard-speed-value').textContent = `${settings.keyboardLookSpeed}°/s`;
         this.document.getElementById('mouse-sensitivity-value').textContent = `${settings.mouseSensitivity}×`;
+        this.document.getElementById('sound-volume-value').textContent = `${Math.round(settings.soundVolume * 100)}%`;
         this.renderInstructions(settings);
     }
 

@@ -72,3 +72,39 @@ The offline run loads all areas in its own process for cross-area comparisons. I
 The shared tests load the actual First Court manifest and its GLBs. They cross all three apertures at three offsets, on foot and mid-jump, reverse direction, check the lintels, open the lodge and classroom, climb and descend the lookout stair, and attempt to jump the court parapet. A Three.js ray from each overlook must hit the same cloister-owned tower before any opaque obstruction. Both runners also walk the complete loop in both directions, check the seven public plaques, both staff doors, and validate schedule eligibility. The Node integration cases check both classroom destinations, renumbering across all UI states and the onward sign, the timed and development URLs, the exact deadline and retry. [First-person walk](../docs/first-court-blockout.md)
 
 The streaming cases exercise the shipped approach and retention regions over ten alternating loops. They check jumping reversals, door swing restoration, stable collider and object counts, one parse per shared model, stale-load cancellation and cleanup. The assembled Node game injects delayed and failed preparation to check the hold, clock, retry and deadline. Chrome also compares fixed-camera WebGL renders before and after unloading from six viewpoints. [Reference walkthroughs and measurements](../docs/milestone-20-new-school.md#8-streaming-stage-implementation-and-evidence)
+
+## School day replay
+
+Start `python3 scripts/serve.py 8090` at the repository root. Use Node 22+ with desktop Chrome installed. Set `CHROME` to the browser executable outside the standard macOS location. Each invocation uses a fresh temporary Chrome profile, 1920 × 1080 rendering and muted output. The runner finds the game through the DevTools protocol, reads positions and observed attendance, and sends browser mouse and key events. It never advances a lesson or sets a pose or time. Check the six `ATTENDED` lines and the final complete state. Screenshots taken from positioned inspection cameras are separate visual fixtures.
+
+```sh
+node tests/replay/school-day.mjs day
+node tests/replay/school-day.mjs library
+node tests/replay/school-day.mjs fast
+node tests/replay/school-day.mjs hesitant
+node tests/replay/school-day.mjs profile
+node --test tests/movement/*.test.mjs
+```
+
+The default URL is the root. `day` returns through the service opening, then completes all eight lessons. Use `RETRIES=1` to miss the final two deadlines and verify both retried departures. Use `Q='?mode=day&experiment=changeover' node tests/replay/school-day.mjs control` for the original six via Library Court. `library`, `fast`, `curious` and `hesitant` stop at Latin. Set `BASE` for a different local server and `Q` for an explicit query string. For example, use `Q='?mode=practice&experiment=first-two-bells' node tests/replay/school-day.mjs fast` to test the immediate exit. Replace `fast` with `counterflow` to hold the Mathematics doorway, back through the pupils and turn around for Latin. In `profile`, the first of four traversals uses an empty profile. Three further navigations reuse the browser cache. Set `RUNS=1 COLD=1` for a separate cache-disabled pass. The profiler measures browser calls and frame intervals. GPU execution can outlast the JavaScript calls being measured.
+
+Recording uses the live browser compositor and a parallel Web Audio stream from the game's master gain. Keep the game itself audible in the temporary profile. Chrome's muted output protects the development environment. Use a fresh directory for each recording and retain the original Opus file.
+
+```sh
+FRAMES=/tmp/school-day-capture node tests/replay/school-day.mjs day
+cd /tmp/school-day-capture
+ffmpeg -f concat -safe 0 -i frames.txt -itsoffset "$(cat offset.txt)" -i audio.webm \
+  -vf fps=30 -c:v libx264 -crf 16 -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart day.mp4
+```
+
+### Ground and sound checks
+
+```sh
+node --test tests/movement/*.test.mjs
+node scripts/audit-school.cjs --ground-only
+node scripts/audit-school.cjs
+```
+
+The ground check samples connected public floors at 10 cm intervals and returns a failure on a reachable unsupported edge. It stops at the two physical SHORT WAY mouths and the descending stairs. The route suite covers the actual local passage, stair flights and balcony jumps separately. Shared First Court tests probe the court faces every 5 cm, press walls, jump diagonally, reload both owners and reopen the gate route. The joinery test casts against the rendered trim. The component suite checks footstep offsets, airborne and landing state, acoustic gaps and cleanup. Use a recorded Chrome run to review the mix.
+
+The additional replay modes `perimeter` and `listen` start at the ordinary Gatehouse title. The former captures the gate view when recording, walks into the original fall site, jumps diagonally and returns from the other end of the court. The latter stands in the Cloister for 24 seconds while logging ambient events and active voice counts.

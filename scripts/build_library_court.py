@@ -121,7 +121,8 @@ class Finish:
         segment(max(start, left), min(end, right), bottom, min(ceiling, sill), bool(cap and sill > cap))
         segment(max(start, left), min(end, right), sill + opening['height'], ceiling)
 
-    def opening(self, name, finish, sides=(-1, 1), casing=0.092, depth=0.033, mullions=0):
+    def opening(self, name, finish, sides=(-1, 1), casing=0.092, depth=0.033, mullions=0,
+                custom_side=None, flush_side=None):
         """Fit the original reveal and keep all casing outside the opening."""
         wall = self.wall(name)
         aperture = wall['windowOpening']
@@ -143,14 +144,20 @@ class Finish:
         for side in sides:
             face = platform_edge(wall, axis, side)
             near, far = sorted((face - 0.005 * side, face + depth * side))
-            piece(left - casing, left, low, high + casing, near, far)
-            piece(right, right + casing, low, high + casing, near, far)
-            piece(left, right, high, high + casing, near, far)
-            if low > 0:
-                piece(left - casing, right + casing, low - casing, low, near, far)
+            if side not in (custom_side, flush_side):
+                # On a fitted return butt the casing against the wall face.
+                # Its back must not duplicate the edge of the masonry box.
+                if custom_side:
+                    near, far = sorted((face, face + depth * side))
+                piece(left - casing, left, low, high + casing, near, far)
+                piece(right, right + casing, low, high + casing, near, far)
+                piece(left, right, high, high + casing, near, far)
+                if low > 0:
+                    piece(left - casing, right + casing, low - casing, low, near, far)
 
-            # Offset the lining 1 mm into the opening to avoid coplanar faces.
-            near, far = sorted((wall[axis], face + .006 * side))
+            # Seat the lining just inside the rough masonry.
+            inset = .002 if custom_side else .001
+            near, far = sorted((wall[axis], face if side == flush_side else face + .006 * side))
 
             def reveal(vertices, reverse=False):
                 uv = [(n, y) for _, y, n in vertices]
@@ -165,10 +172,10 @@ class Finish:
                     uv.reverse()
                 self.mesh(finish).quad(points, uv)
 
-            for edge, reverse in [(left + .001, axis == 'z'), (right - .001, axis == 'x')]:
+            for edge, reverse in [(left + inset, axis == 'z'), (right - inset, axis == 'x')]:
                 reveal([(edge, low, near), (edge, low, far),
                         (edge, high, far), (edge, high, near)], reverse)
-            for level, reverse in [(high - .001, False), (low + .001, True)]:
+            for level, reverse in [(high - inset, False), (low + inset, True)]:
                 if level > .002:
                     reveal([(left, level, near), (right, level, near),
                             (right, level, far), (left, level, far)], reverse)
@@ -236,6 +243,7 @@ class Finish:
 
 
 def library(f):
+    from refectory_kit import surround
     # The west passage keeps the First Court oak profile, with limewash over it.
     entry_return = f.wall('Entry north return')
     west_walk = f.wall('West wall 36.5')
@@ -252,18 +260,24 @@ def library(f):
     hall_right = hall_opening['center'] + hall_opening['width'] / 2
     corner = platform_edge(crossing, 'x', -1)
     crossing_face = platform_edge(crossing, 'z', 1)
-    entry_outer = [(42.18, 33.68), (49.32, 33.68), (49.32, hall_left)]
-    junction_return = [(49.32, hall_right), (49.32, walk_end), (corner, walk_end),
+    entry_outer = [(42.18, 33.68), (49.32, 33.68), (49.32, hall_left-.209)]
+    junction_return = [(49.32, hall_right+.209), (49.32, walk_end), (corner, walk_end),
                    (corner, crossing_face), (54, crossing_face)]
     f.wall_path(entry_inner, 3.55, cap=.93)
     f.wall_path(entry_outer, 3.55, cap=.93)
     f.wall_path(junction_return, 3.55, cap=.93)
-    wall_faces(f.mesh('plaster'), [(49.32, hall_left), (49.32, hall_right)],
+    wall_faces(f.mesh('plaster'), [entry_outer[-1], junction_return[0]],
                hall_opening['height'], 3.55)
-    f.opening('West walk east wall', 'cut')
+    # Keep the lining, and return the dado into the new stop instead of
+    # crossing the casing where the shallow original profiles intersected.
+    # On the Hall side both lobby walls already meet the jambs at x=49.68.
+    # A return casing there would land on the same plane as the limestone.
+    f.opening('West walk east wall', 'cut', custom_side=-1, flush_side=1)
+    surround(f,east_wall,-1,True)
+    surround(f,f.wall('Book Office passage wall'),1,False)
     for path in ([(walk_face, 47), *entry_inner[1:]], entry_outer):
         oak_wall_plates(f.mesh('trim'), path, 3.55)
-    oak_wall_plates(f.mesh('trim'), [(49.32, hall_left), *junction_return], 3.55)
+    oak_wall_plates(f.mesh('trim'), [entry_outer[-1], *junction_return], 3.55)
     # The pointed opening belongs to East Range. Continue the dado up to both stone jambs.
     for start, end in [(33.68, 33.98), (36.02, reveal)]:
         f.wall_path([(42.18, end), (42.18, start)], 3.55, cap=.93)
@@ -276,7 +290,7 @@ def library(f):
         f.face(name, 'x', -1, 'plaster', .93)
         f.opening(name, 'cut', mullions=3)
     for name in ('Book Office passage wall', 'Catalogue Room passage wall', 'Old Library doorway'):
-        f.opening(name, 'trim')
+        f.opening(name, 'trim', custom_side=1 if name == 'Book Office passage wall' else None)
     f.opening('West wall 47', 'cut')
     f.face('Old Library south wall', 'z', -1, 'cut', limits=(39.05, 40.95), top=2.65)
     f.opening('Old Library south wall', 'cut', sides=(-1,))

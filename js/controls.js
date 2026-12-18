@@ -6,11 +6,14 @@ const DEFAULT_CONTROL_SETTINGS = Object.freeze({
     mouseLook: true,
     mouseSensitivity: 1,
     invertMouseY: false,
-    clickToJump: false
+    clickToJump: false,
+    soundVolume: .55,
+    soundMuted: false
 });
 const CONTROL_RANGES = {
     keyboardLookSpeed: { min: 30, max: 270, step: 15 },
-    mouseSensitivity: { min: 0.25, max: 4, step: 0.25 }
+    mouseSensitivity: { min: 0.25, max: 4, step: 0.25 },
+    soundVolume: { min: 0, max: 1, step: .05 }
 };
 
 const KEYBOARD_LAYOUTS = {
@@ -32,7 +35,8 @@ const KEYBOARD_LAYOUTS = {
     }
 };
 const FIXED_KEY_ACTIONS = new Map([
-    ['Space', 'jump'], ['KeyE', 'interact'], ['Escape', 'pause'], ['KeyR', 'restart'], ['KeyV', 'toggleView']
+    ['Space', 'jump'], ['KeyE', 'interact'], ['Escape', 'pause'], ['KeyR', 'restart'], ['KeyV', 'toggleView'],
+    ['KeyT', 'timetable']
 ]);
 
 function getKeyboardAction(code, layout) {

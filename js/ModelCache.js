@@ -58,7 +58,7 @@ class ModelCache {
         try {
             const data = await this.#readModelData(url);
             const loader = new THREE.GLTFLoader();
-            const { scene } = await new Promise((resolve, reject) => {
+            const { scene, animations } = await new Promise((resolve, reject) => {
                 loader.parse(data, THREE.LoaderUtils.extractUrlBase(url), resolve, reject);
             });
             const box = new THREE.Box3().setFromObject(scene);
@@ -67,7 +67,11 @@ class ModelCache {
                 throw new Error('The model has no geometry');
             }
             scene.position.y -= box.min.y;
-            return new THREE.Group().add(scene);
+            const template = new THREE.Group().add(scene);
+            if (animations?.length) {
+                template.animations = animations;
+            }
+            return template;
         } catch (error) {
             throw new Error(`Failed to load furniture model ${url}`, { cause: error });
         }
@@ -75,7 +79,7 @@ class ModelCache {
 
     async #readModelData(url) {
         const read = async () => {
-            const response = await fetch(url, { signal: AbortSignal.timeout(MODEL_FETCH_TIMEOUT_MS) });
+            const response = await fetch(url, { cache: 'no-cache', signal: AbortSignal.timeout(MODEL_FETCH_TIMEOUT_MS) });
             if (!response.ok) {
                 throw new Error(`HTTP ${response.status}`);
             }

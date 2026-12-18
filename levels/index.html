@@ -29,6 +29,11 @@
             margin: 0;
             font-size: clamp(2rem, 8vw, 3rem);
         }
+        .level-link.school-day {
+            margin-top: 1.5rem;
+            color: #211707;
+            background: #f0b765;
+        }
         #level-list {
             display: grid;
             gap: 0.65rem;
@@ -50,6 +55,7 @@
             text-decoration: none;
         }
         .level-link:hover {
+            color: #fff;
             border-color: #f0b765;
             background: #304258;
         }
@@ -68,11 +74,12 @@
             <p>LateForClass</p>
             <h1>Choose a level</h1>
         </header>
+        <a class="level-link school-day" href="../">School Day · Full campaign <span aria-hidden="true">→</span></a>
         <p id="level-status" role="status">Loading levels…</p>
         <nav aria-label="Levels" hidden>
             <ul id="level-list"></ul>
         </nav>
     </main>
-    <script src="../js/level-picker.js"></script>
+    <script src="../js/level-picker.js?v=school-day-2"></script>
 </body>
 </html>

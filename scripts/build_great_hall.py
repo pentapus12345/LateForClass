@@ -18,12 +18,22 @@ from architectural_finishes import (
 from build_library_court import Finish, door_leaf, solid_material
 from build_vaulted_bays import OUTPUT
 from great_hall_furnishings import dressing, hearth, joinery
+from refectory_kit import beam, high_table_screen, oak_materials, panelling, plank_top
+from refectory_bake import bake_plan
 from great_hall_gallery import (
     chest, gallery_blank, gallery_lights, hall_hangings, under_gallery, woven_heraldry,
 )
 
 
 SOUTH_CORBELS = (54.3, 57.8, 61.3, 64.8, 68.3, 71.8, 73.6)
+
+
+class HallFinish(Finish):
+    def box(self, finish, x0, x1, y0, y1, z0, z1, repeat=1.2):
+        if finish in ('oak','trim') and max(x1-x0,y1-y0,z1-z0) > .37:
+            beam(self,finish,x0,x1,y0,y1,z0,z1)
+        else:
+            super().box(finish,x0,x1,y0,y1,z0,z1,repeat)
 
 
 def roof_and_trusses(f):
@@ -76,17 +86,23 @@ def roof_and_trusses(f):
             j = (i + 1) % 4
             faces.append([low[i], low[j], high[j], high[i]])
         for face in faces:
-            f.mesh('trim').quad(face, [(pz / 2, (py + px) / 1.4) for px, pz, py in face])
+            f.mesh('trim').quad(face, [
+                ((-pz*dz+py*dy)/length/2.8, ((pz*dy+py*dz)/length+px)/.81)
+                for px,pz,py in face])
 
     for x in (55.3, 61.15, 66.85, 73.65):
         for edge, inward in ((27.36, 1), (44.14, -1)):
             post = edge + .24 * inward
             tip = edge + 2.22 * inward
-            f.box('cut', x - .28, x + .28, 5.15, 5.46, post - .26, post + .26)
-            timber(x, (post, 5.41), (post, 7.02), .23, .31)
-            timber(x, (post, 6.42), (tip, 6.42), .27, .33)
-            timber(x, (post, 5.61), (tip, 6.42), .19, .29)
-            timber(x, (tip, 6.42), (tip, 7.62), .20, .28)
+            # The east gallery's open jump bay needs 3.78 + 1 + 1.8 m
+            # clear. Bear this truss on a shallow high corbel at the eaves.
+            above_jump = x == 73.65 and inward < 0
+            base, seat, tie = (6.65, 6.83, 7.045) if above_jump else (5.15, 5.46, 6.42)
+            f.box('cut', x - .28, x + .28, base, seat, post - .26, post + .26)
+            timber(x, (post, seat-.05), (post, max(7.02, tie)), .23, .31)
+            timber(x, (post, tie), (tip, tie), .27, .33)
+            timber(x, (post, seat+.15), (tip, tie), .19, .29)
+            timber(x, (tip, tie), (tip, 7.62), .20, .28)
             timber(x, (tip, 7.02), (middle, 8.90), .23, .28)
             timber(x, (edge, 6.83), (middle, 10.05), .23, .30)
         timber(x, (middle, 8.87), (middle, 10.04), .20, .24)
@@ -239,7 +255,7 @@ def hall(f, definition, gallery_threshold):
         name = wall['name']
         if wall.get('opacity') == 0 and (' table' in name or ' bench' in name or
                                         name.endswith((' chair', ' sideboard'))):
-            joinery(f, wall)
+            joinery(f, wall, plank_top)
         if name.endswith(' chest'):
             chest(f, wall)
         if 'windowOpening' not in wall:
@@ -252,6 +268,8 @@ def hall(f, definition, gallery_threshold):
             f.opening(name,'cut',casing=.115,depth=.054)
             if wall['windowOpening']['bottom'] and name != 'Hall east balcony portal':
                 glazing(f,wall)
+    panelling(f)
+    high_table_screen(f)
     gallery_joinery(f)
     gallery_blank(f, gallery_threshold)
     under_gallery(f, SOUTH_CORBELS)
@@ -297,9 +315,11 @@ def hall(f, definition, gallery_threshold):
     for y,z in ((.31,0),(0,.40)):
         f.box('iron',52.474,52.50,center_y-.014,center_y+y+.014,center_z-.014,center_z+z+.014)
     maintenance_fittings(f)
+    f.candle_centers = []
     dressing(f)
     hall_hangings(f)
     f.group('GreatHall')
+    bpy.data.objects['GreatHall']['candleCenters'] = f.candle_centers
 
 
 def woven_cloth(temporary):
@@ -386,7 +406,10 @@ def build(temporary):
     bpy.ops.object.select_all(action='SELECT')
     bpy.ops.object.delete(use_global=False)
     _, oak, trim = scholars_materials(temporary)
-    materials = dict(oak=oak, trim=trim, cloth=woven_cloth(temporary))
+    materials = dict(oak=oak.copy(), trim=trim.copy(), cloth=woven_cloth(temporary))
+    materials['oak'].name = 'Refectory recessed oak'
+    materials['trim'].name = 'Refectory oak moulding'
+    oak_materials(materials,temporary)
     materials['cut'] = reuse_wall_material('Weathered masonry','Great Hall limestone',temporary,(.56,.476,.372),.49)
     materials['soffit'] = soffit_material(temporary)
     materials['heraldry'] = woven_heraldry(temporary)
@@ -397,7 +420,7 @@ def build(temporary):
     for name,color in (
         ('opal',(.42,.48,.47)), ('lead',(.17,.22,.217)),
         ('roof',(.095,.116,.127)),('glassLight',(.39,.51,.53)),('glassShade',(.30,.43,.46)),
-        ('iron',(.035,.032,.027)),('brass',(.45,.29,.1)),
+        ('iron',(.090,.087,.080)),('brass',(.45,.29,.1)),
         ('clockRim',(.27,.168,.055)),('clockFace',(.79,.67,.45)),
         ('freestone',(.59,.47,.33)),('carvedStone',(.40,.305,.213)),
         ('soot',(.096,.066,.046)),('fireback',(.077,.048,.032)),('char',(.091,.052,.032)),
@@ -416,24 +439,31 @@ def build(temporary):
         ('emberWarm', (1, .32, .055), 1.20),
         ('flame', (1, .26, .034), 1.7),
         ('flameCore', (1, .71, .29), 1.85),
-        ('freestone', (.50, .184, .064), .30),
+        ('freestone', (.50, .184, .064), .12),
         ('carvedStone', (.33, .108, .025), .18),
         ('wax', (.66, .40, .16), .08),
     ):
         shader = materials[name].node_tree.nodes.get('Principled BSDF')
         shader.inputs['Emission Color'].default_value = (*color, 1)
         shader.inputs['Emission Strength'].default_value = strength
-    materials['pewter'].node_tree.nodes.get('Principled BSDF').inputs['Metallic'].default_value = .22
+    for key, roughness, metal in [('pewter',.38,.28),('brass',.32,.36),('iron',.58,.28),
+                                  ('wax',.53,0),('linen',.93,0),('stoneware',.29,0)]:
+        shader = materials[key].node_tree.nodes.get('Principled BSDF')
+        shader.inputs['Metallic'].default_value = metal
+        shader.inputs['Roughness'].default_value = roughness
     manifest = json.loads(FIRST_COURT_MANIFEST.read_text())
     definition = finish_source(manifest['areas'],'great-hall',key='id')['definition']
     gallery_threshold = next(frame for pair in manifest['doorways'] for frame in pair
                              if frame['areaId'] == 'great-hall' and frame['normalZ'] == -1)
-    hall(Finish(definition,materials), definition, gallery_threshold)
-    door_leaf(Finish({'platforms': []},materials),'HallOakLeaf','trim','oak')
+    bake_plan(definition, OUTPUT/'refectory.png')
+    hall(HallFinish(definition,materials), definition, gallery_threshold)
+    # The utility room borrows the original passage wood.
+    leaf_materials = dict(materials,oak=oak,trim=trim)
+    door_leaf(Finish({'platforms': []},leaf_materials),'HallOakLeaf','trim','oak')
     leaf = bpy.data.objects['HallOakLeaf']
     leaf.scale = (1.50/1.548,1,2.23/2.25)
     bpy.ops.export_scene.gltf(filepath=str(OUTPUT/'great_hall.glb'),export_format='GLB',
-                             export_image_format='AUTO',export_yup=True)
+                             export_image_format='AUTO',export_yup=True,export_extras=True)
 
 
 if __name__ == '__main__':

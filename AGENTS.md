@@ -63,8 +63,15 @@ Report load failures to the player and retain the underlying error in the consol
 
 ## Testing guidelines
 
-Run `node tests/movement/run-tests.js` from the repository root. Serve the repository with `python3 -m http.server 8090`, then visit `/tests/movement/` on that server for the shared tests with Three.js. For changes to startup, rendering, or input, also exercise the game at `/` in a desktop browser. Check startup and the console, movement and pointer lock, collisions, level geometry, and reset behavior as relevant. Report only tests that ran.
+Run `node tests/movement/run-tests.js` from the repository root. Serve the repository with `python3 scripts/serve.py 8090` for per-request revalidation and compression (or `python3 -m http.server 8090` for plain static checks), then visit `/tests/movement/` on that server for the shared tests with Three.js. For changes to startup, rendering, or input, also exercise the game at `/` in a desktop browser. Check startup and the console, movement and pointer lock, collisions, level geometry, and reset behavior as relevant. Report only tests that ran.
 
 ## Git guidelines
 
 Preserve uncommitted work. Keep changes focused and logically grouped. Avoid destructive Git operations. Use an intermediate `git mv` for case-only renames when necessary and verify the exact names in the Git index. Commit or push only when explicitly requested.
+
+## Live school day at the root
+
+- Every playable improvement belongs on `/` as soon as it works. This is the owner's standing approval for integration into the main game. Keep the latest art, characters, animation, sound, interactions and environment together in one production path. Keep the Great Changeover in the school day and preserve the SHORT WAY self-sighting.
+- Begin School Day must start the complete current campaign from a plain root visit. Only an explicit URL may select an older level, isolated practice or regression control. Treat stored preferences as input and audio options only.
+- Retain useful comparison URLs. Never require a flag, special link, separate build or pending visual sign-off to see finished work. Stream assets by need and measure transfer and responsiveness. Report meaningful budget increases. The historical 8 MiB target cannot veto improvements.
+- Revalidate entry HTML and changed resources, including nested imports and models. Verify the exact root in fresh and returning Chrome sessions with old settings, level selections and cached data. Capture screenshots and an uncut ordinary-input root walkthrough for development reviews. Mute development playback at the browser output and preserve the player's settings and recorded game mix.

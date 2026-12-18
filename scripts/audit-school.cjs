@@ -5,12 +5,13 @@ const path = require('node:path');
 const vm = require('node:vm');
 const { parseArgs } = require('node:util');
 const { inspectSchool } = require('../tests/geometry/audit.cjs');
+const { checkGround } = require('../tests/geometry/floor-continuity.cjs');
 
 const project = path.resolve(__dirname, '..');
 const read = file => fs.readFileSync(path.join(project, file), 'utf8');
 const { values: options } = parseArgs({ options: {
     manifest: { type: 'string' }, models: { type: 'string' }, 'inject-phantom': { type: 'boolean' },
-    all: { type: 'boolean' }, exemptions: { type: 'string' }
+    'ground-only': { type: 'boolean' }, all: { type: 'boolean' }, exemptions: { type: 'string' }
 } });
 const page = 'tests/movement/index.html';
 const scripts = [...read(page).matchAll(/<script src="([^"]+)"/g)].map(([, src]) =>
@@ -138,6 +139,14 @@ async function main() {
         return { world, scene, config: GAME_CONFIG, routes, PlayerType: Player };
     })()`, context);
     try {
+        const ground = checkGround(world, config);
+        if (ground.gaps.length) {
+            process.exitCode = 1;
+        }
+        if (options['ground-only']) {
+            process.stdout.write(JSON.stringify(ground, null, 2) + '\n');
+            return;
+        }
         if (options['inject-phantom']) {
             const phantom = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.4, .08), new THREE.MeshBasicMaterial());
             phantom.name = 'Audit fixture render-only wall';
@@ -152,6 +161,7 @@ async function main() {
         const report = inspectSchool({
             THREE, world, scene, config, manifest: context.manifest, walk, exemptions, all: options.all
         });
+        report.ground = ground;
         report.inputs = {
             manifest: options.manifest ?? 'assets/schools/first-court.json',
             ...(options.models && { modelOverrides: options.models }),

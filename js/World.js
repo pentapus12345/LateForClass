@@ -35,7 +35,11 @@ class World {
             return area.pending ?? Promise.resolve(area.level);
         }
         area.status = 'loading';
-        const pending = this.cache.prepare(area.definition).then(() => {
+        const models = this.cache.prepare(area.definition);
+        const finish = area.definition.lighting?.finish;
+        const residents = this.inhabitants?.prepareArea?.(id);
+        const ready = Promise.all([models, residents, finish && this.lighting?.prepareFinish(finish)]);
+        const pending = ready.then(() => {
             if (area.pending !== pending) {
                 throw new Error(`Area load cancelled: ${id}`);
             }
@@ -71,12 +75,13 @@ class World {
         return level;
     }
 
-    attach(scene, lighting) {
+    attach(scene, lighting, inhabitants) {
         if (this.disposed || this.scene) {
             throw new Error('World cannot be attached twice or after disposal');
         }
         this.scene = scene;
         this.lighting = lighting;
+        this.inhabitants = inhabitants;
         const schoolSpace = { id: 'school', scene };
         schoolSpace.apertureMouths = makeSchoolDoorways(this.school.doorways ?? [], schoolSpace, this);
         this.schoolDoorways = { space: schoolSpace };
@@ -95,17 +100,19 @@ class World {
         if (level.debugView !== this.debugView) {
             level.toggleDebugView();
         }
-        this.lighting.register(id, area.definition.lighting);
+        this.lighting.register(id, area.definition.lighting, level);
         try {
             for (const object of level.objects) {
                 this.scene.add(object);
             }
+            this.inhabitants?.activate(id, area.definition.inhabitants, this.debugView);
             if (level.definition.shortWay) {
                 this.shortWay = new ShortWay(level, this.scene, this.config, this.school.doorways, this);
                 this.schoolDoorways.apertures?.dispose();
                 this.schoolDoorways.apertures = null;
             }
         } catch (error) {
+            this.inhabitants?.deactivate(id);
             for (const object of level.objects) {
                 this.scene.remove(object);
             }
@@ -121,6 +128,7 @@ class World {
         if (!this.active.delete(id)) {
             return;
         }
+        this.inhabitants?.deactivate(id);
         if (this.shortWay?.hall.level === area.level) {
             this.shortWay.dispose();
             this.shortWay = null;
@@ -166,9 +174,12 @@ class World {
         const doorwayApproaches = new Set();
         if (!this.shortWay?.localLevel) {
             for (const pair of this.school.doorways ?? []) {
+                if (pair.enabled?.() === false) {
+                    continue;
+                }
                 for (const [index, source] of pair.entries()) {
                     const destination = pair[1 - index];
-                    if (withinRegion(position, source.view, movementReach)) {
+                    if (!pair.preloading?.() && withinRegion(position, source.view, movementReach)) {
                         doorwayRequired.add(destination.areaId);
                         approachAnchors.push(destination);
                     } else if (withinRegion(position, source.view, AREA_APPROACH_MARGIN)) {
@@ -281,6 +292,7 @@ class World {
             return false;
         }
         this.debugView = !this.debugView;
+        this.inhabitants?.update(0, this.debugView);
         for (const level of this.active.values()) {
             level.toggleDebugView();
         }
@@ -311,9 +323,12 @@ class World {
         }
     }
 
-    isBlocked(position, radius, height) {
+    isBlocked(position, radius, height, includePeople = true) {
         if (this.shortWay?.localLevel) {
             return this.shortWay.localLevel.isBlocked(position, radius, height);
+        }
+        if (includePeople && this.inhabitants?.blocks?.(position, radius, height)) {
+            return true;
         }
         for (const level of this.active.values()) {
             if (level.isBlocked(position, radius, height)) {
@@ -347,6 +362,114 @@ class World {
             }
         }
         return contact;
+    }
+
+    soundscape(position) {
+        if (this.shortWay?.localLevel) {
+            return 'tower';
+        }
+        // Bounds work for departure checkpoints even before a door opens.
+        for (const level of this.active.values()) {
+            for (const { id, kind, bounds } of level.rooms) {
+                if (bounds && bounds.checkCollision(position, .01, .1)) {
+                    if (kind === 'reading') {
+                        return 'library';
+                    }
+                    if (kind === 'classroom' && id !== 'bell-chamber') {
+                        return 'classroom';
+                    }
+                }
+            }
+        }
+        return this.school.soundscapes?.find(({ areaId, bounds }) =>
+            this.active.has(areaId) && withinRegion(position, bounds))?.name ?? 'corridors';
+    }
+
+    soundSource({ x, y, z }, room, sound) {
+        // A lesson belongs on the far side of a classroom door, even
+        // when the player cannot see it. Use only currently loaded areas.
+        if ((room === 'east' || room === 'corridors') && sound !== 'passing') {
+            let nearest = 18;
+            let origin;
+            for (const level of this.active.values()) {
+                for (const { definition: door } of level.doors) {
+                    if (Math.abs(door.y - y) > 1.6) {
+                        continue;
+                    }
+                    const distance = Math.hypot(door.x - x, door.z - z);
+                    if (distance >= nearest) {
+                        continue;
+                    }
+                    const target = level.rooms.find(r => r.id === door.roomId);
+                    if (sound !== 'close' && target?.kind !== 'classroom') {
+                        continue;
+                    }
+                    const b = target?.bounds;
+                    nearest = distance;
+                    origin = b && sound !== 'close' ?
+                        { x: (b.minX + b.maxX) / 2, z: (b.minZ + b.maxZ) / 2 } : { x: door.x, z: door.z };
+                }
+            }
+            if (origin) {
+                return origin;
+            }
+        }
+        if (room === 'cloister' && sound !== 'bird') {
+            return { x: 2.5, z: Math.max(4, Math.min(28, z + (z < 18 ? 6 : -6))) };
+        }
+        const angle = Math.random() * Math.PI * 2;
+        const range = room === 'courtyard' || room === 'hall' ? 6 + Math.random() * 4 : 2 + Math.random() * 2;
+        return { x: x + range * Math.cos(angle), z: z + range * Math.sin(angle) };
+    }
+
+    // Segment against the same wall and moving door boxes as Player.
+    // Query on a sound onset, never for every frame of a moving source.
+    soundBlocked({ x, y, z }, source) {
+        const dx = source.x - x;
+        const dz = source.z - z;
+        const ear = y + 1.55;
+        for (const level of this.active.values()) {
+            for (const wall of level.solids) {
+                if (ear <= wall.minY || ear >= wall.maxY ||
+                    Math.max(x, source.x) < wall.minX || Math.min(x, source.x) > wall.maxX ||
+                    Math.max(z, source.z) < wall.minZ || Math.min(z, source.z) > wall.maxZ) {
+                    continue;
+                }
+                const nearX = dx ? ((dx > 0 ? wall.minX : wall.maxX) - x) / dx : 0;
+                const farX = dx ? ((dx > 0 ? wall.maxX : wall.minX) - x) / dx : 1;
+                const nearZ = dz ? ((dz > 0 ? wall.minZ : wall.maxZ) - z) / dz : 0;
+                const farZ = dz ? ((dz > 0 ? wall.maxZ : wall.minZ) - z) / dz : 1;
+                if (Math.max(nearX, nearZ, 0) < Math.min(farX, farZ, 1)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    footstepSurface({ x, y, z }) {
+        if (this.shortWay?.localLevel) {
+            return 'stone';
+        }
+        // Thin finishes in the authored GLBs sit on top of the real
+        // supporting floor. They have no additional collision volume.
+        if (Math.abs(y) < .035 && (
+            (x >= -19.51 && x <= -16.31 && z >= 30.56 && z <= 34.7) ||
+            (x >= 41.19 && x <= 44 && z >= 62.87 && z <= 65.2))) {
+            return 'carpet';
+        }
+        if (Math.abs(y + .13) < .035 && x >= 49.5 && x <= 76.7 && z >= 51.3 && z <= 70.5 &&
+            (x <= 50.28 || x >= 75.92 || z <= 52.03 || z >= 69.77)) {
+            return 'gravel';
+        }
+        for (const level of this.active.values()) {
+            const floor = level.solids.find(solid => solid.stepSurface && Math.abs(solid.maxY - y) < .035 &&
+                x >= solid.minX && x <= solid.maxX && z >= solid.minZ && z <= solid.maxZ);
+            if (floor) {
+                return floor.stepSurface;
+            }
+        }
+        return 'stone';
     }
 
     getEnteredRoomId(position) {
@@ -389,7 +512,7 @@ class World {
         return this.nearbyDoor(position) !== null;
     }
 
-    openDoor(position) {
+    openDoor(position, onOpen) {
         const candidate = this.nearbyDoor(position);
         if (!candidate) {
             return false;
@@ -398,6 +521,7 @@ class World {
         const swing = level.swingDirection(door, position);
         level.swingDoor(door, swing);
         this.area(level.areaId).doors.set(door.id, swing);
+        onOpen?.(door.definition);
         return true;
     }
 }

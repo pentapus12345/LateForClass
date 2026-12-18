@@ -18,8 +18,8 @@
             const link = document.createElement('a');
             const arrow = document.createElement('span');
             link.className = 'level-link';
-            link.href = `../?level=${encodeURIComponent(id)}`;
-            link.textContent = name;
+            link.href = id === 4 ? '../?level=4&challenge=mathematics' : `../?level=${encodeURIComponent(id)}`;
+            link.textContent = id === 4 ? 'Mathematics · Single class' : name;
             arrow.className = 'level-arrow';
             arrow.setAttribute('aria-hidden', 'true');
             arrow.textContent = '→';
