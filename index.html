@@ -437,10 +437,43 @@
             margin-top: 1rem;
             color: #f0b765;
         }
+        #register {
+            width: min(94vw, 42rem);
+            max-height: 48vh;
+            overflow-y: auto;
+            padding: .5rem 1rem;
+            color: #342718;
+            background: #efe3c4;
+            border: double 4px #906835;
+            font: 1rem Georgia, serif;
+        }
+        #register a {
+            display: flex;
+            color: inherit;
+            justify-content: space-between;
+            padding: .25rem;
+            border-bottom: 1px solid #9b8357;
+            text-decoration: none;
+        }
+        #register a:hover, #register a:focus { background: #fffae3; }
+        #day-lessons { max-height: 52vh; overflow: auto; }
+        #caption {
+            position: absolute;
+            left: 50%;
+            bottom: 8%;
+            transform: translateX(-50%);
+            font: 1.2rem Georgia, serif;
+            padding: .5em .9em;
+            background: #112526eb;
+            border-bottom: 2px solid #d6af67;
+        }
+        #start-screen { overflow-y: auto; justify-content: safe center; }
+        #start-screen:has(#register:not([hidden])) :is(#instructions, .level-picker-link, #result-timing) { display: none; }
     </style>
 </head>
 <body>
     <main id="game-container">
+        <div id="caption" aria-live="polite" hidden></div>
         <p id="objective" role="status" hidden></p>
         <div id="lower-hud">
             <section id="schedule-panel" aria-labelledby="schedule-heading" hidden>
@@ -488,6 +521,7 @@
                 <p id="announcement-room"></p>
                 <p id="announcement-bell"></p>
             </div>
+            <div id="register" hidden></div>
             <p id="instructions"></p>
             <button id="start-button" type="button" disabled>Loading…</button>
             <button id="restart-day-button" class="secondary-button" type="button" hidden>Restart Day</button>
@@ -552,26 +586,28 @@
     </main>
     <script src="assets/vendor/three-r128/three.min.js"></script>
     <script src="assets/vendor/three-r128/GLTFLoader.js"></script>
-    <script src="assets/gameConfig.js?v=morning-1"></script>
-    <script src="js/controls.js?v=morning-1"></script>
-    <script src="js/Wall.js?v=morning-1"></script>
-    <script src="js/EnvironmentObjectFactory.js?v=morning-1"></script>
-    <script src="js/ModelCache.js?v=morning-1"></script>
-    <script src="js/LightingManager.js?v=morning-1"></script>
-    <script src="js/SchoolDefinition.js?v=morning-1"></script>
-    <script src="js/Level.js?v=day-8"></script>
-    <script src="js/short-way/Threshold.js?v=morning-1"></script>
-    <script src="js/short-way/ApertureRenderer.js?v=morning-1"></script>
-    <script src="js/short-way/ShortWay.js?v=morning-1"></script>
-    <script src="js/World.js?v=day-8"></script>
-    <script src="js/Player.js?v=morning-1"></script>
-    <script src="js/SchoolClock.js?v=morning-1"></script>
-    <script src="js/GameSession.js?v=morning-1"></script>
-    <script src="js/SchoolDay.js?v=day-8"></script>
-    <script src="js/GameUI.js?v=day-8"></script>
-    <script src="js/SchoolAudio.js?v=day-8"></script>
-    <script src="js/SchoolInhabitants.js?v=morning-1"></script>
-    <script src="js/Game.js?v=day-8"></script>
-    <script src="js/main.js?v=morning-1"></script>
+    <script src="assets/gameConfig.js?v=bell-1"></script>
+    <script src="js/controls.js?v=bell-1"></script>
+    <script src="js/Wall.js?v=bell-1"></script>
+    <script src="js/EnvironmentObjectFactory.js?v=bell-1"></script>
+    <script src="js/ModelCache.js?v=bell-1"></script>
+    <script src="js/LightingManager.js?v=bell-1"></script>
+    <script src="js/SchoolDefinition.js?v=bell-1"></script>
+    <script src="js/Level.js?v=bell-1"></script>
+    <script src="js/short-way/Threshold.js?v=bell-1"></script>
+    <script src="js/short-way/ApertureRenderer.js?v=bell-1"></script>
+    <script src="js/short-way/ShortWay.js?v=bell-1"></script>
+    <script src="js/World.js?v=bell-1"></script>
+    <script src="js/Player.js?v=bell-1"></script>
+    <script src="js/SchoolClock.js?v=bell-1"></script>
+    <script src="js/GameSession.js?v=bell-1"></script>
+    <script src="js/LowerSchool.js?v=bell-1"></script>
+    <script src="js/Machinery.js?v=bell-1"></script>
+    <script src="js/SchoolDay.js?v=bell-1"></script>
+    <script src="js/GameUI.js?v=bell-1"></script>
+    <script src="js/SchoolAudio.js?v=bell-1"></script>
+    <script src="js/SchoolInhabitants.js?v=bell-1"></script>
+    <script src="js/Game.js?v=bell-1"></script>
+    <script src="js/main.js?v=bell-1"></script>
 </body>
 </html>

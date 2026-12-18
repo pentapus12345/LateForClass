@@ -42,7 +42,7 @@ class Game {
     }
 
     async createDayCast() {
-        const { FirstTwoBells } = await import('./FirstTwoBells.js?v=morning-1');
+        const { FirstTwoBells } = await import('./FirstTwoBells.js?v=bell-1');
         return new FirstTwoBells(this.scene, this.world, this.audio);
     }
 
@@ -62,7 +62,7 @@ class Game {
                 throw new Error(`Failed to load ${levelDefinition.schoolFile}: ${response.status}`);
             }
             const manifest = await response.json();
-            school = schoolFromManifest(manifest);
+
             const firstCourt = levelDefinition.id === SCHOOL_LEVEL_ID;
             const mode = params.get('mode');
             const experiment = params.get('experiment');
@@ -73,6 +73,11 @@ class Game {
             const paperTrail = firstCourt && mode === 'practice' && ['paper-trail', 'records'].includes(experiment);
             const prefectPractice = firstCourt && mode === 'practice' && experiment === 'prefect';
             const singleClass = mode !== 'day' && (challengeId === 'mathematics' || namedChallenge);
+            if (firstCourt && experiment !== 'audition' && (explore || (!singleClass && !paperTrail && !prefectPractice &&
+                !(mode === 'day' && experiment === 'conduct') && experiment !== 'changeover'))) {
+                this.returnDoor = addLowerSchool(manifest);
+            }
+            school = schoolFromManifest(manifest);
             // All school links start the campaign unless they explicitly select another activity.
             if (!explore && !singleClass && !paperTrail && !prefectPractice) {
                 daySchedule = manifest.daySchedule;
@@ -121,6 +126,9 @@ class Game {
                 this.prefectTrial = conduct;
                 this.dayPaperTrail = records;
                 daySchedule = records.extendDay(conduct.extendDay(daySchedule));
+                if (this.returnDoor) {
+                    daySchedule = beyondTheBell(daySchedule);
+                }
             } else if (prefectPractice || conductDay) {
                 const { PrefectTrial } = await import('./PrefectTrial.js?v=20261209');
                 this.prefectTrial = await PrefectTrial.load();
@@ -159,7 +167,7 @@ class Game {
         let inhabitants;
         const lighting = new LightingManager(this.scene, this.renderer);
         const experiment = params.get('experiment');
-        if (this.day && this.dayPaperTrail && experiment !== 'changeover') {
+        if (this.returnDoor || (this.day && this.dayPaperTrail && experiment !== 'changeover')) {
             inhabitants = await this.createDayCast();
             lighting.morning = inhabitants.morning;
             await inhabitants.prepare();
@@ -174,6 +182,14 @@ class Game {
             await inhabitants.prepare();
         } else if (school.areas.some(area => area.definition.inhabitants)) {
             inhabitants = new SchoolInhabitants(this.scene);
+        }
+        if (this.returnDoor) {
+            this.returnDoor.unlocked = false;
+            if (!this.day) {
+                this.returnDoor.enabled = () => this.player?.position.x > 100 || this.returnDoor.unlocked;
+                this.returnDoor.onCross = () => { this.returnDoor.unlocked = true; };
+            }
+            this.world.machines = new Machinery(this.world, this.audio, this.returnDoor.gallery);
         }
         this.world.attach(this.scene, lighting, inhabitants);
         for (const id of this.world.initialAreaIds) {
@@ -198,9 +214,11 @@ class Game {
         if (this.practiceDeparture) {
             this.world.resetDoors(this.practiceDeparture);
         }
-        if (inhabitants?.eventId && params.get('mode') === 'practice' &&
-            ['changeover', 'first-two-bells'].includes(experiment)) {
-            this.day.advance();
+        const direct = Number(params.get('lesson'));
+        const practice = inhabitants?.eventId && params.get('mode') === 'practice' &&
+            ['changeover', 'first-two-bells'].includes(experiment);
+        if (practice || (this.day?.continuous && Number.isInteger(direct) && direct >= 2 && direct <= 12)) {
+            this.day.select(practice ? 1 : direct - 1);
             const { areaId, position } = this.day.checkpoint;
             // A slow first frame can reach farther than the stationary footprint.
             const reach = this.config.playerRadius + this.config.moveSpeed * MAX_MOVEMENT_FRAME_MS / 1000;
@@ -291,6 +309,7 @@ class Game {
             if (!this.day) {
                 this.restart();
             } else if (this.session.phase === 'late') {
+                this.day.retry();
                 this.resetDayLeg();
             } else if (this.day.advance()) {
                 this.resetDayLeg();
@@ -362,7 +381,11 @@ class Game {
         }
     }
 
-    resetDayLeg() {
+    resetDayLeg(continuing = false) {
+        this.continuing = continuing;
+        if (this.returnDoor) {
+            this.returnDoor.unlocked = false;
+        }
         this.pendingDayCheckpoint = this.day.checkpoint;
         this.dayCheckpointError = null;
         if (this.prefectTrial) {
@@ -398,7 +421,7 @@ class Game {
         if (this.blockedArea) {
             this.world.streamArea(this.blockedArea);
             this.syncPlayState();
-            if (document.pointerLockElement === this.renderer.domElement) {
+            if (!this.continuing && document.pointerLockElement === this.renderer.domElement) {
                 document.exitPointerLock();
             }
             return;
@@ -417,11 +440,21 @@ class Game {
             return;
         }
         this.resetRun(position, lookAt);
+        if (this.continuing) {
+            this.continuing = false;
+            this.session.start();
+            this.syncPlayState();
+            if (this.day.lessonId !== 'latin') {
+                this.audio?.cue('bell');
+            }
+        }
     }
 
     resetRun(position = this.definition.playerStart, lookAt = this.definition.playerLookAt) {
         this.blockedArea = null;
         this.audio?.stopAll();
+        this.bellRang = false;
+        this.world.machines?.reset(this.day?.lessonId);
         this.world.inhabitants?.reset(this.world.debugView, this.day?.lessonId);
         this.world.resetLocalSpace();
         this.player.resetPosition(position, lookAt, this.world);
@@ -435,7 +468,8 @@ class Game {
     }
 
     onKeyDown(event) {
-        const action = getKeyboardAction(event.code, this.controlSettings.keyboardLayout);
+        const action = event.code === 'Enter' && this.session.attendance ? 'skip' :
+            getKeyboardAction(event.code, this.controlSettings.keyboardLayout);
         if (!action || this.prefectTrial?.encounter || !document.hasFocus()) {
             return;
         }
@@ -457,8 +491,15 @@ class Game {
             this.ui.toggleTimetable();
             return;
         }
+        if (this.session.attendance && !this.session.isFinished && (action === 'skip' || action === 'restart')) {
+            if (isPlaying && action === 'skip') {
+                this.dismiss();
+            }
+            return;
+        }
         if (action === 'restart') {
             if (this.day && ['running', 'paused', 'late'].includes(this.session.phase)) {
+                this.day.retry();
                 this.resetDayLeg();
                 if (isPlaying && !this.pendingDayCheckpoint && !this.dayCheckpointError) {
                     this.session.start();
@@ -487,6 +528,21 @@ class Game {
                 this.presentResult(now);
                 return;
             }
+            const entry = this.session.attendance;
+            if (entry && !entry.dismissed && this.world.inhabitants?.canSit?.(this.player.position)) {
+                if (entry.seated === null) {
+                    entry.place = this.world.inhabitants.lesson.place;
+                    entry.seated = 0;
+                    entry.approach = this.player.position.clone();
+                    this.player.clearInput();
+                    this.audio?.play(entry.place.stand ? 'paper' : 'chair', { gain: .31 });
+                }
+                return;
+            }
+            if (this.world.machines?.operate(this.player.position)) {
+                this.updateObjective();
+                return;
+            }
             if (this.paperTrail?.interact(this.player.position, this.world.getEnteredRoomId(this.player.position), now)) {
                 this.audio?.cue(this.paperTrail.canAttend ? 'stamp' : 'paper');
                 this.updateObjective(now);
@@ -510,12 +566,44 @@ class Game {
         this.player.pressAction(action);
     }
 
+    dismiss() {
+        const entry = this.session.attendance;
+        if (entry.dismissed) {
+            return;
+        }
+        if (this.day.final) {
+            this.returnDoor.unlocked = true;
+            this.world.streamArea('gatehouse');
+            entry.dismissed = true;
+            entry.progress = 1;
+            entry.schoolMs = SchoolClock.parseTime(this.day.current.endTime);
+            this.player.seatDrop = 0;
+            this.player.clearInput();
+            this.audio?.cue('bell');
+        } else {
+            this.day.advance();
+            this.resetDayLeg(true);
+        }
+    }
+
     presentResult(now) {
+        if (this.session.attendance && !this.session.isFinished) {
+            const entry = this.session.attendance;
+            entry.mark = this.day.register(entry);
+            this.world.inhabitants?.prepareDeparture?.(this.day.lessonId);
+            entry.place = this.world.inhabitants?.lesson?.place ?? {};
+            this.audio?.stopWorld();
+            this.audio?.play('paper', { gain: .19 });
+            this.updateInterface(now);
+            return;
+        }
         if (this.session.phase === 'arrived') {
             this.world.inhabitants?.prepareDeparture?.(this.day?.lessonId);
         }
         this.audio?.stopWorld();
-        this.audio?.cue(this.session.phase === 'late' ? 'bell' : 'arrival');
+        if (!this.session.attendance && !this.bellRang) {
+            this.audio?.cue(this.session.phase === 'late' ? 'bell' : 'arrival');
+        }
         this.blockedArea = null;
         this.player.clearInput();
         this.updateInterface(now);
@@ -582,7 +670,25 @@ class Game {
         if (this.paperTrail) {
             instruction = this.paperTrail.objective(position, this.world.getEnteredRoomId(position), instruction, now);
         }
-        this.ui.renderObjective(instruction || this.world.inhabitants?.notice || '');
+        const entry = this.session.attendance;
+        const cast = this.world.inhabitants;
+        const machines = this.world.machines;
+        const control = machines?.near(position);
+        if (control) {
+            instruction = 'E · ' + control.label();
+        }
+        if (entry) {
+            if (entry.dismissed) {
+                instruction = position.x > 100 ? 'Dismissed · Leave by the oak arch behind the boiler class' : '';
+            } else {
+                const act = entry.place.stand ? 'Take your place' : 'Sit down';
+                const hint = cast?.canSit?.(position) ? 'E · ' + act : 'Find the brass place card';
+                instruction = (entry.seated === null ? hint + '   ·   ' : '') + 'Enter · Skip lesson';
+            }
+        }
+        this.ui.caption(entry && !entry.dismissed && entry.age < 5 ? cast?.lesson?.line(entry) ?? '' :
+            machines?.caption || '');
+        this.ui.renderObjective(instruction || cast?.notice || (!entry && machines?.directions(this.day?.lessonId, position)) || '');
         if (this.prefectTrial) {
             this.ui.renderPrefect(this.prefectTrial.status(now), true);
         }
@@ -620,7 +726,13 @@ class Game {
     animate() {
         requestAnimationFrame(() => this.animate());
         const now = performance.now();
-        const deltaTime = Math.min(now - this.lastMovementAt, MAX_MOVEMENT_FRAME_MS) / 1000;
+        // A driver stall can finish after render() returns. Discount only
+        // the unaccounted part while focused, never a real deadline or blur.
+        let elapsed = now - this.lastMovementAt;
+        if (this.day?.continuous && this.isPlaying() && elapsed > MAX_MOVEMENT_FRAME_MS) {
+            elapsed -= this.session.creditEngineStall(elapsed);
+        }
+        const deltaTime = Math.min(elapsed, MAX_MOVEMENT_FRAME_MS) / 1000;
         this.lastMovementAt = now;
         if (!this.isPlaying()) {
             if (this.pendingDayCheckpoint && this.world.passageState(this.blockedArea) === 'ready') {
@@ -650,10 +762,54 @@ class Game {
             x: this.player.position.x, y: this.player.position.y, z: this.player.position.z,
             grounded: this.player.isGrounded
         } : null;
-        this.player.update(deltaTime, this.world);
+        const entry = this.session.attendance;
+        if (entry) {
+            if (this.world.inhabitants?.lesson) {
+                entry.place = this.world.inhabitants.lesson.place;
+            }
+            this.session.advanceClass(deltaTime, entry.mark.count > 1 ? 2.5 : 5, this.day.current.endTime);
+            if (entry.dismissed) {
+                if (this.player.position.x < 0) {
+                    entry.home = (entry.home || 0) + deltaTime;
+                    if (entry.home >= 3) {
+                        this.session.dismiss();
+                        this.presentResult(now);
+                        return;
+                    }
+                }
+            } else if (entry.progress === 1) {
+                this.dismiss();
+                return;
+            }
+        }
+        if (!entry || entry.seated === null || entry.dismissed) {
+            this.player.update(deltaTime, this.world);
+        } else {
+            this.world.machines?.step(deltaTime, this.player);
+            const ease = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 1 :
+                Math.min(1, entry.seated * 1.9);
+            const settle = ease * ease * (3 - 2 * ease);
+            if (!entry.place.stand && entry.approach && this.player.isGrounded) {
+                // Align with the desk, retaining the player's own look direction.
+                const target = entry.approach.clone().lerp(entry.place, settle);
+                if (!this.world.isBlocked(target, this.config.playerRadius, this.config.playerHeight) &&
+                    this.world.getVerticalCollision(target, target.y, this.config.playerRadius, this.config.playerHeight) !== null) {
+                    this.player.position.copy(target);
+                }
+            }
+            this.player.seatDrop = entry.place.stand ? 0 : .46 * settle;
+            this.player.updateKeyboardLook(deltaTime);
+            this.player.updateCameraPosition();
+        }
         const elapsedMs = this.session.elapsedMs(now);
         this.audio?.walk(footfall, this.player, this.world, deltaTime, this.session.hasClock ? elapsedMs : now);
         this.world.inhabitants?.update(deltaTime, this.world.debugView, this.player, elapsedMs);
+        this.world.inhabitants?.teach?.(deltaTime, this.player, this.session, this.day, now);
+        this.world.machines?.render(this.player);
+        if (this.day?.continuous && !entry && !this.bellRang && !this.session.snapshot(now).remainingMs) {
+            this.audio?.cue('bell');
+            this.bellRang = true;
+        }
         self?.updateMotion(this.player, before, deltaTime);
         if (before && this.prefectTrial?.cross(before, this.player.position, this.session)) {
             this.syncPlayState(now);

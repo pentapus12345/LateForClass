@@ -161,6 +161,10 @@ class GameUI {
             this.passageState = passageState;
         }
         this.renderTiming(session);
+        this.renderRegister(day);
+        if (!running) {
+            this.caption('');
+        }
         this.renderResultTiming(phase, session.arrivalMarginMs, Boolean(day));
         if (day) {
             this.renderDayLessons(day.lessons);
@@ -186,7 +190,8 @@ class GameUI {
             this.startButton.textContent = 'Go to next class';
         } else if (day?.phase === 'complete') {
             this.screenTitle.textContent = 'Day Complete';
-            this.screenMessage.textContent = `${arrival}All lessons attended.`;
+            this.screenMessage.textContent = day.lessons.some(row => row.mark) ?
+                'Tomorrow — Normal Timetable. Select a lesson to repeat its journey.' : `${arrival}All lessons attended.`;
             this.startButton.textContent = 'Restart Day';
         } else if (phase === 'late') {
             this.screenTitle.textContent = 'You’re Late!';
@@ -229,6 +234,10 @@ class GameUI {
             return;
         }
         const seconds = Math.floor(Math.abs(marginMs) / 1000);
+        if (phase === 'arrived' && marginMs <= 0) {
+            this.resultTiming.textContent = 'Late attendance recorded.';
+            return;
+        }
         const duration = `${seconds} active ${seconds === 1 ? 'second' : 'seconds'}`;
         if (phase === 'arrived') {
             this.resultTiming.textContent = seconds ? `Arrived ${duration} before the bell.` :
@@ -248,13 +257,13 @@ class GameUI {
             const { schedule, roomNumber } = lesson;
             this.document.getElementById('announcement-class').textContent = schedule.className;
             this.document.getElementById('announcement-room').textContent = schedule.announcementRoom ?? schedule.destinationLabel ?? `Room ${roomNumber}`;
-            this.document.getElementById('announcement-bell').textContent = `Be seated before ${schedule.startTime}`;
+            this.document.getElementById('announcement-bell').textContent = `Arrive before ${schedule.startTime}`;
         }
     }
 
     renderDayLessons(lessons) {
         this.dayLessons.hidden = false;
-        const labels = { attended: 'Attended', active: 'Now', upcoming: 'Next' };
+        const labels = { earlier: 'Earlier', attended: 'Attended', active: 'Now', upcoming: 'Next' };
         this.dayLessons.replaceChildren(...lessons.map(({ schedule, roomNumber, status }) => {
             const item = this.document.createElement('li');
             item.className = status;
@@ -263,7 +272,39 @@ class GameUI {
         }));
     }
 
-    renderTiming({ schoolTime, remainingMs, phase }) {
+    caption(text) {
+        const label = this.document.getElementById('caption');
+        if (label && label.textContent !== text) {
+            label.hidden = !text;
+            label.textContent = text;
+        }
+    }
+
+    renderRegister(day) {
+        const panel = this.document.getElementById('register');
+        if (!panel) {
+            return;
+        }
+        panel.hidden = day?.phase !== 'complete' || !day.lessons.some(row => row.mark);
+        if (!panel.hidden) {
+            this.schedulePanel.hidden = true;
+            panel.replaceChildren(...day.lessons.flatMap(({ schedule, mark }, index) => {
+                if (!mark) {
+                    return [];
+                }
+                const row = this.document.createElement('a');
+                row.href = '?lesson=' + (index + 1);
+                const details = this.document.createElement('span');
+                const status = mark.margin <= 0 ? 'Late' : 'On time';
+                details.textContent = `${(mark.travel / 1000).toFixed(1)} s · ${status} · Retries ${mark.retries}`;
+                row.textContent = `${index + 1}. ${schedule.className}`;
+                row.append(details);
+                return [row];
+            }));
+        }
+    }
+
+    renderTiming({ schoolTime, remainingMs, phase, graceLeft, registered }) {
         this.renderSchoolTime(schoolTime);
         if (remainingMs == null) {
             return;
@@ -273,7 +314,8 @@ class GameUI {
             remainingMs <= 5000 ? 'critical' : remainingMs <= 10000 ? 'urgent' : 'normal';
         const seconds = Math.ceil(remainingMs / 1000);
         const clock = [Math.floor(seconds / 60), seconds % 60].map(value => String(value).padStart(2, '0')).join(':');
-        const label = phase === 'late' ? 'Bell rang' : `Bell in ${clock}`;
+        const label = registered ? 'Attendance recorded' : phase === 'late' ? 'Bell rang' :
+            remainingMs === 0 && graceLeft > 0 ? `LATE · ${Math.ceil(graceLeft / 1000)} s to enter` : `Bell in ${clock}`;
         if (this.dayRemaining.textContent !== label) {
             this.dayRemaining.textContent = label;
         }

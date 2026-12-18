@@ -105,6 +105,7 @@ class World {
             for (const object of level.objects) {
                 this.scene.add(object);
             }
+            this.machines?.activate(id, level);
             this.inhabitants?.activate(id, area.definition.inhabitants, this.debugView);
             if (level.definition.shortWay) {
                 this.shortWay = new ShortWay(level, this.scene, this.config, this.school.doorways, this);
@@ -112,6 +113,7 @@ class World {
                 this.schoolDoorways.apertures = null;
             }
         } catch (error) {
+            this.machines?.deactivate(id);
             this.inhabitants?.deactivate(id);
             for (const object of level.objects) {
                 this.scene.remove(object);
@@ -128,6 +130,7 @@ class World {
         if (!this.active.delete(id)) {
             return;
         }
+        this.machines?.deactivate(id);
         this.inhabitants?.deactivate(id);
         if (this.shortWay?.hall.level === area.level) {
             this.shortWay.dispose();
@@ -245,8 +248,18 @@ class World {
     }
 
     requiredAreasAt(position, movementReach) {
-        return [...this.areas].filter(([, area]) =>
-            area.required?.some(region => withinRegion(position, region, movementReach))).map(([id]) => id);
+        const areas = new Set([...this.areas].filter(([, area]) =>
+            area.required?.some(region => withinRegion(position, region, movementReach))).map(([id]) => id));
+        for (const pair of this.school.doorways ?? []) {
+            if (pair.enabled?.() !== false && !pair.preloading?.()) {
+                for (const [index, frame] of pair.entries()) {
+                    if (withinRegion(position, frame.view, movementReach)) {
+                        areas.add(pair[1 - index].areaId);
+                    }
+                }
+            }
+        }
+        return [...areas];
     }
 
     resetDoors(departure) {
@@ -381,6 +394,9 @@ class World {
                 }
             }
         }
+        if (position.x > 130 && this.machines) {
+            return position.z > 14 ? 'foundry' : 'laundry';
+        }
         return this.school.soundscapes?.find(({ areaId, bounds }) =>
             this.active.has(areaId) && withinRegion(position, bounds))?.name ?? 'corridors';
     }
@@ -424,13 +440,13 @@ class World {
 
     // Segment against the same wall and moving door boxes as Player.
     // Query on a sound onset, never for every frame of a moving source.
-    soundBlocked({ x, y, z }, source) {
+    soundBlocked({ x, y, z }, source, ignore) {
         const dx = source.x - x;
         const dz = source.z - z;
         const ear = y + 1.55;
         for (const level of this.active.values()) {
             for (const wall of level.solids) {
-                if (ear <= wall.minY || ear >= wall.maxY ||
+                if (ignore?.has(wall) || ear <= wall.minY || ear >= wall.maxY ||
                     Math.max(x, source.x) < wall.minX || Math.min(x, source.x) > wall.maxX ||
                     Math.max(z, source.z) < wall.minZ || Math.min(z, source.z) > wall.maxZ) {
                     continue;
@@ -499,6 +515,10 @@ class World {
             const door = level.getNearbyDoor(position);
             if (door) {
                 const { x, y, z } = door.definition;
+                if (this.machines && this.soundBlocked(position, door.definition,
+                    new Set(level.solids.slice(door.solidIndex, door.solidIndex + door.parts.length)))) {
+                    continue;
+                }
                 const distance = Math.hypot(position.x - x, position.y - y, position.z - z);
                 if (!nearest || distance < nearest.distance || (distance === nearest.distance && door.id < nearest.door.id)) {
                     nearest = { level, door, distance };

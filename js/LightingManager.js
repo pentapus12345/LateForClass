@@ -52,11 +52,17 @@ class LightingManager {
         await this.pendingFinish;
     }
 
-    register(id, { lights = [], fixtures = [], finish } = {}, level) {
+    register(id, { lights = [], fixtures = [], finish, replaces } = {}, level) {
         if (this.registrations.has(id)) {
             throw new Error(`Lighting already registered: ${String(id)}`);
         }
         const group = { lights: [], fixtures: [] };
+        if (replaces) {
+            group.suspended = this.lights.filter(light => replaces.includes(light.name));
+            for (const light of group.suspended) {
+                light.visible = false;
+            }
+        }
         this.registrations.set(id, group);
         const instances = this.lightInstances.get(id) ?? [];
         this.lightInstances.set(id, instances);
@@ -165,6 +171,9 @@ class LightingManager {
             return;
         }
         this.registrations.delete(id);
+        for (const light of group.suspended ?? []) {
+            light.visible = true;
+        }
         group.releaseMorning?.();
         group.releaseFinish?.();
         for (const light of group.lights) {

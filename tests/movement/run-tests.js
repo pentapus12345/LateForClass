@@ -346,7 +346,7 @@ test('the game and test pages load dependencies in order with exact filename cas
     const dependencies = ['assets/gameConfig.js', 'js/controls.js', 'js/Wall.js', 'js/EnvironmentObjectFactory.js',
         'js/ModelCache.js', 'js/LightingManager.js', 'js/SchoolDefinition.js', 'js/Level.js',
         'js/short-way/Threshold.js', 'js/short-way/ApertureRenderer.js', 'js/short-way/ShortWay.js', 'js/World.js', 'js/Player.js', 'js/SchoolClock.js', 'js/GameSession.js',
-        'js/SchoolDay.js'];
+        'js/LowerSchool.js', 'js/Machinery.js', 'js/SchoolDay.js'];
     assert.deepEqual(gameFiles, [...dependencies, 'js/GameUI.js', ...schoolLife, 'js/Game.js', 'js/main.js']);
     assert.equal(path.posix.join(path.posix.dirname(BROWSER_TEST_PAGE), browserTestScripts[0]), library);
     assert.equal(path.posix.join(path.posix.dirname(BROWSER_TEST_PAGE), browserTestScripts[1]), loader);
@@ -1122,7 +1122,7 @@ test('ordinary, shared, incomplete and old school links all offer the full day',
         const { elements, errors } = await loadGame({ ok: true, json: async () => ({ levels }) }, query);
         assert.deepEqual(errors, []);
         assert.equal(elements.get('screen-title').hidden, false, query);
-        assert.equal(elements.get('screen-title').textContent, 'School Day · Class 1 of 8', query);
+        assert.equal(elements.get('screen-title').textContent, 'School Day · Class 1 of 12', query);
         assert.equal(elements.get('announcement-class').textContent, 'Mathematics', query);
         assert.equal(elements.get('school-day-link').hidden, true);
         assert.equal(elements.get('start-button').textContent, 'Begin School Day', query);
@@ -1155,7 +1155,7 @@ test('First Court matches the level picker and launches without downloading othe
         });
     assert.deepEqual(errors, []);
     assert.equal(elements.get('start-button').disabled, false);
-    assert.equal(elements.get('day-lessons').children.length, 8);
+    assert.equal(elements.get('day-lessons').children.length, 12);
 });
 
 test('First Court starts timed by default and its development entry remains playable past the deadline', async () => {
@@ -1203,13 +1203,15 @@ test('Library Court Latin uses the shared school, exact deadline and normal retr
     assert.equal(explore.elements.get('schedule-panel').hidden, true);
 });
 
-test('the default school day keeps one world and restores lesson departures on retries', async () => {
+test('the archived eight-class clock fixture keeps one world and restores lesson departures on retries', async () => {
     let game;
     const { document, elements, frames, errors, renderers } =
         await loadGame({ ok: true, json: async () => ({ levels }) }, '?utm_source=share',
             new Map(), localModelResponse, page => {
                 page.observeGame = value => { game = value; };
                 vm.runInContext(`
+                    beyondTheBell = schedule => schedule; // Historical schedule, room layout and overlays.
+                    addLowerSchool = () => ({});
                     const init = Game.prototype.init;
                     Game.prototype.init = function () { observeGame(this); return init.call(this); };
                 `, page);
@@ -1351,7 +1353,7 @@ test('the default school day keeps one world and restores lesson departures on r
     assert.equal(elements.get('screen-title').textContent, 'English Composition attended');
     assert.equal(elements.get('announcement-class').textContent, 'Cartography');
     assert.equal(elements.get('announcement-room').textContent, 'U-102 · Cartography');
-    assert.equal(elements.get('announcement-bell').textContent, 'Be seated before 14:12');
+    assert.equal(elements.get('announcement-bell').textContent, 'Arrive before 14:12');
     assert.equal(game.session.snapshot(game.lastMovementAt).arrivedRoomId, 'GH-G-02');
     assert.deepEqual([...tally()], ['attended', 'attended', 'attended', 'upcoming', 'upcoming', 'upcoming', 'upcoming', 'upcoming']);
 
@@ -1420,7 +1422,7 @@ test('the default school day keeps one world and restores lesson departures on r
     assert.equal(elements.get('screen-title').textContent, 'Applied Maintenance attended');
     assert.equal(game.session.snapshot(game.lastMovementAt).arrivedRoomId, 'utility-closet');
     assert.equal(elements.get('announcement-room').textContent, 'G-301 · Bell Chamber');
-    assert.equal(elements.get('announcement-bell').textContent, 'Be seated before 17:20');
+    assert.equal(elements.get('announcement-bell').textContent, 'Arrive before 17:20');
     click(start);
     const checkBellDeparture = () => {
         sameWorld();

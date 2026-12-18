@@ -1,4 +1,4 @@
-import { dressArea, releaseFittings } from './Joinery.js?v=morning-1';
+import { dressArea, releaseFittings } from './Joinery.js?v=bell-1';
 
 // The school uses r128's linear framebuffer. Treat only the morning route,
 // before the output encoding and fog stages, including through a doorway.
@@ -139,6 +139,59 @@ vec3 morning(vec3 base) {
 }
 `;
 
+// Tile joints and skylight falloff are world-space, so the floor meets
+// walls and treads at the same scale, including through the aperture.
+const INDUSTRIAL = `
+varying vec3 schoolPosition;
+vec3 machineryLight(vec3 c) {
+    vec3 p = schoolPosition;
+    bool boiler = p.z > 14.01;
+    float wall = smoothstep(.0,.34,abs(p.y+3.6));
+    float hot = exp2(-.019 * pow(abs(p.z-41.),2.));
+    if (boiler) {
+        vec3 glow = vec3(1.,.37,.092)*hot*(.31+.56*exp2(-.036*pow(abs(p.y+15.),2.)));
+        float rivet = .045 * sin(1.5 * p.x + .25 * p.y);
+        return c * (vec3(.53,.51,.56) + glow + rivet) + glow * .031;
+    }
+    bool tile = p.z < -13. || (p.x > 167.8 && p.x < 178.2 && p.z > -12.2 && p.z < -2.8);
+    if (tile && p.y < .27) {
+        vec3 n=abs(cross(dFdx(p),dFdy(p)));
+        vec2 q=n.y>max(n.x,n.z) ? p.xz : vec2(n.x>n.z ? p.z : p.x,p.y+3.6);
+        q *= 3.6;
+        vec2 f=abs(fract(q)-.5);
+        float feather=clamp(length(fwidth(q)),.008,.42);
+        float joint = smoothstep(.462-feather*.5,.48+feather*.5,max(f.x,f.y));
+        float fleck = fract(sin(dot(floor(q),vec2(13.17,8.3)))*146.11);
+        vec3 blue = vec3(.096,.29,.39);
+        vec3 mortar = vec3(.48,.59,.59);
+        float stripe = 1.-step(.14,abs(p.y+2.33));
+        vec3 enamel = mix(vec3(.77,.88,.85),blue,stripe);
+        if (wall<.1) {
+            enamel = mix(blue * .86,vec3(.49,.61,.62),mod(floor(q.x)+floor(q.y),2.));
+        }
+        vec3 result = mix(enamel * (.87+.11*fleck),mortar,joint);
+        c = mix(c,result * (.65+min(.45,dot(c,vec3(.24)))),.82);
+    }
+    float daylight = .25+.32*cos(.84*p.x+.24*p.y)*cos(.52*p.z);
+    vec3 wash = mix(vec3(.78,.83,.88),vec3(.97,1.,1.08),daylight);
+    float low = smoothstep(-7.2,-3.33,p.y);
+    return (c*wash + vec3(.012,.026,.031))*mix(.51,1.,low);
+}
+`;
+
+function industrialFinish(source) {
+    const material = source.clone();
+    material.customProgramCacheKey = () => 'steam-and-glaze';
+    material.onBeforeCompile = shader => {
+        shader.vertexShader = 'varying vec3 schoolPosition;\n' + shader.vertexShader.replace(
+            '#include <project_vertex>',
+            '#include <project_vertex>\n schoolPosition = (modelMatrix * vec4(transformed,1.)).xyz;');
+        shader.fragmentShader = INDUSTRIAL + shader.fragmentShader.replace('#include <tonemapping_fragment>',
+            'gl_FragColor.rgb = machineryLight(gl_FragColor.rgb);\n#include <tonemapping_fragment>');
+    };
+    return material;
+}
+
 const DISTRICTS = ['gatehouse', 'west-cloister', 'east-range', 'library-gallery', 'north-teaching'];
 
 function finish(source, area) {
@@ -178,7 +231,8 @@ function finish(source, area) {
 export class Morning {
     apply(level) {
         const area = DISTRICTS.indexOf(level.areaId);
-        if (area < 0) {
+        const service = ['distribution', 'boiler-works'].includes(level.areaId);
+        if (area < 0 && !service) {
             return;
         }
         const saved = new Map();
@@ -187,7 +241,7 @@ export class Morning {
             root.traverse(node => {
                 const source = node.material;
                 if (
-                    !node.isMesh ||
+                    !node.isMesh || (service && node !== root) ||
                     !source.visible ||
                     source.transparent ||
                     source.isMeshBasicMaterial ||
@@ -197,7 +251,7 @@ export class Morning {
                     return;
                 }
                 if (!finishes.has(source)) {
-                    finishes.set(source, finish(source, area));
+                    finishes.set(source, service ? industrialFinish(source) : finish(source, area));
                 }
                 saved.set(node, source);
                 node.material = finishes.get(source);

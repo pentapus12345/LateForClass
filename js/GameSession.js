@@ -6,6 +6,7 @@ class GameSession {
 
     constructor({ schedule, clock, destinationRoomId }) {
         this.schedule = schedule;
+        this.attendance = null;
         this.destinationRoomId = schedule?.roomId ?? destinationRoomId ?? null;
         this.#schoolClock = clock ? new SchoolClock(clock, schedule?.startTime) : null;
     }
@@ -38,6 +39,7 @@ class GameSession {
         }
         this.#arrivedRoomId = null;
         this.#arrivalMarginMs = null;
+        this.attendance = null;
         this.#schoolClock?.reset();
     }
 
@@ -50,12 +52,13 @@ class GameSession {
             return true;
         }
         this.#phase = allowed ? 'running' : 'paused';
-        this.#schoolClock?.setRunning(allowed, now);
+        this.#schoolClock?.setRunning(allowed && !this.attendance, now);
         return this.checkDeadline(now);
     }
 
     checkDeadline(now) {
-        if (!this.isRunning || !this.#schoolClock?.hasReachedDeadline(now)) {
+        if (!this.isRunning || this.attendance || !this.#schoolClock ||
+            this.elapsedMs(now) < this.#schoolClock.durationMs + this.#schoolClock.graceMs) {
             return false;
         }
         this.#finish('late', null, now);
@@ -70,11 +73,39 @@ class GameSession {
         if (this.checkDeadline(now)) {
             return true;
         }
-        if (!this.isRunning || !canAttend || roomId === null || roomId !== this.destinationRoomId) {
+        if (this.attendance || !this.isRunning || !canAttend || roomId === null || roomId !== this.destinationRoomId) {
             return false;
         }
         this.#finish('arrived', roomId, now);
+        if (this.#schoolClock?.graceMs) {
+            this.attendance = {
+                roomId, margin: this.#arrivalMarginMs, travel: this.elapsedMs(now),
+                age: 0, seated: null, progress: 0
+            };
+            this.#phase = 'running';
+        }
         return true;
+    }
+
+    advanceClass(seconds, duration, endTime) {
+        const entry = this.attendance;
+        if (!entry || !this.isRunning) {
+            return;
+        }
+        entry.age += seconds;
+        if (entry.seated !== null) {
+            entry.seated += seconds;
+            entry.progress = Math.min(1, entry.seated / duration);
+            const clock = this.#schoolClock;
+            const from = clock.startMs + entry.travel * clock.timeScale;
+            entry.schoolMs = from + (SchoolClock.parseTime(endTime) - from) * entry.progress;
+        }
+    }
+
+    dismiss() {
+        if (this.attendance) {
+            this.#phase = 'arrived';
+        }
     }
 
     confirmLegacyArrival(now) {
@@ -98,7 +129,8 @@ class GameSession {
     }
 
     getSchoolTime(now) {
-        return this.#schoolClock?.formatTime(now) ?? null;
+        return this.attendance?.schoolMs ? SchoolClock.formatMs(this.attendance.schoolMs) :
+            this.#schoolClock?.formatTime(now) ?? null;
     }
 
     elapsedMs(now) {
@@ -107,6 +139,10 @@ class GameSession {
 
     snapshot(now) {
         return {
+            ...(this.#schoolClock?.graceMs ? {
+                graceLeft: this.#schoolClock.durationMs + this.#schoolClock.graceMs - this.elapsedMs(now),
+                registered: Boolean(this.attendance)
+            } : {}),
             phase: this.#phase,
             schedule: this.schedule,
             arrivedRoomId: this.#arrivedRoomId,

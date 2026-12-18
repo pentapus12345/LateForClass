@@ -25,6 +25,7 @@ class Player {
 
     resetPosition(start, lookAt, level) {
         this.clearInput();
+        this.seatDrop = 0;
         this.velocity.y = 0;
         this.position.set(start.x, start.y, start.z);
         const { playerRadius, playerHeight } = this.config;
@@ -50,7 +51,7 @@ class Player {
     updateCameraPosition() {
         this.camera.position.set(
             this.position.x,
-            this.position.y + this.config.cameraHeight,
+            this.position.y + this.config.cameraHeight - (this.seatDrop || 0),
             this.position.z
         );
     }
@@ -62,6 +63,10 @@ class Player {
     }
 
     clearInput() {
+        this.jumpBuffer = 0;
+        this.grace = 0;
+        this.deck = null;
+        this.launch = null;
         this.pressedActions.clear();
         this.velocity.x = 0;
         this.velocity.z = 0;
@@ -70,10 +75,14 @@ class Player {
     pressAction(action) {
         if (action !== 'jump') {
             this.pressedActions.add(action);
-        } else if (this.isGrounded) {
+        } else if (this.isGrounded || this.grace > 0) {
             const { gravity, jumpHeight } = this.config;
             this.velocity.y = Math.sqrt(2 * gravity * jumpHeight);
             this.isGrounded = false;
+            this.launch = this.deck;
+            this.grace = this.jumpBuffer = 0;
+        } else if (this.velocity.y < 0) {
+            this.jumpBuffer = .115;
         }
     }
 
@@ -117,6 +126,7 @@ class Player {
             return;
         }
 
+        this.transportX = this.transportZ = 0;
         const yawChange = this.updateKeyboardLook(deltaTime);
         const strafe = this.inputAxis('moveRight', 'moveLeft');
         const forward = this.inputAxis('moveForward', 'moveBack');
@@ -148,17 +158,31 @@ class Player {
         const movementTime = friction > 0 ? -Math.expm1(-friction * stepTime) / friction : stepTime;
 
         for (let step = 0; step < steps; step++) {
+            level.machines?.step(stepTime, this);
+            this.jumpBuffer = Math.max(0, this.jumpBuffer - stepTime);
+            this.grace = Math.max(0, this.grace - stepTime);
             if (hasMovementInput) {
                 this.velocity.x = desiredX;
                 this.velocity.z = desiredZ;
             }
-            const turn = this.moveHorizontally(this.velocity.x * movementTime, this.velocity.z * movementTime, level);
+            const turn = this.moveHorizontally(this.velocity.x * movementTime + (this.launch?.x || 0) * stepTime,
+                this.velocity.z * movementTime + (this.launch?.z || 0) * stepTime, level);
             if (hasMovementInput && turn) {
                 const cos = Math.cos(turn);
                 const sin = Math.sin(turn);
                 [desiredX, desiredZ] = [desiredX * cos + desiredZ * sin, desiredZ * cos - desiredX * sin];
             }
+            const grounded = this.isGrounded;
             this.moveVertically(stepTime, level);
+            if (this.isGrounded) {
+                this.grace = 0;
+                this.launch = null;
+                if (this.jumpBuffer > 0) {
+                    this.pressAction('jump');
+                }
+            } else if (grounded) {
+                this.grace = .09;
+            }
             this.velocity.x *= damping;
             this.velocity.z *= damping;
         }

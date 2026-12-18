@@ -23,16 +23,18 @@ const SCHOOL_ROOMS = {
     classroom: [4, 8, ['chalk', 'paper', 'chair']],
     hall: [4, 8, ['voices', 'cutlery', 'chair']],
     library: [10, 14, ['paper', 'whisper']],
-    tower: [4, 8, ['clock', 'creak', 'leaves']]
+    tower: [4, 8, ['clock', 'creak', 'leaves']],
+    laundry: [4, 7, ['cloth', 'creak', 'passing']],
+    foundry: [6, 8, ['creak', 'clock']]
 };
 const DISTANT_LEVELS = {
-    bird: .167, leaves: .069, voices: .145, close: .153, passing: .104,
+    cloth: .16, bird: .167, leaves: .069, voices: .145, close: .153, passing: .104,
     chalk: .132, chair: .118, paper: .081, whisper: .052, cutlery: .14, clock: .119, creak: .137
 };
 
 const BELL_MODES = [[164, .24, .73], [329, .38, .96], [394, .17, 1.4], [501, .16, 2.0],
     [668, .12, 3.4], [873, .09, 5.2], [1212, .06, 9], [1740, .04, 15]];
-const BELL_STRIKES = [0, 1.55];
+const BELL_STRIKES = [0];
 const SCHOOL_CUES = {
     roller: [98, 1.16],
     inspection: [176, .21],
@@ -167,6 +169,7 @@ class SchoolAudio {
             return;
         }
         const [time, level, cutoff] = {
+            laundry: [.056, .15, 3100], foundry: [.086, .18, 2300],
             hall: [.072, .205, 3200], cloister: [.046, .16, 3400], classroom: [.022, .074, 2450], tower: [.039, .155, 2600], library: [.023, .054, 1800]
         }[name] ?? [.027, .105, 2900];
         const filter = this.context.createBiquadFilter();
@@ -357,7 +360,7 @@ class SchoolAudio {
         }
         this.updateAmbient(player, world, elapsedMs);
         const { x, y, z } = player.position;
-        const distance = Math.hypot(x - before.x, z - before.z);
+        const distance = Math.hypot(x - before.x - (player.transportX || 0), z - before.z - (player.transportZ || 0));
         if (distance > player.config.moveSpeed * deltaTime + .04 || Math.abs(y - before.y) > 1) {
             // A threshold can change coordinates discontinuously.
             this.resetMotion();

@@ -11,22 +11,26 @@
 
 The [root game](http://localhost:8090/) opens the most complete playable school day. Every playable improvement belongs on that path immediately. Visual and listening review continues after integration. Preserve the Great Changeover, SHORT WAY and the latest inhabitants on the default day. See [AGENTS.md](AGENTS.md) for the standing convention.
 
-The manifest defines the original six lessons. The normal day appends the existing prefect trial and the records challenge. Both have been completed from the Gatehouse with ordinary browser controls. Previous milestones below are retained for historical context.
+The original six rooms, Conduct and Paper Trail supply the first eight checkpoints. The live day now continues through Distribution and Boiler Works. `beyondTheBell` in `js/SchoolDay.js` supplies the timetable, with physical room definitions in `js/LowerSchool.js`.
 
-### Current eight-class timetable
+### Current twelve-class timetable
 
-| Leg | Class | Destination | Bell | Time available from prior departure | State |
+| Leg | Class | Destination | Depart | Due | Real seconds |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Mathematics | Mathematics classroom, canonical `ER-G-01` | 09:00 | 45 s from 08:15 | Playable |
-| 2 | Latin | Latin, canonical `north-latin` | 10:15 | 30 s from 09:45 | Playable |
-| 3 | English Composition | Schoolroom, canonical `GH-G-02` | 11:45 | 45 s from 11:00 | Playable |
-| 4 | Cartography | Upper Schools, canonical `upper-cartography` | 14:12 | 102 s from 12:30 | Playable; allowance expanded by owner |
-| 5 | Applied Maintenance | **Great Hall Utility Closet**, canonical `utility-closet` | 15:19 | 34 s from 14:45 | Playable; SHORT WAY deliberately misleading |
-| 6 | Campanology | G-301 Bell Chamber, `bell-chamber` | 17:20 | 80 s from 16:00 | Playable |
-| 7 | Institutional Conduct | C-104 History Studies, `EC-F-02` | 19:10 | 85 s from 17:45 | Hall Pass, latch and prefect |
-| 8 | Records & Corrections (Paper Trail) | L-002 Catalogue Room, `catalogue-room` | 21:15 | 90 s from 19:45 | Correction Slip via L-001 |
+| 1 | Mathematics | S-001 | 08:15 | 08:35 | 60 |
+| 2 | Latin | H-002 | 09:00 | 09:15 | 45 |
+| 3 | English Composition | G-003 | 09:40 | 10:00 | 60 |
+| 4 | Cartography | U-102 | 10:25 | 11:05 | 120 |
+| 5 | Applied Maintenance | Great Hall Utility Closet | 11:30 | 11:50 | 60 |
+| 6 | Campanology | G-301 | 12:15 | 12:50 | 105 |
+| 7 | Institutional Conduct | C-104 | 13:15 | 13:50 | 105 |
+| 8 | Records & Corrections | L-002 via L-001 | 14:15 | 14:55 | 120 |
+| 9 | Personal Hygiene | B-101 | 15:20 | 15:32 | 36 |
+| 10 | Hydrodynamics | B-102 | 16:20 | 16:37 | 51 |
+| 11 | Textile Management | B-201 | 17:30 | 17:55 | 75 |
+| 12 | Thermodynamics | G-000 | 18:50 | 19:16 | 78 |
 
-Time runs at 60 school seconds per real second. Retry restores the current departure. The timetable and final attendance count cover all eight. The original six-class Changeover and seven-class Conduct experiments remain available for comparisons. See the [room map](docs/school-room-map.csv) for public labels.
+Travel runs at 20× with ten real seconds of grace. Arrival records the mark and releases deadline pressure. A watched or skipped class ends at the same fixed time. After tea at 20:15, leave through the arch for the Gatehouse register. Retry restores the current departure, documents and machine settings. The older Changeover and Conduct comparisons retain their own clocks.
 
 ## 1. Delivered foundation — historical milestones 1–25 and approved recovery gates
 
@@ -57,7 +61,7 @@ The Great Hall has its heraldry, portraits, joinery, table settings, gallery and
 
 ### P1. Focused unfamiliar-player playtests and route fairness
 
-**Status: proposed for the eight-class day.** Observe an unfamiliar player entering the day in timed mode, ideally without prompting. Record recognition of the new wing-letter numbering, where overloaded but accurate signs help or frustrate, whether they discover SHORT WAY by inference, and whether current five lessons are fairly repeatable. **This is not a request to nerf tight deadlines automatically.** Document failures that yield useful knowledge vs failures caused by illegibility, collision or ambiguous directions.
+**Status: proposed for the twelve-class day.** Observe an unfamiliar player entering the day in timed mode, ideally without prompting. Record recognition of the new wing-letter numbering, where overloaded but accurate signs help or frustrate, whether they discover SHORT WAY by inference, and whether twelve lessons are fairly repeatable. **This is not a request to nerf tight deadlines automatically.** Document failures that yield useful knowledge vs failures caused by illegibility, collision or ambiguous directions.
 
 ### N1. Bell Tower and subsequent lessons
 

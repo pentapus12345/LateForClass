@@ -1,7 +1,9 @@
+import { Lesson, TUTORS } from './Lesson.js?v=bell-1';
+import { Workshop } from './Workshop.js?v=bell-1';
 import { serviceDoor } from './ServiceDoor.js?v=morning-1';
 import { Walker } from './Cast.js?v=morning-1';
 import { Changeover } from './Changeover.js?v=morning-1';
-import { Morning } from './Morning.js?v=morning-1';
+import { Morning } from './Morning.js?v=bell-1';
 
 export class FirstTwoBells extends Changeover {
     constructor(scene, world, audio) {
@@ -9,12 +11,94 @@ export class FirstTwoBells extends Changeover {
         this.morning = new Morning();
     }
 
+    activate(id, definitions, debugView) {
+        super.activate(id, definitions, debugView);
+        if (this.world.machines) {
+            this.workshop ??= new Workshop(this);
+            this.workshop.activate(id);
+        }
+    }
+
+    deactivate(id) {
+        if (this.lesson?.area === id) {
+            this.clearClass();
+        }
+        this.workshop?.deactivate(id);
+        super.deactivate(id);
+    }
+
+    clearClass() {
+        this.lesson?.dispose();
+        this.lesson = null;
+    }
+
+    reset(debugView, lesson) {
+        this.clearClass();
+        this.satchelSeated = false;
+        if (this.world.machines && TUTORS[lesson]) {
+            this.loadFigure(TUTORS[lesson]).catch(error => console.error('Tutor unavailable', error));
+        }
+        super.reset(debugView, lesson);
+    }
+
+    canSit(p) {
+        const seat = this.lesson?.place;
+        return seat && !this.world.shortWay?.localLevel && Math.hypot(p.x - seat.x, p.z - seat.z, p.y - seat.y) < 1.25 &&
+            this.world.getEnteredRoomId(p) === this.lesson.roomId && !this.world.soundBlocked(p, seat);
+    }
+
+    teach(dt, player, session, day, now) {
+        if (!day?.continuous) {
+            return;
+        }
+        const [hours, minutes] = session.getSchoolTime(now).split(':').map(Number);
+        this.workshop.minutes = hours * 60 + minutes;
+        const afternoon = THREE.MathUtils.clamp((this.workshop.minutes - 590) / 480, 0, 1);
+        const light = this.daylight ??= this.world.lighting.lights.find(node => node.isHemisphereLight);
+        if (light) {
+            light.color.setRGB(1, .96 - .14 * afternoon, .94 - .26 * afternoon);
+            light.intensity = .74 - .15 * afternoon;
+        }
+        if (day.lessonId === 'latin' && !this.satchelSeated && this.trace.includes('satchel:cross')) {
+            const index = this.walkers.findIndex(p => p.route.ordinal === 1 && p.wait === Infinity);
+            if (index >= 0) {
+                const [pupil] = this.walkers.splice(index, 1);
+                this.scene.remove(pupil.root);
+                pupil.dispose();
+                this.satchelSeated = true;
+            }
+        }
+        const roomId = session.destinationRoomId;
+        const area = this.world.rooms.get(roomId);
+        const level = this.world.active.get(area);
+        if (!level) {
+            return;
+        }
+        const bounds = level.rooms.find(room => room.id === roomId).bounds;
+        const p = player.position;
+        const close = !this.world.shortWay?.localLevel && bounds.overlapsFootprint(p, 14) &&
+            p.y > bounds.minY - 5 && p.y < bounds.maxY + 2;
+        if (close && !this.lesson && this.library.has(TUTORS[day.lessonId])) {
+            this.lesson = new Lesson(this, day.lessonId);
+            Object.assign(this.lesson, { area, roomId });
+        }
+        if (this.lesson) {
+            this.lesson.root.visible = close && !this.world.debugView;
+            if (close) {
+                this.lesson.update(dt, player, session, now);
+            }
+        }
+    }
+
     createFrame(frame) {
         return serviceDoor(frame);
     }
 
     cue(which, player) {
-        if (which === 'latch') {
+        if (which === 'prefect' && this.world.machines) {
+            this.trace.push(which);
+            this.audio?.play('voices', { gain: .18, pan: .42, cutoff: 1940 });
+        } else if (which === 'latch') {
             this.trace.push(which);
             const dx = this.pair[0].x - player.position.x;
             const dz = this.pair[0].z - player.position.z;
@@ -45,10 +129,13 @@ export class FirstTwoBells extends Changeover {
             areaId: 'east-range',
             bounds: [9.8, 41.7, 32.1, 37.9, -0.15, 2.5]
         });
-        await this.loadFigure('marsh');
+        await Promise.all(['marsh', 'warden', 'euclid'].map(name => this.loadFigure(name)));
     }
 
     async loadFigure(name) {
+        if (this.library.has(name)) {
+            return;
+        }
         const url = new URL(`../assets/models/runtime/cast/${name}.glb?v=morning-1`, import.meta.url);
         const template = await this.world.cache.load(url.href);
         if (!this.library.has(name)) {
@@ -61,7 +148,7 @@ export class FirstTwoBells extends Changeover {
     }
 
     prepareArea(id) {
-        if (id === 'east-range') {
+        if (['east-range', 'distribution', 'boiler-works'].includes(id)) {
             return Promise.all(['rowan', 'finch', 'ellis', 'perry', 'warden'].map(name => this.loadFigure(name)));
         }
         if (id === 'library-gallery') {
@@ -101,6 +188,10 @@ export class FirstTwoBells extends Changeover {
         ];
         routes[1].crossingIndex = 4;
         routes[7].delay = 4.8;
+        if (this.satchelSeated) {
+            // On re-entry the stored walking file no longer contains Perry.
+            routes.splice(1, 1);
+        }
         return routes;
     }
 

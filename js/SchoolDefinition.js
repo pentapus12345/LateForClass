@@ -73,6 +73,15 @@ function schoolFromManifest(manifest) {
     }
     const reachable = new Set([initialAreaId]);
     for (const id of reachable) {
+        for (const pair of manifest.doorways ?? []) {
+            if (Array.isArray(pair) && pair.some(end => end?.areaId === id)) {
+                for (const end of pair) {
+                    if (byId.has(end?.areaId)) {
+                        reachable.add(end.areaId);
+                    }
+                }
+            }
+        }
         for (const neighbor of byId.get(id).neighbors) {
             reachable.add(neighbor);
         }

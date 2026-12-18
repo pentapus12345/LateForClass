@@ -80,6 +80,8 @@ function moveThroughThreshold(link, player, axis, distance, collision) {
         mouth.onCross?.();
         start.copy(arrival);
         player.velocity.copy(mouth.mapDirection(player.velocity));
+        player.grace = player.jumpBuffer = 0;
+        player.deck = player.launch = null;
         player.turnCamera(mouth.yaw, 0);
         const remainder = mouth.mapDirection(end.sub(hit.point));
         // One physics substep cannot span the distance between two mouths.

@@ -75,7 +75,7 @@ The streaming cases exercise the shipped approach and retention regions over ten
 
 ## School day replay
 
-Start `python3 scripts/serve.py 8090` at the repository root. Use Node 22+ with desktop Chrome installed. Set `CHROME` to the browser executable outside the standard macOS location. Each invocation uses a fresh temporary Chrome profile, 1920 × 1080 rendering and muted output. The runner finds the game through the DevTools protocol, reads positions and observed attendance, and sends browser mouse and key events. It never advances a lesson or sets a pose or time. Check the six `ATTENDED` lines and the final complete state. Screenshots taken from positioned inspection cameras are separate visual fixtures.
+Start `python3 scripts/serve.py 8090` at the repository root. Use Node 22+ with desktop Chrome installed. Set `CHROME` to the browser executable outside the standard macOS location. Each invocation uses a fresh temporary Chrome profile, 1920 × 1080 rendering and muted output. The runner finds the game through the DevTools protocol, reads positions and observed attendance, and sends browser mouse and key events. It never advances a lesson or sets a pose or time. Check the twelve `ATTENDED` lines, twelve `SEAT` prompts and the `REGISTER` line. Screenshots taken from positioned inspection cameras are separate visual fixtures.
 
 ```sh
 node tests/replay/school-day.mjs day
@@ -86,7 +86,27 @@ node tests/replay/school-day.mjs profile
 node --test tests/movement/*.test.mjs
 ```
 
-The default URL is the root. `day` returns through the service opening, then completes all eight lessons. Use `RETRIES=1` to miss the final two deadlines and verify both retried departures. Use `Q='?mode=day&experiment=changeover' node tests/replay/school-day.mjs control` for the original six via Library Court. `library`, `fast`, `curious` and `hesitant` stop at Latin. Set `BASE` for a different local server and `Q` for an explicit query string. For example, use `Q='?mode=practice&experiment=first-two-bells' node tests/replay/school-day.mjs fast` to test the immediate exit. Replace `fast` with `counterflow` to hold the Mathematics doorway, back through the pupils and turn around for Latin. In `profile`, the first of four traversals uses an empty profile. Three further navigations reuse the browser cache. Set `RUNS=1 COLD=1` for a separate cache-disabled pass. The profiler measures browser calls and frame intervals. GPU execution can outlast the JavaScript calls being measured.
+The default URL is the root. `day` returns through the service opening, then completes all twelve lessons. Use `RETRIES=1` to miss the Conduct and Records deadlines and verify both retried departures. Use `Q='?mode=day&experiment=changeover' node tests/replay/school-day.mjs control` for the original six via Library Court. `library`, `fast`, `curious` and `hesitant` stop at Latin. Set `BASE` for a different local server and `Q` for an explicit query string. For example, use `Q='?mode=practice&experiment=first-two-bells' node tests/replay/school-day.mjs fast` to test the immediate exit. Replace `fast` with `counterflow` to hold the Mathematics doorway, back through the pupils and turn around for Latin. In `profile`, the first of four traversals uses an empty profile. Three further navigations reuse the browser cache. Set `RUNS=1 COLD=1` for a separate cache-disabled pass. The profiler measures browser calls and frame intervals. GPU execution can outlast the JavaScript calls being measured.
+
+The lower school and interruption checks use the same runtime. Set `STILLS` to an existing directory to save arrival, machinery and register views. The full `day` proof needs no query. The lower entries begin at genuine departure checkpoints and only award marks for lessons actually played.
+
+```sh
+node --test tests/movement/beyond.test.mjs
+node tests/replay/school-day.mjs attendance
+node tests/replay/school-day.mjs late
+node tests/replay/school-day.mjs shortcut
+Q='?lesson=9' REPLAY_LEG=1 node tests/replay/school-day.mjs stairs
+Q='?lesson=9' DETOURS=1 node tests/replay/school-day.mjs stairs
+Q='?lesson=11' node tests/replay/school-day.mjs recover
+Q='?lesson=12' node tests/replay/school-day.mjs recall
+Q='?mode=explore' node tests/replay/school-day.mjs explore
+SKIP=1 MEASURE=1 node tests/replay/school-day.mjs day
+RUNS=2 node tests/replay/school-day.mjs profile
+```
+
+`attendance` waits until just before the bell, backs out and returns, pauses seated, changes browser focus, retries Latin and restarts. `late` waits into grace, then expires Latin. `shortcut` takes the atlas opening both ways. `stairs` uses washdown, the brake and the service stair. `DETOURS` adds a wrong turn at each new lesson. `recover` intentionally misses the moving transfer and takes the piston. `recall` retries after a call, pauses in the moving lift and rides in both directions. `explore` returns via the second crossing. `SKIP` sends Enter after registration. `MEASURE` enables separate instrumentation. Profile rows are median, 95th percentile and maximum for frame intervals in ms, calls, triangles, geometries and textures. `visits` records changes to the active area set.
+
+The day replay looks up at the parcel chute after calling the carrier. This is mouse input from the driver. Players choose where to look. The register check compares every replay link against the journeys taken. With `REPLAY_LEG=1` the driver also clicks the first earned row and starts the journey again with an empty register. Leave this option off for the full film.
 
 Recording uses the live browser compositor and a parallel Web Audio stream from the game's master gain. Keep the game itself audible in the temporary profile. Chrome's muted output protects the development environment. Use a fresh directory for each recording and retain the original Opus file.
 

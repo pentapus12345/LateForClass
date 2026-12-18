@@ -26,6 +26,8 @@
     <script src="../../js/Player.js?v=20261204-short-way"></script>
     <script src="../../js/SchoolClock.js?v=20261209-corrections"></script>
     <script src="../../js/GameSession.js?v=school-life"></script>
+    <script src="../../js/LowerSchool.js?v=bell-1"></script>
+    <script src="../../js/Machinery.js?v=bell-1"></script>
     <script src="../../js/SchoolDay.js?v=20261209-corrections"></script>
     <script src="../../js/SchoolAudio.js"></script>
     <script src="../../js/SchoolInhabitants.js"></script>
@@ -53,13 +55,13 @@
                     if (game?.querySelector('#start-button')?.disabled === false &&
                         game.querySelector('#lesson-announcement')?.hidden === false &&
                         game.querySelector('#announcement-class')?.textContent === 'Mathematics' &&
-                        game.querySelector('#day-lessons')?.children.length === 8 &&
-                        game.querySelector('#day-lessons')?.lastElementChild?.textContent.includes('L-002 · Catalogue Room')) {
+                        game.querySelector('#day-lessons')?.children.length === 12 &&
+                        game.querySelector('#day-lessons')?.lastElementChild?.textContent.includes('G-000 · Thermodynamics')) {
                         return;
                     }
                     await new Promise(resolve => setTimeout(resolve, 50));
                 }
-                throw new Error('The normal game page did not show Mathematics and the eight-class timetable');
+                throw new Error('The normal game page did not show Mathematics and the twelve-class timetable');
             } finally {
                 page.remove();
             }
@@ -86,7 +88,7 @@
                 }, levels, cache.modelsFor(levels[2]));
                 cache.dispose();
                 const cases = [];
-                cases.push({ name: 'The eight-class day opens through the normal game page', run: verifySchoolDayBootstrap });
+                cases.push({ name: 'The twelve-class day opens through the normal game page', run: verifySchoolDayBootstrap });
                 registerWorldTests((name, run) => cases.push({ name, run }), levels, '../../assets/levels.json');
                 const schoolUrl = new URL(levels.find(level => level.id === 4).schoolFile, response.url);
                 const schoolResponse = await fetch(schoolUrl);

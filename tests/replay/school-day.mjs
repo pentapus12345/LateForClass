@@ -22,7 +22,7 @@ assert.ok(
         'library',
         'perimeter',
         'listen',
-        'profile'
+        'lower', 'attendance', 'explore', 'recall', 'late', 'stairs', 'recover', 'shortcut', 'profile'
     ].includes(mode)
 );
 if (frameDirectory) {
@@ -107,6 +107,7 @@ async function ev(expression) {
 }
 let meter;
 function profileFrames() {
+    const visits = [];
     const last = [],
         costs = {},
         spikes = [];
@@ -189,6 +190,10 @@ function profileFrames() {
         if (prev && g.session.phase === 'running') {
             const { calls, triangles } = info.render,
                 { geometries, textures } = info.memory;
+            const areas = Array.from(g.world.active.keys()).sort().join(' ');
+            if (areas !== visits.at(-1)?.areas) {
+                visits.push({ t, areas, geometries, textures, lesson: g.day?.lessonId });
+            }
             last.push([
                 t - prev,
                 calls,
@@ -211,6 +216,7 @@ function profileFrames() {
         const sorted = last.toSorted((a, b) => a[0] - b[0]);
         return {
             frames: last.length,
+            visits,
             metrics: [0, 1, 2, 3, 4].map(i => {
                 const a = last.map(row => row[i]).sort((x, y) => x - y);
                 return [a[Math.floor(a.length / 2)], a[Math.floor(a.length * 0.95)], a.at(-1)];
@@ -240,7 +246,7 @@ async function observe(expression) {
 }
 const state = () =>
     observe(
-        '({x:p.position.x,y:p.position.y,z:p.position.z,yaw:p.yaw,phase:g.session.phase,block:g.blockedArea,status:g.passageState,locked:!!document.pointerLockElement,remaining:g.session.snapshot(performance.now()).remainingMs,local:w.shortWay?.localLevel!=null})'
+        '({mark:g.session.attendance?.roomId,lesson:g.day?.lessonId,pitch:p.pitch,x:p.position.x,y:p.position.y,z:p.position.z,yaw:p.yaw,phase:g.session.phase,block:g.blockedArea,status:g.passageState,locked:!!document.pointerLockElement,remaining:g.session.snapshot(performance.now()).remainingMs,local:w.shortWay?.localLevel!=null})'
     );
 async function wait(test, ms = 5500) {
     const end = Date.now() + ms;
@@ -252,6 +258,7 @@ async function wait(test, ms = 5500) {
     } while (Date.now() < end);
     throw Error('Timeout ' + test + ' ' + (game ? JSON.stringify(await state()) : ''));
 }
+let inClass = false;
 const keys = new Set();
 async function set(code, down) {
     if (keys.has(code) === down) {
@@ -312,9 +319,11 @@ async function start(resume = false) {
     mouseY = Math.round(y);
     await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: mouseX, y: Math.round(y) });
 }
-async function nav() {
-    const url = base + query;
-    await send('Page.navigate', { url });
+async function nav(followedLink) {
+    const url = followedLink ?? base + query;
+    if (!followedLink) {
+        await send('Page.navigate', { url });
+    }
     await wait(
         () =>
             ev(
@@ -348,11 +357,11 @@ const transfer = () =>
         "['navigation','resource'].flatMap(k=>performance.getEntriesByType(k)).reduce((s,r)=>[s[0]+r.transferSize,s[1]+r.encodedBodySize,s[2]+r.decodedBodySize],[0,0,0])"
     );
 async function drive(x, z, tol = 0.12, look = false) {
-    const end = Date.now() + 10200;
+    const end = Date.now() + 13500;
     try {
         while (Date.now() < end) {
             const s = await state();
-            if (s.phase === 'arrived') {
+            if (s.phase === 'arrived' || (s.mark && !inClass)) {
                 return;
             }
             if (s.phase === 'paused' && s.status !== 'failed') {
@@ -406,7 +415,7 @@ async function cross(north) {
     console.log('Cross', await state());
 }
 async function result(next = true) {
-    await wait(async () => (await state()).phase === 'arrived');
+    await wait(async () => (await state()).mark || (await state()).phase === 'arrived');
     if (mode === 'day') {
         const bank = await observe('[g.audio.foley?.duration, ...g.audio.lastTake.keys()]');
         assert.ok(bank[0] > 21 && bank.length >= 2, 'Recorded footsteps did not load');
@@ -420,11 +429,50 @@ async function result(next = true) {
         Date.now() / 1000,
         await transfer()
     );
-    await sleep(920);
-    if (next) {
-        await start();
+    const s = await state();
+    if (!s.mark) {
+        await sleep(920);
+        if (next) {
+            await start();
+        }
+        return;
+    }
+    const lesson = s.lesson;
+    await shot(lesson + '-entry');
+    await sleep(900);
+    if (!next && lesson !== 'thermodynamics') {
+        return;
+    }
+    if (process.env.SKIP || ['profile', 'fast', 'library'].includes(mode)) {
+        await tap('Enter');
+    } else {
+        inClass = true;
+        const [seat, teacher] = await observe('[g.session.attendance.place,h.lesson.teacher.root.position]');
+        await drive(seat.x, seat.z, .38);
+        await face(teacher.x, teacher.z);
+        await sleep(320);
+        console.log('SEAT', lesson, await ev("document.querySelector('#objective').textContent"));
+        await tap('KeyE');
+        await wait(() => observe('g.session.attendance?.seated != null'));
+        await sleep(2200);
+        await shot(lesson + '-place');
+        inClass = false;
+    }
+    if (lesson === 'thermodynamics') {
+        await wait(() => observe('!!g.session.attendance?.dismissed'));
+        return;
+    }
+    await wait(async () => (await state()).lesson !== lesson && (await state()).phase === 'running', 9000);
+    console.log('Departure', await state());
+    await shot(lesson + '-exit');
+}
+async function shot(name) {
+    if (process.env.STILLS) {
+        const image = await send('Page.captureScreenshot', { format: 'jpeg', quality: 92 });
+        await writeFile(process.env.STILLS + '/' + name + '.jpg', Buffer.from(image.data, 'base64'));
     }
 }
+
 async function record() {
     // A static title page need not produce a compositor frame. Include
     // the real title at its wall-clock timestamp before the click.
@@ -533,7 +581,7 @@ async function instruction(message) {
 async function checkRetry(attended, clock) {
     const completed = () => ev("document.querySelectorAll('#day-lessons .attended').length");
     assert.equal(await completed(), attended);
-    await wait(async () => (await state()).phase === 'late', 96000);
+    await wait(async () => (await state()).phase === 'late', 155000);
     console.log('Timed out', await state(), await ev("document.querySelector('#start-button').innerText"));
     assert.equal(await completed(), attended);
     await sleep(900);
@@ -665,7 +713,7 @@ async function run() {
     await nav();
     // Profile mode measures render and upload calls in the browser without
     // altering time, movement, the timetable or the rendered output.
-    if (mode === 'profile') {
+    if (mode === 'profile' || process.env.MEASURE) {
         const r = await send('Runtime.callFunctionOn', {
             objectId: game,
             functionDeclaration: 'function(){const g=this,p=g.player;return (' + profileFrames.toString() + ')();}'
@@ -680,6 +728,50 @@ async function run() {
     await start();
     if (frameDirectory) {
         await audio();
+    }
+    if (mode === 'explore') {
+        assert.equal(await observe('g.day'), null);
+        await path(...cloister, [48, 35.2], [48, 54.5], [47.55, 54.5], 'KeyE', [44, 54.5]);
+        await face(40, 54.5);
+        await passPlane(s => s.x > 140.4);
+        await path([141.8, -7], [155.2, -7], [163.1, -17.06]);
+        await use('bridge');
+        await machineWait(s => s.bridge === 1);
+        await path([164, -17.4], [164, -29], [159.7, -29]);
+        await use('Reset');
+        await path([161.7, -29]);
+        await use('washdown');
+        await path([163.1, -29]);
+        await use('washdown');
+        await machineWait(s => s.bypass === 1);
+        await path([157.4, -29], [157.4, -17], [155.2, -7], [141.8, -7], [141.8, 0]);
+        await face(136, 0);
+        await passPlane(s => s.x < 60);
+        console.log('Explore return', await state());
+        return;
+    }
+    if (mode === 'attendance') {
+        return checkAttendance();
+    }
+    if (mode === 'shortcut') {
+        await path(...cloister, [48, 35.2], [48, 38.57]);
+        await face(51, 39.2);
+        await shot('shelf');
+        await use('Release atlas');
+        await sleep(1300);
+        await path([48, 40.2]);
+        await face(51, 40.2);
+        await shot('open');
+        await passPlane(s => s.x > 60);
+        await path([65, 98.1]);
+        await shot('gallery');
+        await face(69, 98.1);
+        await passPlane(s => s.x < 50);
+        console.log('Reciprocal release', await state());
+        return;
+    }
+    if (query.includes('lesson=') || mode === 'lower') {
+        return lower();
     }
     if (mode === 'perimeter') {
         return perimeter();
@@ -699,10 +791,37 @@ async function run() {
     }
     if (mode === 'day') {
         assert.equal(await observe('!!g.drawSelf && !!h.eventId'), true);
-        assert.equal(await observe('g.day.snapshot(g.session.phase).lessons.length'), 8);
+        assert.equal(await observe('g.day.snapshot(g.session.phase).lessons.length'), 12);
     }
     if (!query.includes('practice')) {
-        await path(...cloister, [26, 36.9], 'KeyE', [26, 40]);
+        await shot('gate');
+        if (mode === 'day' || mode === 'late') {
+            await path([-11.6, -5.27]);
+            await face(-11.6, 1);
+            await shot('hurdle');
+            await tap('Space');
+            await path([-11.6, -.84], [-8.5, 2], ...cloister.slice(1));
+        } else {
+            await path(...cloister);
+        }
+        if (mode === 'late') {
+            const remaining = (await state()).remaining;
+            await sleep(remaining + 260);
+            await shot('grace');
+        }
+        await path([26, 36.9], 'KeyE');
+        await sleep(440);
+        await shot('math-door');
+        await path([26, 40]);
+        if (mode === 'late') {
+            assert.ok(await observe('g.session.attendance.margin < 0'));
+            await shot('sheepish');
+            await sleep(1750);
+            await tap('Enter');
+            await wait(async () => (await state()).lesson === 'latin');
+            await checkRetry(1, '09:00');
+            return;
+        }
         await result();
     }
     if (mode === 'library' || mode === 'profile' || mode === 'control') {
@@ -758,6 +877,7 @@ async function run() {
     await wait(async () => (await state()).x > 70);
     await stop();
     console.log('Balcony', await state());
+    await shot('hall');
     await path([74.55, 39.85], [74.55, 42.85], [74.25, 42.85]);
     await face(71, 42.85);
     await path('Space', [71, 42.85]);
@@ -797,7 +917,7 @@ async function run() {
         if (process.env.RETRIES) {
             await tap('KeyE');
             assert.ok(await observe('g.prefectTrial.hasPass'));
-            await checkRetry(6, '17:45');
+            await checkRetry(6, '13:15');
             assert.ok(await observe('!g.prefectTrial.hasPass'));
         }
         await conduct();
@@ -805,15 +925,14 @@ async function run() {
         if (process.env.RETRIES) {
             await path([29.08, 16.97], 'KeyE');
             assert.equal(await observe('g.paperTrail.completedSteps'), 1);
-            await checkRetry(7, '19:45');
+            await checkRetry(7, '14:15');
         }
         await paperwork();
+        await result();
+        return lower();
     }
     await result(false);
-    if (mode === 'day') {
-        assert.equal(await ev("document.querySelectorAll('#day-lessons .attended').length"), 8);
-        assert.equal(await ev("document.querySelector('#screen-title').innerText"), 'Day Complete');
-    }
+
     assert.equal(await observe('g.day.snapshot(g.session.phase).phase'), 'complete');
 }
 try {
@@ -837,7 +956,19 @@ try {
         if (i === 1) {
             await send('Network.setCacheDisabled', { cacheDisabled: false });
         }
+        if (i === 1) {
+            await send('Page.navigate', { url: base });
+            await wait(() => ev("document.readyState === 'complete' && !!document.querySelector('#start-button')"));
+            await ev("localStorage.setItem('level','1');localStorage.setItem('lateForClass.controls',JSON.stringify({soundVolume:.41,level:1,keyboardLayout:'standard'}))");
+        }
         await run();
+        if (mode === 'profile') {
+            assert.equal(await observe('g.day.snapshot(g.session.phase).lessons.length'), 12);
+            if (i >= 1) {
+                assert.ok(await observe('Math.abs(g.controlSettings.soundVolume - .41) < .051'));
+                console.log('Returning profile retained volume', await observe('g.controlSettings.soundVolume'));
+            }
+        }
         if (meter) {
             console.log(
                 'PROFILE',
@@ -855,6 +986,13 @@ try {
             await sleep(270);
         }
     }
+} catch (error) {
+    if (game) {
+        await shot('error');
+        console.log('Contacts', await observe("Array.from(w.active.values()).flatMap(l=>l.solids.filter(s=>s.checkCollision(p.position,.34,1.79)).map(s=>s.id))"));
+        console.log('ERROR', await state(), await ev("document.querySelector('#objective').textContent"));
+    }
+    throw error;
 } finally {
     try {
         if (recorder) {
@@ -865,4 +1003,325 @@ try {
         await exit;
         await rm(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
     }
+}
+
+async function use(name) {
+    const prompt = await ev("document.querySelector('#objective').textContent");
+    console.log('USE', name, prompt, Date.now() / 1000);
+    assert.ok(prompt.includes(name), prompt + ' expected ' + name);
+    await sleep(320);
+    await tap('KeyE');
+}
+
+async function passPlane(check) {
+    await set('KeyW', true);
+    try {
+        await wait(async () => check(await state()), 6000);
+    } finally {
+        await stop();
+    }
+}
+
+async function machineWait(test, ms = 10000) {
+    const t = Date.now();
+    await wait(() => observe('(' + test + ')(w.machines.state)'), ms);
+    console.log('WAIT', test.toString(), (Date.now() - t) / 1000, (await state()).lesson);
+}
+
+async function lower() {
+    const alt = mode === 'stairs';
+    const wrong = Boolean(process.env.DETOURS);
+    const recover = mode === 'recover';
+    if ((await state()).lesson === 'hygiene') {
+        await shot('distribution');
+        await face(40, 54.5);
+        await passPlane(s => s.x > 140.4);
+        await shot('linen');
+        if (wrong) {
+            await path([142.6, -1.2], [141.8, -7], [151, -7], [141.8, -7]);
+        }
+        if (alt) {
+            await path([141.8, -7], [155.2, -7]);
+        } else {
+            await path([141.72, 0]);
+            await face(150, 0);
+            await tap('Space');
+            await path([150, 0], [158, -7]);
+        }
+        await path([166.79, -7]);
+        await use('door');
+        await path([170, -7]);
+        await result();
+    }
+    if ((await state()).lesson === 'hydrodynamics') {
+        await path([165, -7], [163, -15.9]);
+        await face(163, -32);
+        await shot('pressure');
+        if (wrong) {
+            await path([172, -15.5], [163.1, -17.08]);
+            await use('bridge');
+            await path([159.7, -17.14]);
+            await use('Reset');
+        }
+        if (alt || recover) {
+            await path([161.7, -17.05]);
+            await use('washdown');
+        }
+        await path([163.1, -17.08]);
+        await use(alt || recover ? 'washdown' : 'bridge');
+        await sleep(800);
+        await shot('bridge');
+        const x = alt || recover ? 157.4 : 164;
+        await path([x, -17.4]);
+        await machineWait(alt || recover ? s => s.bypass === 1 : s => s.bridge === 1);
+        await path([x, -29.4], [157.19, -31]);
+        await use('door');
+        await path([154, -31]);
+        await result();
+    }
+    if ((await state()).lesson === 'textiles') {
+        await path([158, -31], [158, -35], [158, -36.03], [143, -36.03], [143, -15], [143, -.4], [149, -.4]);
+        await face(149, 5);
+        await shot('loading');
+        await path([149, .95]);
+        const watchPost = mode === 'day' && !process.env.SKIP;
+        if (watchPost) {
+            await face(154, 2.29);
+        }
+        await use('Call loading');
+        if (watchPost) {
+            await sleep(385);
+            await shot('parcel-feed');
+            await face(155, -.68);
+            mouseY -= 170;
+            await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: mouseX, y: mouseY });
+            await sleep(1080);
+            await shot('parcel-outlet');
+            await sleep(360);
+            mouseY += 170;
+            await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: mouseX, y: mouseY });
+        }
+        if (alt) {
+            await path([147.28, .9]);
+            await use('Stop at');
+        }
+        if (wrong) {
+            await machineWait(s => s.carrier === 'loading');
+            await path([149, 4.65, .66]);
+            await machineWait(s => s.carrier === 'dispatch');
+            await path([145.2, 9.24]);
+            await shot('dispatch');
+            await use('Recall and divert');
+            await path([144.7, .5], [149, .94]);
+        } else {
+            await path([150.75, .9]);
+            await use('Teaching');
+        }
+        await machineWait(s => s.carrier === 'loading');
+        await path([149, 2.35], [149, 4.65, .66]);
+        await face(165, 6.4);
+        await shot('travelling');
+        if (alt) {
+            await machineWait(s => s.carrier === 'teaching');
+            await path([168.82, 5]);
+        } else {
+            await face(153, 16);
+            await wait(async () => (await state()).x > (recover ? 150 : 154.25));
+            await tap('Space');
+            await set('KeyW', true);
+            await sleep(775);
+            await stop();
+            await sleep(650);
+            console.log('Transfer', await state());
+            await shot('transfer');
+            if (recover) {
+                assert.ok((await state()).y < -6);
+                await path([153.8, 12.26], [144.5, 12.26], [144.5, .5], [149, .94]);
+                await machineWait(s => s.carrier === 'loading', 18000);
+                await path([149, 4.75, .55]);
+                await machineWait(s => s.carrier === 'teaching');
+                await path([168.5, 5]);
+            } else {
+                assert.ok((await state()).y > -4);
+                await path([168.3, 9.4]);
+            }
+        }
+        await path([168.9, 8]);
+        await use('door');
+        await path([172, 8]);
+        await result();
+    }
+    if ((await state()).lesson === 'thermodynamics') {
+        await path([168.18, 8], [168.18, 14.76]);
+        await shot('lift');
+        if (mode === 'recall') {
+            await path([172.45, 14.65]);
+            await use('steam');
+            await path([174, 14.65]);
+            await use('Call goods');
+            await machineWait(s => s.liftY === -3.6);
+            await tap('KeyR');
+            await wait(() => observe('g.day.retries[11] === 1'));
+            assert.equal(await observe('w.machines.state.steam'), false);
+            assert.equal(await observe('w.machines.state.gate'), 0);
+            await path([168.18, 8], [168.18, 14.76]);
+        }
+        if (wrong) {
+            await path([174.05, 14.8]);
+            await use('Call goods');
+            await path([167.8, 16.05], [167.8, 23], [167.8, 16.05]);
+        }
+        if (alt) {
+            await path([167.8, 16.05], [167.8, 26], [171, 26], [171, 16.05],
+                [167.8, 16.05], [167.8, 26], [171, 26], [171, 16.05], [172.45, 16.05], [172.45, 21.3]);
+        } else {
+            await path([172.45, 14.65]);
+            await use('steam');
+            await path([174, 14.65]);
+            await use('Call goods');
+            await face(175, 19);
+            await machineWait(s => s.liftY === -3.6);
+            await path([176.13, 14.66]);
+            await use('gate');
+            await machineWait(s => s.gate > .8);
+            await path([175, 14.85], [175, 17.56], [175.62, 16.94]);
+            await use('Ground');
+            await path([175, 18]);
+            await face(182, 17.47);
+            await machineWait(s => s.liftY < -6.94);
+            await shot('clock');
+            if (mode === 'recall') {
+                await tap('Escape');
+                await wait(async () => (await state()).phase === 'paused');
+                const frozen = await observe('[p.position.y,w.machines.time,g.session.elapsedMs(performance.now())]');
+                await sleep(1450);
+                assert.deepEqual(await observe('[p.position.y,w.machines.time,g.session.elapsedMs(performance.now())]'), frozen);
+                console.log('Paused mid-ride', frozen);
+                await start();
+            }
+            await machineWait(s => s.liftY < -13.05);
+            await shot('clock-again');
+            await face(175, 22);
+            await machineWait(s => s.liftY === -17.6 && s.gate > .8);
+            if (mode === 'recall') {
+                await path([175.55, 16.92]);
+                await use('Return');
+                await path([175, 17.5]);
+                await machineWait(s => s.liftY === -3.6 && s.gate > .8);
+                await path([175, 14.79], [175, 17.52], [175.6, 16.88]);
+                await use('Ground');
+                await path([175, 18]);
+                await machineWait(s => s.liftY === -17.6 && s.gate > .8);
+            }
+        }
+        await path([175, 23], [173.9, 27.4]);
+        await face(173.9, 48);
+        await shot('furnace');
+        if (recover) {
+            await path([174, 29.6]);
+            await wait(() => observe('w.machines.parts.find(p=>p.name==="piston").z<32.4'));
+            await path([174, 32.4]);
+            await wait(() => observe('w.machines.parts.find(p=>p.name==="piston").z>35.5'));
+            await tap('Space');
+            await path([174, 41.1]);
+        } else {
+            await path([169.9, 28.35]);
+            await use('piston');
+            await path([168, 29]);
+            await machineWait(s => s.lock === 1);
+            await path([168, 41.2]);
+        }
+        await path([173, 41.92]);
+        await use('door');
+        await path([173, 45]);
+        await result();
+        inClass = true;
+        await path([173.15, 49]);
+        await face(173, 55);
+        await passPlane(s => s.x < 0);
+        await shot('tomorrow');
+        await wait(async () => (await state()).phase === 'arrived');
+        const marks = await observe('g.day.marks.filter(Boolean)');
+        console.log('REGISTER', JSON.stringify(marks));
+        const first = Number(new URLSearchParams(query).get('lesson') || 1);
+        const links = Array.from({ length: 13 - first }, (_, i) => '?lesson=' + (first + i));
+        assert.equal(marks.length, links.length);
+        assert.ok(marks.every(mark => mark.count === 1));
+        assert.equal(new Set(await observe('g.day.snapshot(g.session.phase).lessons.map(l=>l.schedule.roomId)')).size, 12);
+        assert.deepEqual(await ev("[...document.querySelectorAll('#register a')].map(a=>a.search)"), links);
+        await shot('register');
+        await sleep(2300);
+        if (process.env.REPLAY_LEG) {
+            const [x, y] = await ev(`(() => {
+                const box = document.querySelector('#register a').getBoundingClientRect();
+                return [box.x + box.width / 2, box.y + box.height / 2];
+            })()`);
+            for (const type of ['mousePressed', 'mouseReleased']) {
+                await send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 });
+            }
+            await nav(base + links[0]);
+            await start();
+            assert.equal(await observe('g.day.snapshot(g.session.phase).lessons.findIndex(l=>l.status==="active")'), first - 1);
+            assert.equal(await observe('g.day.marks.filter(Boolean).length'), 0);
+            console.log('Replayed from register', await state());
+        }
+    }
+}
+
+async function checkAttendance() {
+    await path(...cloister, [26, 36.9]);
+    await set('KeyE', true);
+    assert.equal(await observe('g.session.attendance'), null);
+    await sleep((await state()).remaining - 3200);
+    await path([26, 40]);
+    await wait(() => observe('!!g.session.attendance'));
+    const mark = await observe('g.day.marks[0]');
+    assert.ok(mark.margin > 0 && mark.margin < 4000);
+    assert.equal(await observe('g.session.attendance.seated'), null);
+    console.log('Before the bell', mark);
+    inClass = true;
+    await path([26, 36.9]);
+    await sleep(4200);
+    await path([26, 41.25]);
+    assert.deepEqual(await observe('g.day.marks[0]'), mark);
+    await tap('KeyE');
+    await sleep(600);
+    await tap('Escape');
+    await wait(async () => (await state()).phase === 'paused');
+    const seated = await observe('g.session.attendance.seated');
+    assert.ok(seated > 0 && seated < 5);
+    await sleep(1250);
+    assert.equal(await observe('g.session.attendance.seated'), seated);
+    await start();
+    await wait(async () => (await state()).lesson === 'latin');
+    const departure = await state();
+    console.log('Seated pause and dismissal', seated, departure);
+    await send('Emulation.setFocusEmulationEnabled', { enabled: false });
+    const tab = await send('Target.createTarget', { url: 'about:blank' });
+    await wait(async () => (await state()).phase === 'paused');
+    const remaining = (await state()).remaining;
+    await sleep(580);
+    assert.equal((await state()).remaining, remaining);
+    await send('Target.closeTarget', { targetId: tab.targetId });
+    await send('Page.bringToFront');
+    await send('Emulation.setFocusEmulationEnabled', { enabled: true });
+    if (!(await state()).locked) {
+        await start();
+    }
+    await tap('KeyR');
+    await wait(() => observe('g.day.retries[1] === 1'));
+    assert.deepEqual(await observe('g.day.marks[0]'), mark);
+    assert.equal((await state()).z, departure.z);
+    await tap('Escape');
+    await wait(async () => (await state()).phase === 'paused');
+    const { x, y } = await ev(`(() => {
+        const r = document.querySelector('#restart-day-button').getBoundingClientRect();
+        return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+    })()`);
+    for (const type of ['mousePressed', 'mouseReleased']) {
+        await send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 });
+    }
+    await wait(async () => (await state()).lesson === 'mathematics');
+    assert.equal(await observe('g.day.marks.length'), 0);
+    console.log('Focus, retry and restart', await state());
 }
