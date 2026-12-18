@@ -1,4 +1,4 @@
-import { dressArea, releaseFittings } from './Joinery.js?v=bell-1';
+import { dressArea, releaseFittings } from './Joinery.js?v=absence-1';
 
 // The school uses r128's linear framebuffer. Treat only the morning route,
 // before the output encoding and fog stages, including through a doorway.
@@ -170,9 +170,16 @@ vec3 machineryLight(vec3 c) {
             enamel = mix(blue * .86,vec3(.49,.61,.62),mod(floor(q.x)+floor(q.y),2.));
         }
         vec3 result = mix(enamel * (.87+.11*fleck),mortar,joint);
+        vec3 v = normalize(cameraPosition - p);
+        vec3 sky = normalize(vec3(-.62,.68,.38));
+        float gleam = pow(max(0.,dot(normalize(n),normalize(sky+v))),32.);
         c = mix(c,result * (.65+min(.45,dot(c,vec3(.24)))),.82);
+        c += vec3(.21,.25,.24) * gleam * (1.-joint);
     }
-    float daylight = .25+.32*cos(.84*p.x+.24*p.y)*cos(.52*p.z);
+    float daylight = .37+.22*cos(.84*p.x+.24*p.y)*cos(.52*p.z);
+    vec2 pane = abs(fract(vec2(p.z+.32*p.x-.24*p.y, p.x+.72*p.y)/vec2(6.,10.))-.5);
+    float light = 1.-smoothstep(.29,.35,max(pane.x,pane.y));
+    daylight += light * smoothstep(-4.,1.,p.y) * .64;
     vec3 wash = mix(vec3(.78,.83,.88),vec3(.97,1.,1.08),daylight);
     float low = smoothstep(-7.2,-3.33,p.y);
     return (c*wash + vec3(.012,.026,.031))*mix(.51,1.,low);
@@ -238,6 +245,11 @@ export class Morning {
         const saved = new Map();
         const finishes = new Map();
         for (const root of level.objects) {
+            // The architectural glaze is in room coordinates. A swinging
+            // leaf must retain its own woodwork as it crosses the tile field.
+            if (service && level.doors?.some(door => door.panel === root)) {
+                continue;
+            }
             root.traverse(node => {
                 const source = node.material;
                 if (

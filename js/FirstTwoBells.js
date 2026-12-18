@@ -1,21 +1,34 @@
-import { Lesson, TUTORS } from './Lesson.js?v=bell-1';
-import { Workshop } from './Workshop.js?v=bell-1';
+import { Lesson, TUTORS } from './Lesson.js?v=absence-1';
+import { Workshop } from './Workshop.js?v=absence-2';
 import { serviceDoor } from './ServiceDoor.js?v=morning-1';
 import { Walker } from './Cast.js?v=morning-1';
 import { Changeover } from './Changeover.js?v=morning-1';
-import { Morning } from './Morning.js?v=bell-1';
+import { Morning } from './Morning.js?v=absence-1';
 
 export class FirstTwoBells extends Changeover {
     constructor(scene, world, audio) {
         super(scene, world, audio);
         this.morning = new Morning();
+        if (world.school.areas?.some(area => area.id === 'distribution')) {
+            this.translation = true;
+            const vestibule = this.pair[1];
+            this.pair[1] = { ...vestibule, x: 56.3, y: 1.2, z: 57.65, view: [53, 67, 57, 65, 1, 4] };
+            const side = { ...this.pair[1], x: 60.8, z: 61.4, width: 1.8, height: 2.38 };
+            this.inward = [{ ...side, normalZ: 1 }, { ...this.pair[0], x: 20.9, width: 1.8, height: 2.38 }];
+            this.outward = [side, { ...vestibule, width: 1.8, height: 2.38 }];
+            for (const [label, link] of [['IN', this.inward], ['OUT', this.outward]]) {
+                link.enabled = () => this.enabled && this.open;
+                link.onCross = frame => this.trace.push(label + (frame === link[0] ? ':front' : ':return'));
+                world.school.doorways.push(link);
+            }
+        }
     }
 
-    activate(id, definitions, debugView) {
+    activate(id, definitions, debugView, level) {
         super.activate(id, definitions, debugView);
         if (this.world.machines) {
             this.workshop ??= new Workshop(this);
-            this.workshop.activate(id);
+            this.workshop.activate(id, level);
         }
     }
 
@@ -76,7 +89,8 @@ export class FirstTwoBells extends Changeover {
         }
         const bounds = level.rooms.find(room => room.id === roomId).bounds;
         const p = player.position;
-        const close = !this.world.shortWay?.localLevel && bounds.overlapsFootprint(p, 14) &&
+        const shutter = day.lessonId === 'latin' && this.enabled && p.z > 30 && p.z < 45;
+        const close = !this.world.shortWay?.localLevel && (shutter || bounds.overlapsFootprint(p, 23)) &&
             p.y > bounds.minY - 5 && p.y < bounds.maxY + 2;
         if (close && !this.lesson && this.library.has(TUTORS[day.lessonId])) {
             this.lesson = new Lesson(this, day.lessonId);
@@ -87,6 +101,15 @@ export class FirstTwoBells extends Changeover {
             if (close) {
                 this.lesson.update(dt, player, session, now);
             }
+        }
+    }
+
+    showWay() {
+        const kit = this.walkers.find(w => w.route.ordinal === 1);
+        if (kit) {
+            kit.route.speed = 2.14;
+            kit.wait = 0;
+            kit.model.getObjectByName('ArmR').rotation.x = -1.38;
         }
     }
 
@@ -148,11 +171,11 @@ export class FirstTwoBells extends Changeover {
     }
 
     prepareArea(id) {
-        if (['east-range', 'distribution', 'boiler-works'].includes(id)) {
+        if (['east-range', 'distribution', 'boiler-works', 'natural-sciences', 'cold-store'].includes(id)) {
             return Promise.all(['rowan', 'finch', 'ellis', 'perry', 'warden'].map(name => this.loadFigure(name)));
         }
         if (id === 'library-gallery') {
-            return this.loadFigure('warden');
+            return Promise.all(['warden', 'registrar'].map(name => this.loadFigure(name)));
         }
         if (id === 'great-hall') {
             return this.loadFigure('ellis');
@@ -186,6 +209,11 @@ export class FirstTwoBells extends Changeover {
             [61.6, 72.82],
             [57.5, 72.73]
         ];
+        if (this.translation) {
+            routes[1].points.splice(5, 3, [56.98, 59.54], [58.63, 60.65], [58.63, 62.82],
+                [60.8, 62.82], [60.8, 61.32], [63, 72.15], [61.57, 72.3]);
+            routes[1].name = 'Kit';
+        }
         routes[1].crossingIndex = 4;
         routes[7].delay = 4.8;
         if (this.satchelSeated) {
@@ -207,12 +235,17 @@ export class FirstTwoBells extends Changeover {
     }
 
     clear(point, walker, player) {
+        if (this.translation && walker.route.ordinal === 1 && walker.index >= 5 && walker.index <= 9) {
+            point.y = 1.2;
+            return !this.world.isBlocked(point, .245, 1.8, false) &&
+                Math.hypot(player.position.x - point.x, player.position.z - point.z) > .545;
+        }
         if (walker.route.crossingIndex === walker.index && point.z <= this.pair[0].z) {
             if (!this.open || !this.mouth.ready() || Math.abs(point.x - this.pair[0].x) > 0.5) {
                 return false;
             }
             const target = this.mouth.mapPoint(new THREE.Vector3(point.x, 0, point.z));
-            if (!super.clear(target, walker, player)) {
+            if (this.translation ? this.world.isBlocked(target, .245, 1.8, false) : !super.clear(target, walker, player)) {
                 return false;
             }
         }
@@ -240,9 +273,9 @@ export class FirstTwoBells extends Changeover {
             return;
         }
         const feet = actor.root.position;
-        const beyond = feet.z > 70;
+        const beyond = feet.z > (this.translation ? 53 : 70);
         let source = feet;
-        if (!actor.definition && beyond !== (p.z > 70)) {
+        if (!actor.definition && beyond !== (p.z > (this.translation ? 53 : 70))) {
             if (!this.open) {
                 return;
             }
@@ -354,9 +387,34 @@ class Scholar extends Walker {
     step(dt, cast, player) {
         const previous = this.root.rotation.y;
         const crossing = this.index === this.route.crossingIndex;
+        const gallery = cast.translation && this.route.ordinal === 1 && this.index >= 5 && this.index <= 9;
         super.step(dt, cast, player);
         const p = this.root.position;
-        if (crossing && p.z <= cast.pair[0].z) {
+        if (gallery) {
+            p.y = 1.2;
+            if (this.index === 6 && !this.lookedBack) {
+                this.lookedBack = true;
+                this.wait = cast.world.story?.flags.shown ? .3 : 3.1;
+            }
+            if (this.index === 6 && this.wait > .85) {
+                const turn = Math.atan2(player.position.x - p.x, player.position.z - p.z) - this.root.rotation.y;
+                this.root.rotation.y += Math.atan2(Math.sin(turn), Math.cos(turn)) * Math.min(1, dt * 6);
+            }
+            // If the observer stands on a turning mark, round their shoulder.
+            if (this.index < 9 && this.speed < .1) {
+                const [x, z] = this.route.points[this.index];
+                if (Math.hypot(x - p.x, z - p.z) < .9 && Math.hypot(player.position.x - x, player.position.z - z) < .68) {
+                    this.index++;
+                }
+            }
+            if (this.index >= 9 && p.z <= 61.4) {
+                const mouth = cast.world.schoolDoorways.space.apertureMouths.find(m => m.enabled === cast.outward.enabled);
+                p.copy(mouth.mapPoint(p));
+                this.root.rotation.y += mouth.yaw;
+                this.index = 10;
+                cast.trace.push('Kit:OUT');
+            }
+        } else if (crossing && p.z <= cast.pair[0].z) {
             p.copy(cast.mouth.mapPoint(p));
             this.root.rotation.y += cast.mouth.yaw;
             this.index = this.route.crossingIndex + 1;

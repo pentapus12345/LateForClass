@@ -42,7 +42,7 @@ class Game {
     }
 
     async createDayCast() {
-        const { FirstTwoBells } = await import('./FirstTwoBells.js?v=bell-1');
+        const { FirstTwoBells } = await import('./FirstTwoBells.js?v=absence-2');
         return new FirstTwoBells(this.scene, this.world, this.audio);
     }
 
@@ -191,6 +191,10 @@ class Game {
             }
             this.world.machines = new Machinery(this.world, this.audio, this.returnDoor.gallery);
         }
+        if (this.returnDoor && (!this.day || this.day.continuous)) {
+            this.story = this.world.story = new Casebook();
+            this.returnDoor.story = this.story;
+        }
         this.world.attach(this.scene, lighting, inhabitants);
         for (const id of this.world.initialAreaIds) {
             this.world.activateArea(id);
@@ -205,6 +209,7 @@ class Game {
             schedule: this.session.schedule,
             hasClock: this.session.hasClock,
             dayMode: Boolean(this.day),
+            journey: params.has('lesson'),
             hasInteraction: school.areas.some(({ definition }) => Boolean(definition.doors?.length || definition.door || definition.classroom)),
             supportsViewToggle: levelDefinition.solidRendering
         });
@@ -217,7 +222,7 @@ class Game {
         const direct = Number(params.get('lesson'));
         const practice = inhabitants?.eventId && params.get('mode') === 'practice' &&
             ['changeover', 'first-two-bells'].includes(experiment);
-        if (practice || (this.day?.continuous && Number.isInteger(direct) && direct >= 2 && direct <= 12)) {
+        if (practice || (this.day?.continuous && Number.isInteger(direct) && direct >= 2 && direct <= this.day.snapshot().lessons.length)) {
             this.day.select(practice ? 1 : direct - 1);
             const { areaId, position } = this.day.checkpoint;
             // A slow first frame can reach farther than the stationary footprint.
@@ -335,7 +340,7 @@ class Game {
     }
 
     hasPlayAccess() {
-        return !this.blockedArea && !this.prefectTrial?.encounter && !this.ui.optionsOpen && !document.hidden && document.hasFocus() &&
+        return !this.reading && !this.blockedArea && !this.prefectTrial?.encounter && !this.ui.optionsOpen && !document.hidden && document.hasFocus() &&
             document.pointerLockElement === this.renderer.domElement;
     }
 
@@ -375,6 +380,7 @@ class Game {
 
     restartDay() {
         if (this.day) {
+            this.story?.restart();
             this.day.restart();
             this.resetDayLeg();
             this.ui.setEnabled(true);
@@ -384,7 +390,7 @@ class Game {
     resetDayLeg(continuing = false) {
         this.continuing = continuing;
         if (this.returnDoor) {
-            this.returnDoor.unlocked = false;
+            this.returnDoor.unlocked = this.day.lessonId === 'anatomy';
         }
         this.pendingDayCheckpoint = this.day.checkpoint;
         this.dayCheckpointError = null;
@@ -454,6 +460,7 @@ class Game {
         this.blockedArea = null;
         this.audio?.stopAll();
         this.bellRang = false;
+        this.story?.begin(this.day?.lessonId ?? 'explore');
         this.world.machines?.reset(this.day?.lessonId);
         this.world.inhabitants?.reset(this.world.debugView, this.day?.lessonId);
         this.world.resetLocalSpace();
@@ -467,7 +474,38 @@ class Game {
         this.render();
     }
 
+    read(page, actor, notebook = false) {
+        const now = performance.now();
+        if (this.session.checkDeadline(now)) {
+            this.presentResult(now);
+            return;
+        }
+        this.reading = true;
+        this.syncPlayState(now);
+        if (actor) {
+            const p = this.player.position, a = actor.root;
+            if (actor.bones) {
+                actor.bones.ArmR.rotation.x = -.44;
+                actor.bones.ElbowR.rotation.x = -.8;
+                actor.bones.Head.rotation.set(.045,0,0);
+            }
+            a.rotation.y = Math.atan2(p.x - a.position.x, p.z - a.position.z);
+            this.render();
+        }
+        this.ui.exchange(page, () => {
+            this.reading = false;
+            if (actor) {
+                actor.release = .56;
+            }
+            this.start();
+        }, notebook);
+        document.exitPointerLock();
+    }
+
     onKeyDown(event) {
+        if (this.reading) {
+            return;
+        }
         const action = event.code === 'Enter' && this.session.attendance ? 'skip' :
             getKeyboardAction(event.code, this.controlSettings.keyboardLayout);
         if (!action || this.prefectTrial?.encounter || !document.hasFocus()) {
@@ -488,7 +526,11 @@ class Game {
         }
 
         if (action === 'timetable' && this.day && isPlaying) {
-            this.ui.toggleTimetable();
+            if (this.story) {
+                this.read(this.story.notebook(this.day), null, true);
+            } else {
+                this.ui.toggleTimetable();
+            }
             return;
         }
         if (this.session.attendance && !this.session.isFinished && (action === 'skip' || action === 'restart')) {
@@ -500,8 +542,11 @@ class Game {
         if (action === 'restart') {
             if (this.day && ['running', 'paused', 'late'].includes(this.session.phase)) {
                 this.day.retry();
-                this.resetDayLeg();
-                if (isPlaying && !this.pendingDayCheckpoint && !this.dayCheckpointError) {
+                // Keep pointer lock while a live retry streams its departure.
+                // The clock resumes only once the checkpoint is supported.
+                const resume = isPlaying && this.day.continuous && Boolean(this.day.checkpoint);
+                this.resetDayLeg(resume);
+                if (!resume && isPlaying && !this.pendingDayCheckpoint && !this.dayCheckpointError) {
                     this.session.start();
                     this.syncPlayState();
                 }
@@ -539,11 +584,20 @@ class Game {
                 }
                 return;
             }
+            const subject = this.story?.near(this);
+            if (subject) {
+                this.read(this.story.exchange(subject.role, this), subject.actor);
+                return;
+            }
             if (this.world.machines?.operate(this.player.position)) {
                 this.updateObjective();
                 return;
             }
-            if (this.paperTrail?.interact(this.player.position, this.world.getEnteredRoomId(this.player.position), now)) {
+            if ((!this.story || this.paperTrail?.completedSteps === 0) && this.paperTrail?.interact(this.player.position, this.world.getEnteredRoomId(this.player.position), now)) {
+                if (this.story) {
+                    this.story.bag.Slip = 'H-002 · disputed duplicate. Original held at Gatehouse. File at L-002.';
+                    this.story.note('Correction Slip', this.story.bag.Slip);
+                }
                 this.audio?.cue(this.paperTrail.canAttend ? 'stamp' : 'paper');
                 this.updateObjective(now);
                 return;
@@ -572,6 +626,9 @@ class Game {
             return;
         }
         if (this.day.final) {
+            this.session.dismiss();
+            this.presentResult(performance.now());
+        } else if (this.day.lessonId === 'thermodynamics') {
             this.returnDoor.unlocked = true;
             this.world.streamArea('gatehouse');
             entry.dismissed = true;
@@ -590,6 +647,7 @@ class Game {
         if (this.session.attendance && !this.session.isFinished) {
             const entry = this.session.attendance;
             entry.mark = this.day.register(entry);
+            this.story?.attendance(this.day.lessonId, this.session.getSchoolTime(now), this.day.current.endTime);
             this.world.inhabitants?.prepareDeparture?.(this.day.lessonId);
             entry.place = this.world.inhabitants?.lesson?.place ?? {};
             this.audio?.stopWorld();
@@ -667,7 +725,12 @@ class Game {
         } else if (classroom && !destinationRoomId && this.world.canConfirmArrival(position)) {
             instruction = 'Press E to enter the classroom';
         }
-        if (this.paperTrail) {
+        if (this.story && this.paperTrail) {
+            if (!this.story.bag.Slip && !this.story.flags.filed &&
+                this.paperTrail.canInteract(position, this.world.getEnteredRoomId(position))) {
+                instruction = 'Press E — Take Correction Slip';
+            }
+        } else if (this.paperTrail) {
             instruction = this.paperTrail.objective(position, this.world.getEnteredRoomId(position), instruction, now);
         }
         const entry = this.session.attendance;
@@ -686,9 +749,13 @@ class Game {
                 instruction = (entry.seated === null ? hint + '   ·   ' : '') + 'Enter · Skip lesson';
             }
         }
+        const subject = this.story?.near(this);
+        if (subject && (!entry || !cast?.canSit?.(position))) {
+            instruction = 'E · ' + subject.prompt;
+        }
         this.ui.caption(entry && !entry.dismissed && entry.age < 5 ? cast?.lesson?.line(entry) ?? '' :
             machines?.caption || '');
-        this.ui.renderObjective(instruction || cast?.notice || (!entry && machines?.directions(this.day?.lessonId, position)) || '');
+        this.ui.renderObjective(instruction || cast?.notice || '');
         if (this.prefectTrial) {
             this.ui.renderPrefect(this.prefectTrial.status(now), true);
         }
@@ -770,12 +837,9 @@ class Game {
             this.session.advanceClass(deltaTime, entry.mark.count > 1 ? 2.5 : 5, this.day.current.endTime);
             if (entry.dismissed) {
                 if (this.player.position.x < 0) {
-                    entry.home = (entry.home || 0) + deltaTime;
-                    if (entry.home >= 3) {
-                        this.session.dismiss();
-                        this.presentResult(now);
-                        return;
-                    }
+                    this.day.advance();
+                    this.resetDayLeg(true);
+                    return;
                 }
             } else if (entry.progress === 1) {
                 this.dismiss();
@@ -831,7 +895,12 @@ class Game {
             return;
         }
         const roomId = this.world.getEnteredRoomId(this.player.position);
-        if (this.session.enterRoom(roomId, now, this.paperTrail?.canAttend)) {
+        if (this.story && this.day?.lessonId === 'latin' && this.player.position.z > 55) {
+            this.story.passage(this.session.getSchoolTime(now), this.world.inhabitants.trace.includes('east-range:cross'));
+        }
+        const permitted = this.story ? this.story.permits(this.day?.lessonId, this.world.machines.state) :
+            this.paperTrail?.canAttend;
+        if (this.session.enterRoom(roomId, now, permitted)) {
             this.presentResult(now);
         } else {
             this.ui.renderTiming(this.session.snapshot(now));

@@ -7,8 +7,8 @@ class SchoolDay {
         this.marks = [];
         this.retries = [];
         this.visits = new Map();
-        if (!Array.isArray(lessons) || lessons.length < 2 || lessons.length > 12) {
-            throw new Error('The school day requires two to twelve lessons');
+        if (!Array.isArray(lessons) || lessons.length < 2 || lessons.length > 13) {
+            throw new Error('The school day requires two to thirteen lessons');
         }
         const ids = new Set();
         this.#lessons = lessons.map((lesson, index) => {
@@ -58,6 +58,10 @@ class SchoolDay {
     }
 
     get checkpoint() {
+        if (this.lessonId === 'anatomy') {
+            return { position: { x: -14, y: 0, z: -14.36 }, lookAt: { x: -14, y: 1.6, z: -7 },
+                roomId: null, areaId: 'gatehouse' };
+        }
         return this.#lessons[this.#index - 1]?.departure;
     }
 
@@ -135,12 +139,23 @@ class SchoolDay {
 
 // The six archived fixtures retain their own clock. The live timetable is
 // composed once, after the two document trials have supplied their checkpoints.
+const DAY_REGISTER = [
+    { className: 'Mathematics', startTime: '08:35', endTime: '09:00' },
+    { className: 'Latin', startTime: '09:21', endTime: '09:40' },
+    { className: 'English Composition', startTime: '10:00', endTime: '10:25' },
+    { className: 'Cartography', startTime: '11:05', endTime: '11:30' },
+    { className: 'Applied Maintenance', startTime: '11:50', endTime: '12:15' },
+    { className: 'Campanology', startTime: '12:50', endTime: '13:15' },
+    { className: 'Institutional Conduct', startTime: '13:50', endTime: '14:15' },
+    { className: 'Records & Corrections', startTime: '15:20', endTime: '15:40' },
+    { className: 'Personal Hygiene', startTime: '15:56', endTime: '16:15' },
+    { className: 'Hydrodynamics', startTime: '16:52', endTime: '17:10' },
+    { className: 'Textile Management', startTime: '17:50', endTime: '18:10' },
+    { className: 'Thermodynamics', startTime: '18:50', endTime: '19:10' },
+    { className: 'Comparative Anatomy', startTime: '20:30', endTime: '20:50' }
+];
+
 function beyondTheBell(day) {
-    const times = [
-        ['08:35', '09:00'], ['09:15', '09:40'], ['10:00', '10:25'], ['11:05', '11:30'],
-        ['11:50', '12:15'], ['12:50', '13:15'], ['13:50', '14:15'], ['14:55', '15:20'],
-        ['15:32', '16:20'], ['16:37', '17:30'], ['17:55', '18:50'], ['19:16', '20:15']
-    ];
     const lessons = day.lessons.map(lesson => ({ ...lesson }));
     if (lessons.length !== 8 || lessons[7].roomId !== 'catalogue-room') {
         throw new Error('Missing Catalogue Room connection');
@@ -155,6 +170,6 @@ function beyondTheBell(day) {
     }
     return { startTime: '08:15', timeScale: 20, graceMs: 10000,
         lessons: lessons.map((lesson, index) => ({
-            ...lesson, startTime: times[index][0], endTime: times[index][1]
+            ...lesson, ...DAY_REGISTER[index]
         })) };
 }

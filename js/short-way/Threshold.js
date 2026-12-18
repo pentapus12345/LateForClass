@@ -63,7 +63,7 @@ function moveThroughThreshold(link, player, axis, distance, collision) {
     const end = start.clone();
     end[axis] += distance;
     for (const mouth of link.space.apertureMouths ?? link.space.mouths) {
-        if (mouth.enabled?.() === false) {
+        if (mouth.exitOnly || mouth.enabled?.() === false) {
             continue;
         }
         const hit = mouth.crossing(start, end, playerRadius, playerHeight);

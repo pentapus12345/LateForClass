@@ -16,9 +16,9 @@
         }
         main {
             box-sizing: border-box;
-            width: min(100%, 36rem);
+            width: min(100%, 56rem);
             margin: 0 auto;
-            padding: clamp(2rem, 12vh, 7rem) 1.25rem 2rem;
+            padding: clamp(1.5rem, 5vh, 3rem) 1.25rem 2rem;
         }
         header p {
             margin: 0 0 0.5rem;
@@ -34,13 +34,20 @@
             color: #211707;
             background: #f0b765;
         }
-        #level-list {
+        h2 { font: bold 1.38rem Georgia, serif; margin-bottom: .42rem; color: #ffe0a2; }
+        nav p { color: #cedbe4; margin: 0 0 1rem; }
+        #journeys, #level-list {
             display: grid;
             gap: 0.65rem;
             margin: 1.5rem 0 0;
             padding: 0;
             list-style: none;
         }
+        #journeys, #level-list { grid-template-columns: repeat(auto-fit, minmax(min(100%, 23rem), 1fr)); }
+        #journeys { margin-top: .65rem; }
+        #journeys a { background: #183d3c; border-color: #3e6666; }
+        #journeys a:hover { border-color: #f0b765; }
+        #journeys time { margin-left: auto; font-variant-numeric: tabular-nums; font-weight: normal; }
         .level-link {
             display: flex;
             justify-content: space-between;
@@ -77,9 +84,14 @@
         <a class="level-link school-day" href="../">School Day · Full campaign <span aria-hidden="true">→</span></a>
         <p id="level-status" role="status">Loading levels…</p>
         <nav aria-label="Levels" hidden>
+            <h2>Begin at a lesson</h2>
+            <p>Start at its departure point and play on through the rest of the day. Times show the bell.</p>
+            <ol id="journeys"></ol>
+            <h2>Individual levels and practice</h2>
             <ul id="level-list"></ul>
         </nav>
     </main>
-    <script src="../js/level-picker.js?v=school-day-2"></script>
+    <script src="../js/SchoolDay.js?v=absence-1"></script>
+    <script src="../js/level-picker.js?v=absence-1"></script>
 </body>
 </html>

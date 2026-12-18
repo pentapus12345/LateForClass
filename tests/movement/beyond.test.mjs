@@ -31,9 +31,9 @@ const start = day => {
     return session;
 };
 
-test('each real door, departure, bell and grace boundary uses the live twelve-lesson schedule', () => {
+test('each real door, departure, bell and grace boundary uses the live thirteen-lesson schedule', () => {
     const day = new SchoolDay(schedule, registry);
-    for (const duration of [60, 45, 60, 120, 60, 105, 105, 120, 36, 51, 75, 78]) {
+    for (const duration of [60, 63, 60, 120, 60, 105, 105, 195, 48, 111, 120, 120, 240]) {
         const due = duration * 1000;
         for (const offset of [-1, 0, 1, 9999, 10000]) {
             const session = start(day);
@@ -66,11 +66,11 @@ test('each real door, departure, bell and grace boundary uses the live twelve-le
         }
         const previous = day.current;
         if (day.advance()) {
-            assert.equal(day.checkpoint.roomId, previous.schedule.roomId);
+            assert.equal(day.checkpoint.roomId, day.lessonId === 'anatomy' ? null : previous.schedule.roomId);
             assert.equal(day.current.clock.startTime, previous.endTime);
         }
     }
-    assert.equal(day.marks.length, 12);
+    assert.equal(day.marks.length, 13);
     assert.equal(day.snapshot('arrived').phase, 'complete');
     day.restart();
     assert.equal(day.marks.length, 0);
@@ -260,7 +260,9 @@ for (const hz of [30, 60, 120]) {
         p.pressAction('jump');
         tick(2, hz);
         assert.equal(p.position.y, s.liftY);
-        tick(2.5, hz);
+        assert.equal(s.liftY, -10.6);
+        use('floor');
+        tick(4, hz);
         assert.equal(s.liftY, -17.6);
         assert.equal(s.gate, 1);
         use('floor');
@@ -286,6 +288,7 @@ test('water controls work in reverse, wait for feet and cannot be operated throu
     walls.push(new Wall({ x: 163.1, z: -17.35, y: -3.6, width: 4, height: 2, depth: .1 }));
     assert.equal(machines.operate(p.position), false);
     walls.pop();
+    use('near dial');
     assert.equal(machines.operate(p.position), true);
     tick(2);
     stand(164, -3.6, -23);
@@ -293,6 +296,8 @@ test('water controls work in reverse, wait for feet and cannot be operated throu
     tick(2);
     assert.equal(s.bridge, 1);
     stand(161.7, -3.6, -29);
+    use('far dial');
+    use('far dial');
     use('far dial');
     use('far pull');
     tick(2);

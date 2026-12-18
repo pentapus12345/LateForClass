@@ -347,7 +347,7 @@ test('the game and test pages load dependencies in order with exact filename cas
         'js/ModelCache.js', 'js/LightingManager.js', 'js/SchoolDefinition.js', 'js/Level.js',
         'js/short-way/Threshold.js', 'js/short-way/ApertureRenderer.js', 'js/short-way/ShortWay.js', 'js/World.js', 'js/Player.js', 'js/SchoolClock.js', 'js/GameSession.js',
         'js/LowerSchool.js', 'js/Machinery.js', 'js/SchoolDay.js'];
-    assert.deepEqual(gameFiles, [...dependencies, 'js/GameUI.js', ...schoolLife, 'js/Game.js', 'js/main.js']);
+    assert.deepEqual(gameFiles, [...dependencies, 'js/GameUI.js', ...schoolLife, 'js/Casebook.js', 'js/Game.js', 'js/main.js']);
     assert.equal(path.posix.join(path.posix.dirname(BROWSER_TEST_PAGE), browserTestScripts[0]), library);
     assert.equal(path.posix.join(path.posix.dirname(BROWSER_TEST_PAGE), browserTestScripts[1]), loader);
     assert.deepEqual(browserTestFiles, [...dependencies, ...schoolLife, 'js/Game.js', 'tests/movement/test-movement.js', 'tests/movement/test-world.js',
@@ -388,7 +388,8 @@ async function loadLevelPicker(response) {
     const list = new Element();
     list.parentElement = { hidden: true };
     const status = { hidden: false };
-    const elements = new Map([['level-list', list], ['level-status', status]]);
+    const journeys = new Element();
+    const elements = new Map([['journeys', journeys], ['level-list', list], ['level-status', status]]);
     const errors = [];
     const page = vm.createContext({
         document: {
@@ -401,20 +402,29 @@ async function loadLevelPicker(response) {
         },
         console: { error: (...args) => errors.push(args) }
     });
-    const [script] = readScriptSources('levels/index.html');
-    const source = path.posix.join('levels', script);
-    assertExactPath(source);
-    await vm.runInContext(read(source), page, { filename: source });
-    return { list, status, errors };
+    for (const script of readScriptSources('levels/index.html')) {
+        const source = path.posix.join('levels', script);
+        assertExactPath(source);
+        await vm.runInContext(read(source), page, { filename: source });
+    }
+    return { journeys, list, status, errors };
 }
 
 test('the level picker lists all named levels, including future additions', async () => {
     const definitions = [...levels, { id: 12, name: 'Future Test Level' }];
-    const { list, status, errors } = await loadLevelPicker({
+    const { journeys, list, status, errors } = await loadLevelPicker({
         ok: true, json: async () => ({ levels: definitions })
     });
     const links = list.children.map(item => item.children[0]);
-    assert.deepEqual(links.map(link => [link.tagName, link.textContent, link.href]),
+    const lessons = journeys.children.map(item => item.children[0]);
+    assert.deepEqual(lessons.map(link => link.href), Array.from({ length: 13 }, (_, i) => '../?lesson=' + (i + 1)));
+    assert.equal(lessons.at(-1).textContent, '13. Comparative Anatomy');
+    assert.equal(lessons.at(-1).children[0].textContent, '20:30');
+    assert.deepEqual(links.slice(definitions.length).map(link => link.href), [
+        '../?level=4&mode=explore', '../?level=4&challenge=latin',
+        '../?level=4&mode=practice&experiment=prefect', '../?level=4&mode=practice&experiment=paper-trail'
+    ]);
+    assert.deepEqual(links.slice(0, definitions.length).map(link => [link.tagName, link.textContent, link.href]),
         definitions.map(({ id, name }) => id === 4 ?
             ['a', 'Mathematics · Single class', '../?level=4&challenge=mathematics'] : ['a', name, `../?level=${id}`]));
     assert.match(read('levels/index.html'), /href="\.\.\/">School Day · Full campaign/);
@@ -1122,7 +1132,7 @@ test('ordinary, shared, incomplete and old school links all offer the full day',
         const { elements, errors } = await loadGame({ ok: true, json: async () => ({ levels }) }, query);
         assert.deepEqual(errors, []);
         assert.equal(elements.get('screen-title').hidden, false, query);
-        assert.equal(elements.get('screen-title').textContent, 'School Day · Class 1 of 12', query);
+        assert.equal(elements.get('screen-title').textContent, 'School Day · Class 1 of 13', query);
         assert.equal(elements.get('announcement-class').textContent, 'Mathematics', query);
         assert.equal(elements.get('school-day-link').hidden, true);
         assert.equal(elements.get('start-button').textContent, 'Begin School Day', query);
@@ -1155,7 +1165,7 @@ test('First Court matches the level picker and launches without downloading othe
         });
     assert.deepEqual(errors, []);
     assert.equal(elements.get('start-button').disabled, false);
-    assert.equal(elements.get('day-lessons').children.length, 12);
+    assert.equal(elements.get('day-lessons').children.length, 13);
 });
 
 test('First Court starts timed by default and its development entry remains playable past the deadline', async () => {

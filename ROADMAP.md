@@ -11,26 +11,27 @@
 
 The [root game](http://localhost:8090/) opens the most complete playable school day. Every playable improvement belongs on that path immediately. Visual and listening review continues after integration. Preserve the Great Changeover, SHORT WAY and the latest inhabitants on the default day. See [AGENTS.md](AGENTS.md) for the standing convention.
 
-The original six rooms, Conduct and Paper Trail supply the first eight checkpoints. The live day now continues through Distribution and Boiler Works. `beyondTheBell` in `js/SchoolDay.js` supplies the timetable, with physical room definitions in `js/LowerSchool.js`.
+The Absent Pupil continues the first six journeys through Conduct, Records & Corrections, Distribution, Boiler Works and Natural Sciences. The [lesson chooser](http://localhost:8090/levels/) and campaign use `DAY_REGISTER` in `js/SchoolDay.js`. Direct starts supply the departure conditions for that journey and award marks only for play. `Casebook` keeps possessions and discoveries separate from the school register.
 
-### Current twelve-class timetable
+### Current thirteen-class timetable
 
 | Leg | Class | Destination | Depart | Due | Real seconds |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Mathematics | S-001 | 08:15 | 08:35 | 60 |
-| 2 | Latin | H-002 | 09:00 | 09:15 | 45 |
+| 2 | Latin | H-002 | 09:00 | 09:21 | 63 |
 | 3 | English Composition | G-003 | 09:40 | 10:00 | 60 |
 | 4 | Cartography | U-102 | 10:25 | 11:05 | 120 |
 | 5 | Applied Maintenance | Great Hall Utility Closet | 11:30 | 11:50 | 60 |
 | 6 | Campanology | G-301 | 12:15 | 12:50 | 105 |
 | 7 | Institutional Conduct | C-104 | 13:15 | 13:50 | 105 |
-| 8 | Records & Corrections | L-002 via L-001 | 14:15 | 14:55 | 120 |
-| 9 | Personal Hygiene | B-101 | 15:20 | 15:32 | 36 |
-| 10 | Hydrodynamics | B-102 | 16:20 | 16:37 | 51 |
-| 11 | Textile Management | B-201 | 17:30 | 17:55 | 75 |
-| 12 | Thermodynamics | G-000 | 18:50 | 19:16 | 78 |
+| 8 | Records & Corrections | L-002 with certified entry | 14:15 | 15:20 | 195 |
+| 9 | Personal Hygiene | B-101 | 15:40 | 15:56 | 48 |
+| 10 | Hydrodynamics | B-102 | 16:15 | 16:52 | 111 |
+| 11 | Textile Management | B-201 | 17:10 | 17:50 | 120 |
+| 12 | Thermodynamics | G-000 | 18:10 | 18:50 | 120 |
+| 13 | Comparative Anatomy | N-013 | 19:10 | 20:30 | 240 |
 
-Travel runs at 20× with ten real seconds of grace. Arrival records the mark and releases deadline pressure. A watched or skipped class ends at the same fixed time. After tea at 20:15, leave through the arch for the Gatehouse register. Retry restores the current departure, documents and machine settings. The older Changeover and Conduct comparisons retain their own clocks.
+Travel runs at 20× with ten real seconds of grace. Arrival records the mark and releases deadline pressure. A watched or skipped class ends at the same fixed time. The oak arch at 19:10 returns to the Gatehouse for Anatomy. Final dismissal is at 20:50. Retry restores the current departure, documents and machine settings. The older Changeover and Conduct comparisons retain their own clocks.
 
 ## 1. Delivered foundation — historical milestones 1–25 and approved recovery gates
 
@@ -61,7 +62,7 @@ The Great Hall has its heraldry, portraits, joinery, table settings, gallery and
 
 ### P1. Focused unfamiliar-player playtests and route fairness
 
-**Status: proposed for the twelve-class day.** Observe an unfamiliar player entering the day in timed mode, ideally without prompting. Record recognition of the new wing-letter numbering, where overloaded but accurate signs help or frustrate, whether they discover SHORT WAY by inference, and whether twelve lessons are fairly repeatable. **This is not a request to nerf tight deadlines automatically.** Document failures that yield useful knowledge vs failures caused by illegibility, collision or ambiguous directions.
+**Status: proposed for the thirteen-class day.** Observe an unfamiliar player entering the day in timed mode, ideally without prompting. Record recognition of the new wing-letter numbering, where overloaded but accurate signs help or frustrate, whether they discover SHORT WAY by inference, and whether thirteen lessons are fairly repeatable. **This is not a request to nerf tight deadlines automatically.** Document failures that yield useful knowledge vs failures caused by illegibility, collision or ambiguous directions.
 
 ### N1. Bell Tower and subsequent lessons
 

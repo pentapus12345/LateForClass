@@ -1,6 +1,6 @@
 # LateForClass
 
-LateForClass is a first-person browser game written in JavaScript, HTML, and CSS with Three.js r128. Beyond the Bell is a twelve-lesson school day. Follow the signs, find your place and make the next bell.
+LateForClass is a first-person browser game written in JavaScript, HTML, and CSS with Three.js r128. The Absent Pupil is a thirteen-lesson school day. Find your classroom, take your place and make the next bell.
 
 ## Run locally
 
@@ -10,33 +10,39 @@ From the repository root, start the local Python 3 server. It compresses models 
 python3 scripts/serve.py 8090
 ```
 
-Open <http://localhost:8090/> in a desktop browser and click **Begin School Day**. Follow the signs to S-001 and press **E** to open the door. Enter Mathematics to stop the travel clock. Walk to the brass card and press **E** to sit. **Enter** skips a registered lesson. After dismissal follow the satchel through the shutter or take Library Court to Latin. The browser needs WebGL and Pointer Lock. The game includes Three.js r128 and runs directly from source. [Three.js license](assets/vendor/three-r128/LICENSE)
+Open <http://localhost:8090/> in a desktop browser and click **Begin School Day**. Follow the signs to S-001 and press **E** to open the door. Enter Mathematics to stop the travel clock. Walk to the brass card and press **E** to sit. **Enter** skips a registered lesson. When the bell goes, watch what the pupil with the satchel does. Library Court still leads to Latin. The browser needs WebGL and Pointer Lock. The game includes Three.js r128 and runs directly from source. [Three.js license](assets/vendor/three-r128/LICENSE)
 
-Open the [level picker](http://localhost:8090/levels/) or click **Choose a level** from the game screen to browse all levels by name. The list comes from `assets/levels.json` and includes new levels automatically.
+Open the [level picker](http://localhost:8090/levels/) or click **Choose a level** from the game screen to test any lesson. **Begin at a lesson** starts the selected journey at its departure point with a fresh clock and continues through the day. Only journeys you play earn marks. Names and bells come from `DAY_REGISTER` in `js/SchoolDay.js`. The separate practice list includes the older levels from `assets/levels.json`.
 
 Share the main game URL to send players straight to the school day. The First Court bookmark `/?level=4` opens the same campaign. The level picker also links to the [standalone Mathematics challenge](http://localhost:8090/?level=4&challenge=mathematics). Use [Explore First Court](http://localhost:8090/?level=4&mode=explore) to visit the school at your own pace.
 
 ## The live school day
 
-The plain root `/` always runs the latest playable school day. It includes the Great Changeover after Mathematics, SHORT WAY in the Great Hall, the Bell Tower, Institutional Conduct and Paper Trail. The Catalogue Room leads to four more lessons, the sorting hall and the boiler house. Keep the same entry point for sharing and development. Only explicit links select a specific old level or test. The game saves controls and audio preferences independently of the chosen level.
+The plain root `/` always runs the latest playable school day. It includes the Great Changeover after Mathematics, SHORT WAY in the Great Hall, the Bell Tower, Institutional Conduct and Records & Corrections. The Catalogue Room leads to Distribution, the boiler house and Natural Sciences. Keep the same entry point for sharing and development. Only explicit links select a specific old level or test. The game saves controls and audio preferences independently of the chosen level.
 
 For development, revalidate entry HTML and scripts, including nested imports, on the host. Static servers such as `python3 -m http.server 8090` can still run the game. Use [the browser replay](tests/README.md#school-day-replay) to check the actual root after changes.
 
 | Purpose | Link |
 | --- | --- |
 | Latest day | [Begin School Day](http://localhost:8090/) |
-| Start at the Catalogue Room | [Lessons 9–12](http://localhost:8090/?lesson=9) |
+| Choose a journey | [All thirteen departures](http://localhost:8090/levels/) |
+| Live gallery | [Latin](http://localhost:8090/?lesson=2) |
+| From C-104 | [Records & Corrections](http://localhost:8090/?lesson=8) |
+| From the Catalogue Room | [Personal Hygiene](http://localhost:8090/?lesson=9) |
+| From the Gatehouse after tea | [Comparative Anatomy](http://localhost:8090/?lesson=13) |
 | Current changeover from S-001 | [Practice](http://localhost:8090/?mode=practice&experiment=first-two-bells) |
 | Original changeover for comparison | [Day](http://localhost:8090/?mode=day&experiment=changeover) or [practice](http://localhost:8090/?mode=practice&experiment=changeover) |
 | Other trials | [Audition](http://localhost:8090/?mode=explore&experiment=audition), [Conduct](http://localhost:8090/?mode=day&experiment=conduct), [Paper Trail](http://localhost:8090/?mode=practice&experiment=paper-trail) |
 
 ### Playing beyond the Bell Tower
 
-After Campanology, continue from the Bell Chamber. Check the Hall Pass, take the stairs down and follow the North Link to C-104. After Institutional Conduct, collect the Correction Slip by the classroom door, visit L-001 for a countersignature, then enter L-002. Use **E** when prompted. Retry restores the current departure, clock and documents. Restart Day returns to Mathematics.
+After Campanology, continue from the Bell Chamber. Check the Hall Pass and find C-104. Look at the margin during Institutional Conduct. During Records & Corrections, someone must certify the original entry before the registrar at L-002 can amend the record. The shorter L-001 countersignature exercise is still available in standalone Paper Trail practice.
 
-From L-002, turn towards Distribution. Use the public stair or jump over the linen trolley. Follow the pipe symbols, divert the carrier to Teaching and choose a crossing. The dock brake, service stair and brass footway allow a walking route. Leave Thermodynamics by the oak arch. The final register links to each completed journey.
+From L-002, look for Distribution. Watch the load markings and the machines. Walking routes are available throughout. Leave Thermodynamics by the oak arch and check your timetable again. The register after the last lesson links to each completed journey.
 
-Travel runs at 20 school seconds per real second. The countdown shows real time. The bell starts ten seconds of grace. A late mark counts, expiry offers a retry. The clock panel folds with **T**. Sound starts with the first user gesture. Options lets you adjust volume or mute the game. See [sound credits and rebuild instructions](assets/audio/README.md) and the [twelve-class timetable](ROADMAP.md).
+Use **E** to talk or inspect something nearby. Select a reply by number, mouse, or ↑/↓ and Enter. **Esc** leaves. **T** opens your timetable, pockets, notes and optional hints. Conversations and reading pause travel and machinery. **R** returns you to the last dismissal with the belongings you had then. You keep what you learned. Restart Day clears the notebook and returns to Mathematics.
+
+Travel runs at 20 school seconds per real second. The countdown shows real time. The bell starts ten seconds of grace. A late mark counts, expiry offers a retry. Sound starts with the first user gesture. Options lets you adjust volume or mute the game. See [sound credits and rebuild instructions](assets/audio/README.md) and the [thirteen-class timetable](ROADMAP.md).
 
 ## Controls and options
 
@@ -46,12 +52,12 @@ Changes apply when you play and are saved in this browser. **Back** returns to t
 
 | Input | Action |
 | --- | --- |
-| T | Unfold or fold the timetable during the school day |
+| T | Open or close the pocket timetable |
 | WASD | Move relative to the camera |
 | Mouse or arrow keys | Look around |
 | Space | Jump from the ground or a platform |
 | Enter | Skip a registered lesson |
-| E | Take a place, operate a machine, open doors, operate the latch, take documents, request a countersignature or confirm the Hallway objective |
+| E | Talk, inspect, take a place, use machinery or doors, handle documents or confirm the Hallway objective |
 | Escape | Pause and release the mouse. Click Resume to continue. |
 | R | Retry the current journey before check-in, or restart a standalone level |
 

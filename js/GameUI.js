@@ -26,18 +26,18 @@ class GameUI {
         this.optionsOpen = false;
     }
 
-    configure({ title, message, schedule, destinationNumber = schedule?.roomId, hasClock, hasInteraction, supportsViewToggle, dayMode = false }) {
+    configure({ title, message, schedule, destinationNumber = schedule?.roomId, hasClock, hasInteraction, supportsViewToggle, dayMode = false, journey = false }) {
         this.introTitle = title;
         this.introMessage = message;
         this.hasInteraction = hasInteraction;
         this.supportsViewToggle = supportsViewToggle;
         this.dayMode = dayMode;
         this.document.getElementById('timetable-key').hidden = !dayMode;
-        this.document.getElementById('school-day-link').hidden = dayMode;
+        this.document.getElementById('school-day-link').hidden = dayMode && !journey;
         this.schedulePanel.className = hasClock ? 'day-timetable' : '';
         if (dayMode) {
             this.schedulePanel.className += ' compact';
-            this.document.getElementById('timetable-key').textContent = 'T · Full timetable';
+            this.document.getElementById('timetable-key').textContent = dayMode ? 'T · Pocket timetable' : '';
         }
         this.document.getElementById('school-clock').hidden = !hasClock;
         this.renderSchedule(schedule, destinationNumber);
@@ -105,6 +105,65 @@ class GameUI {
         if (this.inspectionStatus.textContent !== (message ?? '')) {
             this.inspectionStatus.textContent = message ?? '';
         }
+    }
+
+    exchange(page, close, notebook) {
+        const box = this.document.createElement('dialog');
+        box.id = 'exchange';
+        box.classList.toggle('paper', notebook);
+        box.setAttribute('aria-labelledby', 'speaker');
+        this.container.append(box);
+        const leave = () => {
+            box.close();
+            box.remove();
+            close();
+        };
+        const render = ([name, line, options]) => {
+            box.replaceChildren();
+            const title = this.document.createElement('h2');
+            title.id = 'speaker';
+            title.textContent = name;
+            const message = this.document.createElement('p');
+            message.textContent = line;
+            message.setAttribute('aria-live', 'polite');
+            box.append(title, message);
+            for (const [i, [prompt, select]] of [...options, ['Leave', null]].entries()) {
+                const button = this.document.createElement('button');
+                button.textContent = select ? (i + 1) + '   ' + prompt : 'Esc   ·   ' + (options.length ? 'Leave' : 'Close');
+                button.onclick = () => select ? render(select()) : leave();
+                box.append(button);
+            }
+            box.querySelector('button').focus({ preventScroll: true });
+            box.scrollTop = 0;
+        };
+        box.oncancel = event => {
+            event.preventDefault();
+            leave();
+        };
+        box.onkeydown = event => {
+            event.stopPropagation();
+            const keys = [...box.querySelectorAll('button')];
+            const index = keys.indexOf(this.document.activeElement);
+            const digit = Number(event.key);
+            if (event.code === 'Tab') {
+                return;
+            }
+            event.preventDefault();
+            if (event.repeat) {
+                return;
+            }
+            if (event.code === 'Escape' || (notebook && event.code === 'KeyT')) {
+                leave();
+            } else if (event.code === 'ArrowDown' || event.code === 'ArrowUp') {
+                keys[(index + (event.code === 'ArrowDown' ? 1 : -1) + keys.length) % keys.length].focus();
+            } else if (digit > 0 && digit < keys.length) {
+                keys[digit - 1].click();
+            } else if ((event.code === 'Enter' || event.code === 'Space') && keys[index]) {
+                keys[index].click();
+            }
+        };
+        render(page);
+        box.showModal();
     }
 
     showPrefectDialogue(hasPass, respond) {
@@ -191,7 +250,7 @@ class GameUI {
         } else if (day?.phase === 'complete') {
             this.screenTitle.textContent = 'Day Complete';
             this.screenMessage.textContent = day.lessons.some(row => row.mark) ?
-                'Tomorrow — Normal Timetable. Select a lesson to repeat its journey.' : `${arrival}All lessons attended.`;
+                'Frog present. Pupil provisionally present. Select a journey to repeat.' : `${arrival}All lessons attended.`;
             this.startButton.textContent = 'Restart Day';
         } else if (phase === 'late') {
             this.screenTitle.textContent = 'You’re Late!';
@@ -267,6 +326,10 @@ class GameUI {
         this.dayLessons.replaceChildren(...lessons.map(({ schedule, roomNumber, status }) => {
             const item = this.document.createElement('li');
             item.className = status;
+            if (schedule.roomId === 'anatomy' && status === 'upcoming') {
+                item.textContent = '⌒   Brass clip';
+                return item;
+            }
             item.textContent = `${schedule.startTime} · ${schedule.className} · ${schedule.destinationLabel ?? roomNumber} · ${labels[status]}`;
             return item;
         }));
@@ -298,6 +361,9 @@ class GameUI {
                 const status = mark.margin <= 0 ? 'Late' : 'On time';
                 details.textContent = `${(mark.travel / 1000).toFixed(1)} s · ${status} · Retries ${mark.retries}`;
                 row.textContent = `${index + 1}. ${schedule.className}`;
+                if (schedule.roomId === 'catalogue-room') {
+                    row.append(' · Latin amended');
+                }
                 row.append(details);
                 return [row];
             }));
@@ -401,7 +467,7 @@ class GameUI {
     }
 
     renderView(debugView, running) {
-        this.viewStatus.hidden = !this.supportsViewToggle || !running;
+        this.viewStatus.hidden = !this.supportsViewToggle || !running || (this.dayMode && !debugView);
         this.viewToggle.hidden = !this.supportsViewToggle;
         if (this.supportsViewToggle) {
             const label = debugView ? 'Return to solid view' : 'Show collision outlines';

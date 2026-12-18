@@ -55,13 +55,14 @@
                     if (game?.querySelector('#start-button')?.disabled === false &&
                         game.querySelector('#lesson-announcement')?.hidden === false &&
                         game.querySelector('#announcement-class')?.textContent === 'Mathematics' &&
-                        game.querySelector('#day-lessons')?.children.length === 12 &&
-                        game.querySelector('#day-lessons')?.lastElementChild?.textContent.includes('G-000 · Thermodynamics')) {
+                        game.querySelector('#day-lessons')?.children.length === 13 &&
+                        game.querySelector('#day-lessons')?.children[11]?.textContent.includes('G-000 · Thermodynamics') &&
+                        game.querySelector('#day-lessons')?.lastElementChild?.textContent.includes('Brass clip')) {
                         return;
                     }
                     await new Promise(resolve => setTimeout(resolve, 50));
                 }
-                throw new Error('The normal game page did not show Mathematics and the twelve-class timetable');
+                throw new Error('The normal game page did not show Mathematics and the thirteen-class timetable');
             } finally {
                 page.remove();
             }
@@ -88,7 +89,7 @@
                 }, levels, cache.modelsFor(levels[2]));
                 cache.dispose();
                 const cases = [];
-                cases.push({ name: 'The twelve-class day opens through the normal game page', run: verifySchoolDayBootstrap });
+                cases.push({ name: 'The thirteen-class day opens through the normal game page', run: verifySchoolDayBootstrap });
                 registerWorldTests((name, run) => cases.push({ name, run }), levels, '../../assets/levels.json');
                 const schoolUrl = new URL(levels.find(level => level.id === 4).schoolFile, response.url);
                 const schoolResponse = await fetch(schoolUrl);

@@ -37,6 +37,7 @@ const BELL_MODES = [[164, .24, .73], [329, .38, .96], [394, .17, 1.4], [501, .16
 const BELL_STRIKES = [0];
 const SCHOOL_CUES = {
     roller: [98, 1.16],
+    whistle: [794, .69],
     inspection: [176, .21],
     refused: [104, .28],
     allowed: [345, .25],
@@ -77,6 +78,10 @@ function buildSchoolSound(context, name) {
                     sample += low * .2 * Math.exp(-age * 35);
                 }
             }
+        } else if (name === 'whistle') {
+            const phase = tau * (cue[0] * t + .77 * Math.sin(22 * t) - 1.21 * Math.exp(-t * 28));
+            sample = (.34 * Math.sin(phase) + .082 * Math.sin(phase * 2.02) + .17 * low) *
+                Math.min(1, t * 19) * Math.exp(-Math.max(0, t - .34) * 13);
         } else if (name === 'roller') {
             // Same sixteen slats and eased travel as the service mechanism.
             const u = Math.min(1, t / 1.15);

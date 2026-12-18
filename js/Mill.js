@@ -26,6 +26,9 @@ export function dressMill(k, cast) {
             block(140.76 + i * 2, 6, z, .124, 3, .12, teal, false, 0, (i % 2 ? 1 : -1) * .732);
         }
         for (const x of [144.6, 154.6, 164.6, 174.6]) {
+            if (x > 170 && z > 3) {
+                continue;
+            }
             pipe(x, 4.1, z, .037, 1.57, iron);
             pipe(x, 3.3, z, .41, .32, iron);
             pipe(x, 3.13, z, .79, .1, teal);
@@ -51,7 +54,24 @@ export function dressMill(k, cast) {
             pipe(140.4 + row * .24, 2, -35 + i * 4, .25, .12, brass, 'z');
         }
     }
-    sign(143.8, .91, -7, 3.2, .66, -PI / 2, ['PUBLIC STAIR', 'B-101     •     B-102']);
+    sign(143.804, 1.09, -9.97, 1.74, .51, -PI / 2, ['PUBLIC STAIR', 'B-101     •     B-102']);
+    block(143.85, 1.09, -9.97, .081, .56, 1.79, iron);
+    for (const z of [-10.72, -9.22]) {
+        block(143.92, .74, z, .09, 1.48, .07, teal);
+        for (const y of [.896, 1.28]) {
+            pipe(143.797, y, z, .043, .025, brass, 'x');
+        }
+    }
+    for (const z of [-9.05, -4.98]) {
+        for (let i = 0; i <= 5; i++) {
+            pipe(144 + i * 2, .46 - .72 * i, z, .061, 1.09, iron);
+            pipe(144 + i * 2, .87 - .72 * i, z, .093, .105, brass);
+        }
+        block(149, -.8, z, 10.64, .076, .073, teal, false, 0, -.345);
+    }
+    for (let i = 0; i < 20; i++) {
+        block(144.48 + .5 * i, -.18 * (i + .5) + .004, -7, .042, .012, 3.92, i % 5 ? 0x968356 : 0xc4ac74);
+    }
     sign(143.16, .39, -.15, 2.89, .36, -PI / 2, ['LINEN ONLY    ·    MIND THE STEP']);
     for (let j = 0; j < 4; j++) {
         pipe(143.35, .68, -1.86 + j * 1.08, .091, 1, brass, 'z');
@@ -80,9 +100,10 @@ export function dressMill(k, cast) {
     // The route through the catalogue aperture, the outbound skyway and
     // the live transfer below it can be read in the same sightline.
     for (const z of [2.64, 7.28, 12.8]) {
-        block(159.8, 1.27, z, 39.8, .25, .24, iron);
-        block(159.8, 1.12, z, 39.8, .073, .41, brass);
-        for (const x of [148, 158, 168, 178]) {
+        const span = z > 4 ? 29.6 : 39.8;
+        block(139.9 + span / 2, 1.27, z, span, .25, .24, iron);
+        block(139.9 + span / 2, 1.12, z, span, .073, .41, brass);
+        for (const x of [148, 158, 168]) {
             pipe(x, 3, z, .091, 3.78, iron);
         }
     }
@@ -120,8 +141,8 @@ export function dressMill(k, cast) {
     }
     const points = k.group(149, .94, 5);
     k.solid(points, 1.62, 0, 0, 3.63, .22, .23, brass);
-    const dispatch = sign(149, -.07, 4.08, 4, .7, PI, ['02    DISPATCH    ↑'], '#6c3326');
-    const teach = sign(149, -.07, 4.08, 4, .7, PI, ['01    TEACHING    ←']);
+    const dispatch = sign(149, -.07, 4.08, 4, .7, PI, ['II    ·    02'], '#6c3326');
+    const teach = sign(149, -.07, 4.08, 4, .7, PI, ['I    ·    01']);
     block(149, -.07, 4.18, 4.26, .88, .139, iron);
     for (const x of [147.34, 150.66]) {
         pipe(x, .58, 4.18, .04, 1.17, brass);
@@ -131,17 +152,25 @@ export function dressMill(k, cast) {
         teach.visible = s.teach;
         dispatch.visible = !s.teach;
     });
-    sign(157.6, -2.64, 10.74, 3.4, .53, PI, ['JUMP  HERE    ·    B-201   →']);
+    sign(157.6, -2.64, 10.74, 3.4, .53, PI, ['Inspection gallery    •   1897']);
     block(157.6, -3.08, 10.8, 3.54, 1.03, .124, teal);
-    sign(143.7, -2, 13.96, 3.82, .8, PI, ['DISPATCH   ·   02', 'Recall on right   /   Return to 01']);
+    sign(143.7, -2, 13.96, 3.82, .8, PI, ['EXAMINATION PAPERS', 'Each paper to be counted twice']);
     sign(154.16, -5.65, 13.94, 4.74, .82, PI, ['←    RECOVERY STAIR']);
-    sign(149, -1.24, 3.04, 4.77, .54, PI, ['PUPILS MUST TRAVEL SEPARATELY FROM LINEN']);
+    sign(149, -.57, 4.08, 4.77, .32, PI, ['PUPILS MUST TRAVEL SEPARATELY FROM LINEN']);
+    for (const x of [147.12,150.88]) {
+        pipe(x,-.68,3.07,.038,2.17,iron);
+    }
     sign(172.8, -1.43, 13.18, 4.1, .6, 0, ['GOODS LIFT   →   G-000']);
     sign(168, -1, 13.88, 3.2, .42, PI, ['G-000   ·   STAIRS   ↑   LIFT   ←']);
     sign(169.95, -.72, 8, 3.31, .47, -PI / 2, ['B-201   •   TEXTILE MANAGEMENT']);
-    sign(167.86, -.78, -7, 5, .59, -PI / 2, ['PERSONAL HYGIENE', 'Temporary teaching accommodation since 1894']);
+    sign(167.86, -.593, -7, 5, .51, -PI / 2, ['PERSONAL HYGIENE', 'Temporary teaching accommodation since 1894']);
     sign(166.8, -1.17, -11.72, 3.63, .67, 0, ['B-102   ·   WASH HALL    ←']);
-    sign(161.03, -1.5, -13.34, 3.8, .59, 0, ['●   Tank / bridge      ◇   Wash / grille']);
+    for (const z of [-11.72,-18.69]) {
+        const x = z === -11.72 ? 166.8 : 163.26;
+        for (const side of [-1,1]) {
+            pipe(x+side*1.1, (4.75 - (z === -11.72 ? .89 : .55)) / 2,z,.026,z === -11.72 ? 5.64 : 5.3, iron);
+        }
+    }
     // One red-tied parcel, two ends of the same short chute. The same
     // mesh changes track while hidden inside the two sorting hoods.
     const parcel = k.group(0, 0, 0);
@@ -195,7 +224,7 @@ export function dressMill(k, cast) {
         k.root.add(rig.root);
         return rig;
     });
-    k.visitors = pupils;
+    k.visitors = [...pupils];
     k.actions.push((s, t, player) => {
         pupils.forEach((rig, i) => {
             rig.root.position.set(168.6 - Math.max(0, 8 + i * 1.08 - t * 1.4), -3.6, -7);
@@ -244,6 +273,10 @@ export function dressMill(k, cast) {
         k.lamp(g, 173.2, -.67, -4.4 - i * 1.91, 5.1, .03, .1, 0xffffdd);
     }
     water(k);
+    laundry(k);
+    if (typeof document !== 'undefined') {
+        daylight(k);
+    }
 }
 
 function water(k) {
@@ -274,7 +307,64 @@ function water(k) {
         k.pipe(tank, 0, h, 0, 3, .14, brass);
     }
     k.panel(tank, 0, 0, 1.47, 1.54, 1, 0, ['●', 'TANK']);
-    const gauge = k.clock(g, 160.25, -.79, -19, 0, 1.09);
+    const gauge = k.group(164.65, -1.31, -18.97);
+    k.pipe(g, 164.65, -2.41, -19.07, .107, 2.37, iron);
+    k.pipe(gauge, 0, 0, 0, 1.13, .178, brass, 'z');
+    k.pipe(gauge, 0, 0, .091, 1.02, .029, linen, 'z');
+    for (let i = -10; i <= 10; i++) {
+        const tick = k.group(0,0,.116,0,gauge);
+        tick.rotation.z = i * .202;
+        k.solid(tick,0,.418,0,.017,i % 2 ? .041 : .098,.02,i < -6 ? 0x9d2717 : iron);
+    }
+    k.panel(gauge,0,-.276,.115,.472,.137,0,['WEIGHT'],'#fff1c7','#5d2715');
+    const needle = k.group(0,0,.143,0,gauge);
+    k.solid(needle,0,.149,0,.032,.506,.021,0xb42818);
+    k.pipe(gauge,0,0,.155,.099,.048,brass,'z');
+    // Four guides carry the cistern, independent of its moving cradle.
+    for (const side of [-1,1]) {
+        k.solid(tank,side*1.24,-1.64,0,.27,.22,3.27,teal);
+        k.solid(tank,0,-1.59,side*1.21,3.4,.27,.29,iron);
+        for (const end of [-1,1]) {
+            k.pipe(g,167.7+1.6*side,.46,-22.5+end*1.54,.126,14,iron);
+            k.pipe(tank,side*1.6,-1.59,1.54*end,.224,.354,brass);
+        }
+    }
+    k.pipe(g,167.7,5.03,-22.5,.36,4.41,teal);
+    k.pipe(g,167.7,6.98,-20.52,.33,4.09,teal,'z');
+    k.pipe(tank,0,1.92,0,.431,.94,brass);
+    k.pipe(tank,1.74,1.13,0,.224,1.1,copper,'x');
+    k.pipe(tank,2.22,-.09,0,.22,2.66,copper);
+    k.pipe(g,169.92,-2.56,-22.5,.32,8.12,teal);
+    for (let i = 0; i < 14; i++) {
+        k.solid(tank,-1.53,-1.46+i*.264,1.14,.267,.102,.18,brass,false,0,.34);
+    }
+    const pawl = k.group(165.76,-.37,-21.39);
+    k.solid(pawl,.173,0,0,.57,.157,.27,0xb34324);
+    k.pipe(g,165.76,-.37,-21.39,.215,.42,iron,'z');
+    k.pipe(g,165.76,-.39,-19.64,.071,3.64,brass,'z');
+    // Brass bolt pipe follows the beam to the far shutter. The smaller
+    // copper exhaust turns into the low wash return beside it.
+    for (const [x,z,h,width,colour] of [[159.9,-30.6,.75,.158,brass],[158.97,-28.89,-1.013,.103,copper]]) {
+        const span = -z - 17.93;
+        k.pipe(g,x,h,z+span/2,width,span,colour,'z');
+        k.pipe(g,x,(h-3.6)/2,-17.93,width,h+3.6,colour);
+        k.pipe(g,(x+156.31)/2,h,z,width,x-156.31,colour,'x');
+        k.pipe(g,156.31,(h-1.72)/2,z,width,h+1.72,colour);
+        for (let j = 0; j < 7; j++) {
+            k.pipe(g,x,h,z+j*span/7,width*1.34,.112,iron,'z');
+        }
+    }
+    const bolt = k.group(156.49,-2.1,-30.17);
+    k.pipe(bolt,0,0,0,.159,1.68,brass,'z');
+    k.pipe(bolt,0,0,.84,.256,.27,iron,'z');
+    k.panel(g,156.54,-.54,-31,1.85,.53,PI/2,['Ⅱ   ·   B-102']);
+    k.panel(g,157.44,-1.04,-26.92,2.87,.41,0,['◇    LOW RETURN']);
+    k.panel(g,163.26,-.78,-18.69,2.94,.51,0,['●  Weight    Ⅱ  Bolt    ◇  Wash']);
+    for (const [i,h] of [0,1,2].entries()) {
+        const mark = k.group(161.7,-1.74,-17.8);
+        k.panel(mark,0,0,.1,1.15,.26,0,[['●   WEIGHT','Ⅱ   BOLT','◇   WASH'][i]],'#762a1a');
+        k.actions.push(s => { mark.visible = s.circuit === ['tank','bolt','wash'][h]; });
+    }
     const jet = k.group(153.5, 0, -23);
     k.pipe(g, 155.42, 1.56, -23, .17, 4, copper, 'x');
     for (let i = 0; i < 45; i++) {
@@ -285,7 +375,9 @@ function water(k) {
     k.pipe(g, 153.5, 0, -23, 1.52, .16, brass);
     k.panel(g, 153.5, .66, -22.5, 2.4, .78, 0, ['◇    WASHDOWN']);
     k.actions.push((s, t) => {
-        gauge(s.spray > 0 ? 120 * t : 11 + 34 * (s.bypass + s.bridge));
+        needle.rotation.z = 2.02 - 4.04 * s.bridge;
+        pawl.rotation.z = s.latched ? -.16 : 1.31;
+        bolt.position.z = -30.17 + 1.27 * s.bolt;
         tank.position.y = 2.61 - s.bridge * 4.12;
         jet.visible = s.spray > 0;
         jet.rotation.y = t * 11;
@@ -302,5 +394,99 @@ function water(k) {
         }
         k.solid(g, 143, .09, z, 5.9, .24, .24, iron);
         k.lamp(g, 143, -.06, z, 1.82, .105, .29, 0xffecc3);
+    }
+}
+
+function laundry(k) {
+    const g = k.root;
+    const coach = k.group(174.5, 0, 8.5);
+    for (const y of [-3.68, .008]) {
+        k.solid(coach, 0, y, 0, 8.67, .145, 8.67, 0x6a3824);
+        for (const h of [.09, -.09]) {
+            k.solid(coach, -4.31, y + h, 0, .07, .05, 8.64, brass);
+        }
+    }
+    for (const side of [-1, 1]) {
+        for (let j = -4; j <= 4; j++) {
+            if (side === 1 || Math.abs(j + .5) > 1) {
+                k.solid(coach, side * 4.29, -1.8, j, .1, 3.51, .069, 0x873820);
+                k.solid(coach, side * 4.29, -3.01, j, .112, 1.02, .995, 0x984533);
+                k.solid(coach, side * 4.29, -.49, j, .114, .83, .995, 0x763b23);
+            }
+        }
+        k.solid(coach, 0, -3.11, side * 4.31, 8.6, .98, .13, 0x6a3320);
+        k.solid(coach, 0, -.42, side * 4.31, 8.6, .79, .13, 0x6a3320);
+        k.pipe(g, 169.74, .53, 8.5 + side * 4.28, .23, 8.23, iron);
+        k.solid(g, 169.82, .23, 8.5 + side * 4.35, .29, 7.7, .27, teal);
+    }
+    k.panel(coach, -4.35, -.58, 8 - 8.5, 3.2, .62, -PI / 2, ['B-201  ·  LAUNDRY CAR'], '#692318');
+    k.actions.push(s => { coach.position.y = s.coach; });
+    k.panel(g, 143.968, 1.91, -4, 1.83, .79, -PI / 2, ['I    /    II', 'One nick   ·   Clean', 'Two   ·   Examinations']);
+    k.panel(g, 149, -1.49, 3, 4.11, .52, PI, ['I     •     II        /        NEXT PAIR']);
+    const tags = ['│    Clean linen', '││   Papers'].map((name, i) => {
+        const tag = k.group(149, -2.06, 3.32);
+        k.panel(tag, 0, 0, 0, 1.6, .38, PI, [name], i ? '#813423' : '#ece0be', i ? '#ffebc2' : '#152f30');
+        k.solid(tag, 0, .28, .026, .032, .25, .036, brass);
+        return tag;
+    });
+    // Follow a model load around the points before sending the full deck.
+    const flag = k.group(0, -1.76, 3.61);
+    k.solid(flag,0,1.57,0,.032,2.97,.031,brass);
+    k.solid(flag, 0, 0, 0, .54, .26, .04, linen);
+    k.solid(flag, 0, 0, -.03, .054, .26, .017, iron);
+    k.actions.push((s, t) => {
+        tags[0].position.x = s.heldLoad ? 148.06 : 149.94;
+        tags[1].position.x = s.heldLoad ? 149.94 : 148.06;
+        const phase = t % 5;
+        flag.position.x = tags[0].position.x + Math.max(0, phase - 1.36) * 4;
+        flag.position.z = 3.61 + .43 * Math.min(3, phase);
+    });
+    for (let i = 0; i < 5; i++) {
+        k.solid(g, 141.22, -3.09, 8.17 + i * .89, 1.94, .97, .79, teal);
+        for (let n = 0; n < i + 4; n++) {
+            k.solid(g, 141.22, -2.58 + n * .055, 8.17 + i * .89, 1.22, .048, .72, 0xeed7a4);
+        }
+        k.solid(g, 141.22, -2.382 + i * .055, 8.17 + i * .89, .08, .024, .726, 0x9f2318);
+    }
+    k.panel(g, 141.64, -1.68, 10.18, 2.7, .61, PI / 2, ['DESPATCH   ·   ││', 'Please report illegible handwriting']);
+}
+
+function daylight(k) {
+    const g = k.root;
+    // Baked alpha masks only on fixed flagstones. The cool grid is the
+    // same rake in each pool and stops at the water and sorting pits.
+    const pass = (x, y, z, width, depth, kind) => {
+        const canvas = document.createElement('canvas');
+        canvas.width = canvas.height = 384;
+        const c = canvas.getContext('2d');
+        const wash = c.createRadialGradient(192,192,0,192,192,192);
+        wash.addColorStop(0, kind === 1 ? '#ffb84942' : kind === 2 ? '#100d0eac' : '#ffeea941');
+        wash.addColorStop(1, '#00000000');
+        c.fillStyle = wash;
+        c.fillRect(0,0,384,384);
+        if (!kind) {
+            c.globalCompositeOperation = 'destination-out';
+            c.transform(1,.32,0,1,0,-64);
+            for (let i = -1; i < 10; i++) {
+                c.fillRect(i * 53, -80, 3, 554);
+                c.fillRect(0, i * 53, 384, 4);
+            }
+        }
+        const map = k.own(new THREE.CanvasTexture(canvas));
+        const mesh = new THREE.Mesh(k.own(new THREE.PlaneGeometry(width, depth)),
+            k.own(new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false })));
+        mesh.rotation.x = -PI / 2;
+        mesh.position.set(x,y+.006,z);
+        g.add(mesh);
+    };
+    pass(160, -3.6, -7.3, 11.97, 11.34, 0);
+    pass(171.5, -3.6, -15.95, 13, 5.84, 0);
+    pass(145, -3.6, -30.2, 6, 11.6, 0);
+    pass(164.6, -3.6, -3.9, 6.4, 7.4, 1);
+    pass(142, 0, -7.7, 3.75, 5.5, 1);
+    pass(167.96, -3.6, -7.47, 1.84, 11, 2);
+    pass(156.05, -3.6, -31, 1.77, 9, 2);
+    for (const x of [159.7, 161.7, 163.1, 165.85]) {
+        pass(x, -3.6, -17.8, 1.23, 1.18, 2);
     }
 }

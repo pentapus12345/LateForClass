@@ -1,5 +1,5 @@
 // Survey coordinates in metres. Storey heights are the same on both sides of
-// each ordinary door. Only the distribution hatch and final exit fold space.
+// each ordinary door. Doorway pairs below describe the folded connections.
 const BOILER_DRUMS = [[161.58, 46.8, 5.98], [165.55, 50.1, 2.89], [180.16, 47.26, 1.68]];
 const SERVICE_CLASSES = [
     { id: 'hygiene', className: 'Personal Hygiene', number: 'B-101',
@@ -9,7 +9,8 @@ const SERVICE_CLASSES = [
     { id: 'textiles', className: 'Textile Management', number: 'B-201',
         box: [170, 179, 4, 13], door: ['x', 170, 8, 1], departure: [171.4, -3.6, 8, -3, 0, 1] },
     { id: 'thermodynamics', className: 'Thermodynamics', number: 'G-000',
-        box: [169, 178, 43, 51], door: ['z', 173, 43, 1] }
+        box: [169, 178, 43, 51], door: ['z', 173, 43, 1], departure: [173, -17.6, 49, 0, 3, 1] },
+    { id: 'anatomy', className: 'Comparative Anatomy', number: 'N-013' }
 ];
 
 function addLowerSchool(manifest) {
@@ -132,10 +133,12 @@ function addLowerSchool(manifest) {
                 wall(a, b, v - .1, v + .1);
             }
         }
-        slab('Lantern roof', a - .2, b + .2, c - .2, d + .2, top + .24, 'boards');
+        if (id !== 'textiles') {
+            slab('Lantern roof', a - .2, b + .2, c - .2, d + .2, top + .24, 'boards');
+        }
         definition.doors.push({ id, roomId: id, name: number + ' oak door', axis, x, y: h, z,
             width: 1.8, depth: .12, height: 2.46, color: '#604327', interactionRadius: 1.8,
-            asset: 'pointedOakDoor' });
+            surfaceColor: '#784324', receiveShadow: true });
         definition.rooms.push({ id, number, kind: 'classroom', destinationLabel: number + ' · ' + className,
             bounds: { x: (a + b) / 2, z: (c + d) / 2, y: h, width: b - a - .3, depth: d - c - .3, height: 3.8 } });
         definition.signs.push({ name: number + ' plaque', lines: [number, className], x: side ? x - swing * .15 : x + 2,
@@ -160,6 +163,8 @@ function addLowerSchool(manifest) {
     block('Pipe chase', 145.8, 146, -27, -13, y, 1.2);
     block('Wash bay return', 146, 154, -13.2, -13, y, 1.2);
     steps(150, -26.8, 0, .43, 3, y, -6.6, 17);
+    slab('Wash return canopy', 155.69, 159.09, -29.82, -26.93, -1.18, '#405c62');
+    block('Return duct', 155.74, 155.97, -29.81, -27, y, -1.18, '#3e5e60');
     slab('Receiving dock', 146, 152, 2, 3, y);
     slab('Teaching dock', 167, 180, 2, 14, y, 'boards');
     slab('Flying gallery', 154, 167, 8.4, 10.8, y, 'boards');
@@ -210,7 +215,10 @@ function addLowerSchool(manifest) {
     for (const x of [173, 177]) {
         block('Lift glazing', x - .07, x + .07, 15.5, 19.5, bottom, 0, '#9bc4bb', .13);
     }
-    block('Upper shaft', 173, 177, 15.35, 15.5, bottom, y, '#263839');
+    block('Upper shaft', 173, 177, 15.35, 15.5, bottom, -10.6, '#263839');
+    block('Upper shaft', 173, 177, 15.35, 15.5, -7.9, y, '#263839');
+    slab('Gallery landing', 172.4, 180, 14.98, 15.5, -10.6, 'boards');
+    slab('Gallery junction', 172.4, 173, 15.5, 17, -10.6, 'boards');
     block('Lower shaft', 173, 177, 19.5, 19.65, bottom + 2.7, 0, '#263839');
     for (let i = 0; i < 4; i++) {
         const h = y - i * 3.5;
@@ -245,5 +253,134 @@ function addLowerSchool(manifest) {
     // walls. Join the gallery parapet to the outer wall behind the case.
     definition = manifest.areas.find(a => a.id === 'upper-schools').definition;
     block('Atlas case end wall', 67.8, 68, 96.48, 99.7, 3.24, 6.45, '#63432a');
+    // A real balcony on Library Court. The gap to the arcade is wider
+    // than a full running jump and the lawn remains accessible underneath.
+    const north = manifest.areas.find(a => a.id === 'north-teaching');
+    north.required.push([52, 69, 55, 73]);
+    definition = north.definition;
+    slab('Translation gallery', 54, 66, 57, 64, 1.2, 'boards');
+    block('Gallery backing', 54, 66, 57, 57.22, 1.2, 4.85, 'ashlar');
+    for (const x of [54, 65.8]) {
+        block('Gallery returns', x, x + .2, 57, 64, 1.2, 2.46, '#375650');
+        for (const z of [57, 63.6]) {
+            block('Gallery piers', x - .1, x + .3, z, z + .4, -.13, .96);
+        }
+    }
+    block('Brass rail', 54.2, 65.8, 63.84, 64, 1.2, 2.41, '#a1cbd3', .09);
+    for (const x of [59.7, 61.7]) {
+        block('Janus jamb', x, x + .2, 61.27, 61.53, 1.2, 4, '#643722');
+    }
+    block('Janus head', 59.7, 61.9, 61.27, 61.53, 3.58, 4, '#643722');
+    const wall = definition.platforms.find(w => w.name === 'Latin south wall');
+    wall.height = .84;
+    block('Latin clerestory', 54, 61, 73.32, 73.68, 3.12, 3.7);
+    block('Latin glazing', 54, 61, 73.42, 73.58, .84, 3.12, '#adcdd2', .12);
+    block('Plinth', 60.03, 60.77, 70.72, 71.46, 0, 1.12, '#856746');
+    // The staff shortcut rises in a narrow service stair. It opens onto
+    // the existing jumping gallery, not a second copy of the Hall.
+    const lodge = 'records-stair';
+    definition = { platforms: [], doors: [], signs: [], rooms: [], surfaceFinishes: finishes };
+    manifest.areas.push({ id: lodge, required: [[203, 211, -1, 15]], definition });
+    slab('Staff vestibule', 205, 209, 0, 3, 0, 'boards');
+    steps(205, 3, 0, .4, 4, 0, 3.78, 19);
+    slab('Staff landing', 205, 209, 10.6, 14, 3.78, 'boards');
+    for (const x of [205, 209]) {
+        block('Stair panelling', x - .1, x + .1, 0, 14, -.3, 8, '#485c52');
+    }
+    block('Stair backing', 205, 209, -.1, .1, 0, 8, 'boards');
+    block('Stair end', 205, 209, 13.9, 14.1, 0, 8, 'boards');
+    slab('Staff ceiling', 205, 209, 0, 14, 8, 'boards');
+    const staff = [
+        opening('gatehouse', -24, 0, -6.35, 0, -1, 1.86, 2.53, [-28, -22, -7, 0]),
+        opening(lodge, 207, 0, .55, 0, -1, 1.86, 2.53, [204, 210, 0, 8])
+    ];
+    const hall = [
+        opening(lodge, 207, 3.78, 13.4, 0, 1, 1.52, 2.51, [204, 210, 1, 14]),
+        opening('great-hall', 74.78, 3.54 + .24, 42.84, 1, 0, 1.52, 2.51, [70, 76, 39, 44, 3.4, 6.6])
+    ];
+    hall[1].exitOnly = true;
+    staff.enabled = () => exit.story?.last === 'paper-trail';
+    staff.preloading = () => !exit.story?.staffDoorOpen;
+    hall.enabled = () => staff.enabled() && !staff.preloading();
+    hatch.enabled = () => exit.story?.last !== 'paper-trail' || exit.story.flags.filed;
+    manifest.doorways.push(staff, hall);
+    // Sciences is reached from the tall Library walk. The high freight
+    // threshold is above the same theatre floor as the ordinary entrance.
+    const annex = (id, required) => {
+        definition = { platforms: [], doors: [], signs: [], rooms: [], surfaceFinishes: finishes };
+        manifest.areas.push({ id, required: [required], definition });
+    };
+    const science = 'natural-sciences', stores = 'cold-store';
+    annex(science, [224, 256, 1, 19]);
+    slab('Preparation floor', 225, 254, 2, 18, 0, 'boards');
+    slab('Lantern ceiling', 225, 254, 2, 18, 8.4, 'boards');
+    for (const z of [2, 18]) {
+        block('Theatre wall', 225, 254, z - .1, z + .1, -.1, 8.2, '#8f6044');
+    }
+    for (const x of [225, 254]) {
+        block('Gable', x - .1, x + .1, 2, 18, -.1, 8.2, '#645040');
+    }
+    for (const [a,b] of [[2,9.1],[10.9,18]]) {
+        block('Preparation partition', 235.9, 236.1, a, b, 0, 3.12, 'boards');
+    }
+    block('Transom', 235.9, 236.1, 9.1, 10.9, 2.46, 2.58, 'boards');
+    definition.doors.push({ id: 'anatomy', name: 'Theatre', alternateEntrance: true, roomId: 'anatomy', axis: 'x', x: 236, y: 0, z: 10,
+        width: 1.8, depth: .12, height: 2.46, color: '#754224', interactionRadius: 1.8 });
+    definition.rooms.push({ id: 'anatomy', kind: 'classroom', number: 'N-013',
+        bounds: { x: 245, y: 0, z: 10, width: 17.7, height: 8, depth: 15.7 } });
+    for (let j = 0; j < 3; j++) {
+        for (const z of [4, 12]) {
+            slab('Raked seating', 242.7 + 1.78 * j, 244.48 + 1.78 * j, z, z + 4, (j + 1) * .18, 'boards');
+        }
+    }
+    block('Swift bench', 241.52, 242.74, 8.41, 9.04, 0, .88, 'boards');
+    block('Preparation case', 225.54, 226.45, 3.5, 8, 0, 2.6, '#c9efee', .17);
+    block('Preparation case', 225.54, 226.45, 12, 16.5, 0, 2.6, '#c9efee', .17);
+    slab('Freight balcony', 248.9, 253.8, 2, 6, 3.24, 'boards');
+    steps(249, 6, 0, .46, 3.1, 3.24, 0, 18);
+    for (const x of [249.06,253.73]) {
+        block('Freight rail', x - .056, x + .056, 2, 6, 3.24, 4.26, '#764326');
+    }
+    definition.lighting = { replaces: ['Tower entry lantern light','Tower middle flight light','Bell Chamber light'],
+        lights: [[233,3,8],[243,4,9],[251,4,13]].map(([x,y,z],i) => ({ name: 'Theatre pendant ' + i,
+            type: 'point', position: { x,y,z }, color: '#ffda9d', intensity: 1.7, distance: 13, decay: 1 })) };
+    annex(stores, [201, 220, 32, 50]);
+    slab('Cold floor', 202, 218, 33, 49, 0);
+    slab('Insulated ceiling', 202, 218, 33, 49, 4, '#94abad');
+    for (const z of [33,49]) {
+        block('Cold wall', 202, 218, z - .12, z + .12, -.1, 4, '#719399');
+    }
+    for (const x of [202,218]) {
+        block('Cold wall', x - .12, x + .12, 33, 49, -.1, 4, '#68858d');
+    }
+    for (const [a,b] of [[33,39],[41,45],[47,49]]) {
+        block('Insulation', 207.82, 208.18, a, b, 0, 4, '#59767a');
+    }
+    for (const z of [40,46]) {
+        block('Seal', 207.82, 208.18, z - 1, z + 1, 2.64, 4, '#617d80');
+    }
+    for (const x of [210.35,213,215.65]) {
+        block('Freezer', x - 1.18, x + 1.18, 33, 34.36, 0, 2.64, '#c1d2d2');
+    }
+    definition.lighting = { replaces: ['Reading lantern light', 'Scholars passage lamp light'],
+        lights: [[205,2.9,40],[213,2.6,36]].map(([x,y,z],i) => ({ name: 'Cold strip ' + i,
+            type: 'point', position: { x,y,z }, color: '#c3faff', intensity: 1.68, distance: 12, decay: 1 })) };
+    const link = (a,b) => {
+        const pair = [a,b];
+        manifest.doorways.push(pair);
+        return pair;
+    };
+    link(opening('library-gallery',48.86,0,61.5,1,0,2.45,4.62,[46,50,57,67]),
+        opening(science,225.74,0,10,-1,0,2.45,4.62,[225,237,3,17]));
+    link(opening(steam,181.38,bottom,26.5,1,0,2.3,2.9,[172,182,21,30]),
+        opening(stores,202.69,0,40,-1,0,2.3,2.9,[202,208,36,44]));
+    link(opening(science,230,0,2.71,0,-1,2.2,2.68,[225,235,2,8]),
+        opening(stores,205,0,33.72,0,-1,2.2,2.68,[202,208,33,38]));
+    const freight = link(opening(stores,217.29,0,40,1,0,2.42,2.8,[209,218,34,46]),
+        opening(science,250.5,3.24,2.71,0,-1,2.42,2.8,[248,254,2,10,2,7]));
+    const delivery = link({ ...staff[0] }, opening(stores,202.69,0,46,-1,0,1.86,2.53,[202,208,44,49]));
+    freight.enabled = () => ['anatomy', 'explore'].includes(exit.story?.last);
+    delivery.enabled = () => exit.story?.last === 'anatomy';
+    delivery.preloading = staff.preloading;
     return exit;
 }

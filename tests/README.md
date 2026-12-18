@@ -75,7 +75,7 @@ The streaming cases exercise the shipped approach and retention regions over ten
 
 ## School day replay
 
-Start `python3 scripts/serve.py 8090` at the repository root. Use Node 22+ with desktop Chrome installed. Set `CHROME` to the browser executable outside the standard macOS location. Each invocation uses a fresh temporary Chrome profile, 1920 × 1080 rendering and muted output. The runner finds the game through the DevTools protocol, reads positions and observed attendance, and sends browser mouse and key events. It never advances a lesson or sets a pose or time. Check the twelve `ATTENDED` lines, twelve `SEAT` prompts and the `REGISTER` line. Screenshots taken from positioned inspection cameras are separate visual fixtures.
+Start `python3 scripts/serve.py 8090` at the repository root. Use Node 22+ with desktop Chrome installed. Set `CHROME` to the browser executable outside the standard macOS location. Each invocation uses a fresh temporary Chrome profile, 1920 × 1080 rendering and muted output. The runner finds the game through the DevTools protocol, reads positions and observed attendance, and sends browser mouse and key events. It never advances a lesson or sets a pose or time. Check the thirteen `ATTENDED` lines, thirteen `SEAT` prompts and the `REGISTER` line. Screenshots taken from positioned inspection cameras are separate visual fixtures.
 
 ```sh
 node tests/replay/school-day.mjs day
@@ -86,12 +86,22 @@ node tests/replay/school-day.mjs profile
 node --test tests/movement/*.test.mjs
 ```
 
-The default URL is the root. `day` returns through the service opening, then completes all twelve lessons. Use `RETRIES=1` to miss the Conduct and Records deadlines and verify both retried departures. Use `Q='?mode=day&experiment=changeover' node tests/replay/school-day.mjs control` for the original six via Library Court. `library`, `fast`, `curious` and `hesitant` stop at Latin. Set `BASE` for a different local server and `Q` for an explicit query string. For example, use `Q='?mode=practice&experiment=first-two-bells' node tests/replay/school-day.mjs fast` to test the immediate exit. Replace `fast` with `counterflow` to hold the Mathematics doorway, back through the pupils and turn around for Latin. In `profile`, the first of four traversals uses an empty profile. Three further navigations reuse the browser cache. Set `RUNS=1 COLD=1` for a separate cache-disabled pass. The profiler measures browser calls and frame intervals. GPU execution can outlast the JavaScript calls being measured.
+The default URL is the root. `day` uses the gallery, the staff route and the full thirteen-lesson timetable. Use `RETRIES=1` to miss the Conduct and Records deadlines and verify both retried departures. Use `Q='?mode=day&experiment=changeover' node tests/replay/school-day.mjs control` for the original six via Library Court. `library`, `fast`, `curious` and `hesitant` stop at Latin. Set `BASE` for a different local server and `Q` for an explicit query string. For example, use `Q='?mode=practice&experiment=first-two-bells' node tests/replay/school-day.mjs fast` to test the immediate exit. Replace `fast` with `counterflow` to hold the Mathematics doorway, back through the pupils and turn around for Latin. In `profile`, the first of four traversals uses an empty profile. Three further navigations reuse the browser cache. Set `RUNS=1 COLD=1` for a separate cache-disabled pass. The profiler measures browser calls and frame intervals. GPU execution can outlast the JavaScript calls being measured.
 
 The lower school and interruption checks use the same runtime. Set `STILLS` to an existing directory to save arrival, machinery and register views. The full `day` proof needs no query. The lower entries begin at genuine departure checkpoints and only award marks for lessons actually played.
 
 ```sh
-node --test tests/movement/beyond.test.mjs
+node --test tests/movement/beyond.test.mjs tests/movement/absence.test.mjs
+node tests/replay/school-day.mjs chooser
+Q='?lesson=2' STRAIGHT=1 node tests/replay/school-day.mjs curious
+Q='?lesson=8' DESK=1 NO_SLIP=1 PUBLIC=1 node tests/replay/school-day.mjs lower
+Q='?lesson=9' TIMEOUT=1 node tests/replay/school-day.mjs lower
+Q='?lesson=10' DETOURS=1 node tests/replay/school-day.mjs lower
+Q='?lesson=12' EARLY=1 RETRY_CASE=1 node tests/replay/school-day.mjs recall
+Q='?lesson=8' LOCKED=1 REPLY=arrows node tests/replay/school-day.mjs lower
+Q='?lesson=13' LOCKED=1 SERVICE=1 REPLY=mouse node tests/replay/school-day.mjs lower
+Q='?lesson=13' MIX=1 REPLAY_LEG=1 node tests/replay/school-day.mjs lower
+KIT=3 TALLY=1 INTRO=1 MIX=1 node tests/replay/school-day.mjs day
 node tests/replay/school-day.mjs attendance
 node tests/replay/school-day.mjs late
 node tests/replay/school-day.mjs shortcut
@@ -105,6 +115,10 @@ RUNS=2 node tests/replay/school-day.mjs profile
 ```
 
 `attendance` waits until just before the bell, backs out and returns, pauses seated, changes browser focus, retries Latin and restarts. `late` waits into grace, then expires Latin. `shortcut` takes the atlas opening both ways. `stairs` uses washdown, the brake and the service stair. `DETOURS` adds a wrong turn at each new lesson. `recover` intentionally misses the moving transfer and takes the piston. `recall` retries after a call, pauses in the moving lift and rides in both directions. `explore` returns via the second crossing. `SKIP` sends Enter after registration. `MEASURE` enables separate instrumentation. Profile rows are median, 95th percentile and maximum for frame intervals in ms, calls, triangles, geometries and textures. `visits` records changes to the active area set.
+
+`chooser` clicks all thirteen links, checks the active lesson, inventory, pocket timetable and initial story state, then opens the ordinary root again. `CHECKPOINT=1` tests R after walking. `TIMEOUT=1` waits out the bell and grace. `STRAIGHT` checks the gallery rail before trying IN and OUT. `DESK` starts with the library offices and a mistaken ledger request. `PUBLIC` returns without the staff stair. `PIKE` requests help with a load. `EARLY` takes a case before leaving Thermodynamics. `SERVICE` uses the porter during Anatomy and `MIX` checks local recovery with the wrong case. `READ` lines are observed exchange intervals and `WAIT` lines are explicit machinery waits within active travel. The register is authoritative for margins.
+
+`LOCKED` walks against the staff door before obtaining the porter's permission, then tries it again after the exchange. Run it with `?lesson=8` or `?lesson=13` and `SERVICE`. `REPLY` selects the input method in dialogue. The default uses the number row. Combine `RETRY_CASE` and `EARLY` to retry Anatomy after carrying the case through the arch.
 
 The day replay looks up at the parcel chute after calling the carrier. This is mouse input from the driver. Players choose where to look. The register check compares every replay link against the journeys taken. With `REPLAY_LEG=1` the driver also clicks the first earned row and starts the journey again with an empty register. Leave this option off for the full film.
 

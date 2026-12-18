@@ -437,6 +437,7 @@
             margin-top: 1rem;
             color: #f0b765;
         }
+        body:has(#exchange[open]) #schedule-panel { display: none; }
         #register {
             width: min(94vw, 42rem);
             max-height: 48vh;
@@ -469,6 +470,22 @@
         }
         #start-screen { overflow-y: auto; justify-content: safe center; }
         #start-screen:has(#register:not([hidden])) :is(#instructions, .level-picker-link, #result-timing) { display: none; }
+        #exchange {
+            position: fixed; inset: auto 0 4vh; margin: auto; width: min(49rem, 88vw);
+            max-height: 44vh; overflow: auto; padding: 1em 1.4em; color: #fff3cf;
+            background: #102d29f7; border: 1px solid #c99e5d; border-radius: 5px;
+            font: clamp(16px, 1.23vw, 23px)/1.35 Georgia, serif; text-align: left;
+        }
+        #exchange::backdrop { background: linear-gradient(transparent 48%, #0a141266); }
+        #exchange h2 { margin: 0; color: #f8d389; font-size: 1em; letter-spacing: .06em; }
+        #exchange p { margin: .5em 0 .8em; white-space: pre-line; }
+        #exchange button { display: block; padding: .36em; text-align: left; color: #fff7dc; width: 100%;
+            font: inherit; border: 0; border-top: 1px solid #bcaa8466; background: none; cursor: pointer; }
+        #exchange button:is(:hover, :focus-visible) { background: #f6eace; color: #142a23; }
+        #exchange button:last-child { font-size: .86em; color: #c2b894; text-align: right; }
+        #exchange button:last-child:is(:hover,:focus-visible) { color:#102d29; }
+        #exchange.paper { inset: 0; max-height: 83vh; width: min(36rem, 88vw); }
+        #game-container:has(#exchange[open]) :is(#start-screen, #objective, #caption) { display:none; }
     </style>
 </head>
 <body>
@@ -586,28 +603,29 @@
     </main>
     <script src="assets/vendor/three-r128/three.min.js"></script>
     <script src="assets/vendor/three-r128/GLTFLoader.js"></script>
-    <script src="assets/gameConfig.js?v=bell-1"></script>
-    <script src="js/controls.js?v=bell-1"></script>
-    <script src="js/Wall.js?v=bell-1"></script>
-    <script src="js/EnvironmentObjectFactory.js?v=bell-1"></script>
-    <script src="js/ModelCache.js?v=bell-1"></script>
-    <script src="js/LightingManager.js?v=bell-1"></script>
-    <script src="js/SchoolDefinition.js?v=bell-1"></script>
-    <script src="js/Level.js?v=bell-1"></script>
-    <script src="js/short-way/Threshold.js?v=bell-1"></script>
-    <script src="js/short-way/ApertureRenderer.js?v=bell-1"></script>
-    <script src="js/short-way/ShortWay.js?v=bell-1"></script>
-    <script src="js/World.js?v=bell-1"></script>
-    <script src="js/Player.js?v=bell-1"></script>
-    <script src="js/SchoolClock.js?v=bell-1"></script>
-    <script src="js/GameSession.js?v=bell-1"></script>
-    <script src="js/LowerSchool.js?v=bell-1"></script>
-    <script src="js/Machinery.js?v=bell-1"></script>
-    <script src="js/SchoolDay.js?v=bell-1"></script>
-    <script src="js/GameUI.js?v=bell-1"></script>
-    <script src="js/SchoolAudio.js?v=bell-1"></script>
-    <script src="js/SchoolInhabitants.js?v=bell-1"></script>
-    <script src="js/Game.js?v=bell-1"></script>
-    <script src="js/main.js?v=bell-1"></script>
+    <script src="assets/gameConfig.js?v=absence-1"></script>
+    <script src="js/controls.js?v=absence-1"></script>
+    <script src="js/Wall.js?v=absence-1"></script>
+    <script src="js/EnvironmentObjectFactory.js?v=absence-1"></script>
+    <script src="js/ModelCache.js?v=absence-1"></script>
+    <script src="js/LightingManager.js?v=absence-1"></script>
+    <script src="js/SchoolDefinition.js?v=absence-1"></script>
+    <script src="js/Level.js?v=absence-1"></script>
+    <script src="js/short-way/Threshold.js?v=absence-1"></script>
+    <script src="js/short-way/ApertureRenderer.js?v=absence-1"></script>
+    <script src="js/short-way/ShortWay.js?v=absence-2"></script>
+    <script src="js/World.js?v=absence-1"></script>
+    <script src="js/Player.js?v=absence-1"></script>
+    <script src="js/SchoolClock.js?v=absence-1"></script>
+    <script src="js/GameSession.js?v=absence-1"></script>
+    <script src="js/LowerSchool.js?v=absence-2"></script>
+    <script src="js/Machinery.js?v=absence-2"></script>
+    <script src="js/SchoolDay.js?v=absence-1"></script>
+    <script src="js/GameUI.js?v=absence-1"></script>
+    <script src="js/SchoolAudio.js?v=absence-1"></script>
+    <script src="js/SchoolInhabitants.js?v=absence-1"></script>
+    <script src="js/Casebook.js?v=absence-3"></script>
+    <script src="js/Game.js?v=absence-3"></script>
+    <script src="js/main.js?v=absence-1"></script>
 </body>
 </html>

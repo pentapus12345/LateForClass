@@ -1,4 +1,4 @@
-import { Fittings } from './Fittings.js?v=bell-1';
+import { Fittings } from './Fittings.js?v=absence-1';
 import { Walker } from './Cast.js?v=morning-1';
 
 const PI = Math.PI;
@@ -8,7 +8,7 @@ export const TUTORS = {
     mathematics: 'euclid', latin: 'cicero', 'english-composition': 'quill', cartography: 'mercator',
     'applied-maintenance': 'engineer', campanology: 'warden', 'institutional-conduct': 'registrar',
     'paper-trail': 'mercator', hygiene: 'chemist', hydrodynamics: 'engineer', textiles: 'quill',
-    thermodynamics: 'kelvin'
+    thermodynamics: 'kelvin', anatomy: 'chemist'
 };
 const ROOMS = {
     mathematics: [[26, 0, 41.25, 0], [25.34, 44.12], [26.3, 45.53, PI],
@@ -33,6 +33,8 @@ const ROOMS = {
         'Pressure    =    Force / Area', 'Dry your conclusions.', 'Raise your exercise books.', 'Nearly high water.', 'We have already covered the floor.'],
     textiles: [[173.28, -3.6, 8, PI / 2], [177.38, 8.42], [178.68, 8, -PI / 2],
         'The permanent press', 'Found    ·    One collar', 'No creases in the register.', 'A close shave with the rollers.', 'You have missed the first wash.'],
+    anatomy: [[240.55, 0, 10, -Math.PI / 2, true], [239.24, 11.86], [236.29, 13.37, PI / 2],
+        'Class Amphibia', 'Rana temporaria  ·  IV', 'Both accounted for, provisionally.', 'Just in time. The other one is early.', 'The frog has a note. Have you?'],
     thermodynamics: [[173, -17.6, 46.43, 0], [171.57, 48.6], [170.9, 50.32, PI],
         'Latent heat', 'Tea    ·    Two sugars', 'A moment. The kettle is coming up.', 'Just before boiling point.', 'Your tea has gone cold.']
 };
@@ -127,6 +129,13 @@ export class Lesson extends Fittings {
         this.teacher = this.figure(tx, y, tz, teacherAngle, true);
         this.facing = teacherAngle;
         this.writing = Math.atan2(bx - tx, bz - tz);
+        if (id === 'institutional-conduct') {
+            const roll = cast.world.story?.latin;
+            const approach = roll?.gallery ? 'Gallery' : 'Library Court';
+            this.panel(board,0,-.86,.054,3.2,.48,0,[
+                'LATIN    ×    ' + approach + '  ' + (roll?.time ?? '') + '    ×    H-002  ' + (roll?.roll ?? ''),
+                'Duplicate   ·   strike out BOTH'], '#eddbac', '#7b2218');
+        }
         this.populate(x, y, z, yaw);
         this.action = this.demonstration(x, y, z, tx, tz, yaw);
         this.bake();
@@ -216,7 +225,16 @@ export class Lesson extends Fittings {
                 this.solid(pupil.book, 0, 0, 0, .466, .025, .284, 0xffe3ae);
             }
         };
-        if (this.id === 'mathematics') {
+        if (this.id === 'anatomy') {
+            for (let j = 0; j < 3; j++) {
+                for (const z of [5.32, 6.7, 13.3, 14.68]) {
+                    const x = 243.59 + 1.78 * j;
+                    const height = .18 * (j + 1);
+                    this.figure(x, height, z, -PI / 2);
+                    this.desk(this.group(x, height, z, -PI / 2), 0, .59);
+                }
+            }
+        } else if (this.id === 'mathematics') {
             for (const dx of [-2.41, -1.37, 1.37, 2.41]) {
                 for (const dz of [-1.54, .21, 1.74]) {
                     add(dx, dz, true);
@@ -270,6 +288,10 @@ export class Lesson extends Fittings {
         const prop = this.group(.32, 1, .42, 0, g);
         const box = (...spec) => this.solid(prop, ...spec);
         switch (this.id) {
+            case 'anatomy':
+                box(0, 0, 0, .42, .032, .29, 0xf0d29b);
+                box(.19, .058, 0, .023, .034, .18, 0x692821);
+                return t => { prop.rotation.x = .46 + .27 * Math.sin(t * 3); };
             case 'mathematics': {
                 const bag = this.group(x, y + .98, z + .83);
                 this.solid(bag, 0, 0, 0, .52, .36, .18, 0x783c1e);
@@ -326,9 +348,19 @@ export class Lesson extends Fittings {
                 this.panel(prop, 0, .134, .04, .51, .16, 0, ['B-101  ·  DISTRIBUTION'], '#ffe7a5', '#391704').rotation.x = -1.05;
                 return t => { prop.position.z = .55 + .45 * clamp(t - .7); };
             case 'hygiene':
-                box(0, 0, 0, .21, .28, .17, 0xe2e4d9);
-                this.pipe(prop, 0, .12, .12, .15, .27, 0x9aabac, 'z');
-                return t => { prop.position.x = .22 + .42 * Math.sin(t * 3); };
+                this.solid(g, .36, 1.12, .22, .071, 1.25, .071, 0x355352);
+                box(0, 0, 0, .25, .31, .19, 0x518abb);
+                for (const h of [-.14, .12]) {
+                    box(0, h, 0, .274, .041, .21, 0xcd9843);
+                }
+                this.pipe(g, .09, 1.06, .44, .128, .146, 0x79543b, 'z');
+                const catchArm = this.group(.09, 1.06, .44, 0, g);
+                this.solid(catchArm,.149,0,0,.36,.047,.055,0xb23b24);
+                return t => {
+                    const rise = clamp(t - .38);
+                    prop.position.y = .79 + rise * .47;
+                    catchArm.rotation.z = -1.32 * (1 - clamp((t - 1.33) * 2));
+                };
             case 'hydrodynamics': {
                 this.pipe(prop, 0, .26, 0, .41, .1, 0xbd8838, 'z');
                 this.pipe(prop, 0, .26, .055, .36, .02, 0xffefbd, 'z');
@@ -397,6 +429,9 @@ export class Lesson extends Fittings {
     }
 
     update(dt, player, session, now) {
+        if (this.id === 'textiles') {
+            this.root.position.y = this.cast.world.machines.state.coach;
+        }
         this.time += dt;
         const entry = session.attendance;
         const t = entry?.age ?? 0;
@@ -419,6 +454,15 @@ export class Lesson extends Fittings {
         rig.root.rotation.y = this.writing + Math.atan2(Math.sin(diff), Math.cos(diff)) * clamp(t * 1.1);
         rig.bones.Head.rotation.set(-.41 * Math.sin(PI * clamp(t * .92)), .32 * Math.sin(PI * clamp(t)), 0);
         rig.bones.ArmR.rotation.x = -1.97 + 1.45 * clamp(t * 1.3) + .14 * Math.sin(this.time * 6) * (entry ? .4 : 1);
+        if (['anatomy', 'paper-trail'].includes(this.id) && !entry) {
+            const turn = Math.atan2(player.position.x - teacher.x, player.position.z - teacher.z);
+            const distance = Math.hypot(player.position.x - teacher.x, player.position.z - teacher.z);
+            const alpha = clamp((4.5 - distance) / 1.7);
+            rig.root.rotation.y = this.facing + alpha * Math.atan2(Math.sin(turn - this.facing), Math.cos(turn - this.facing));
+            rig.bones.ArmR.rotation.x = -.43 + .11 * Math.sin(this.time * 2.4);
+            rig.bones.ElbowR.rotation.x = -.63 - .2 * Math.cos(this.time);
+            rig.bones.Head.rotation.x = .32 * (1 - alpha);
+        }
         // Repeat the practical from the player's place, even when they
         // stopped to look around before taking it.
         const beat = entry?.seated ?? 0;
@@ -441,7 +485,7 @@ export class Lesson extends Fittings {
             const sounds = { mathematics: 'cloth', latin: 'voices', 'english-composition': 'paper',
                 cartography: 'chalk', 'applied-maintenance': 'close', campanology: 'bell',
                 'institutional-conduct': 'stamp', 'paper-trail': 'creak', hygiene: 'cloth',
-                hydrodynamics: 'roller', textiles: 'cloth', thermodynamics: 'cutlery' };
+                hydrodynamics: 'roller', textiles: 'cloth', thermodynamics: 'cutlery', anatomy: 'paper' };
             this.cast.world.machines.sound(sounds[this.id], teacher, player, this.id === 'campanology' ? .3 : .25);
         }
         if (entry && entry.progress > .68 && !this.packed) {

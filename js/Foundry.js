@@ -9,8 +9,8 @@ export function foundry(k) {
     const tube = (...a) => k.pipe(g, ...a);
     const sign = (...a) => k.panel(g, ...a);
     sign(169.82, -1.45, 16.71, 4.56, .47, PI, ['GOODS LIFT  →    •    STAIRS  ↑']);
-    sign(175, -.77, 15.34, 4.1, .42, PI, ['I    STEAM      II    CALL      III    GATE']);
-    sign(175, -15.22, 19.73, 3.47, .29, 0, ['GROUND FLOOR    •    SECOND OCCURRENCE']);
+    sign(175, -.77, 15.34, 4.1, .42, PI, ['GOODS  ·  Linen   /   Ground   /   Ground']);
+    sign(175, -15.22, 19.73, 3.47, .29, 0, ['GROUND     ·     ♜   ◀']);
     for (const x of [172.93, 177.08]) {
         for (const z of [15.54, 19.5]) {
             box(x, -8.64, z, .16, 17.86, .17, iron);
@@ -19,8 +19,15 @@ export function foundry(k) {
             }
         }
     }
+    sign(172.04, -1.91, 15.41, 1.68, .67, PI, ['FEED    ↓    ♜', 'G    →   clocks     /     G    ↓   boilers']);
+    sign(175, -8.21, 15.28, 3.16, .39, PI, ['GROUND      ♜   ▶     ·     GALLERY']);
+    sign(175, -9.16, 15.02, 2.98, .51, 0, ['Great Hall   ·    cold return', 'Live steam below']);
+    for (const x of [172.31, 172.45]) {
+        tube(x, -11.34, 18.7, .11, 12.45, copper);
+        tube(x, -15.93, 23.87, .12, 10.44, copper, 'z');
+    }
     const clocks = [];
-    for (const [index, y] of [-7.35, -13.48].entries()) {
+    for (const [index, y] of [-9.38, -15.73].entries()) {
         const hall = k.group(179.64, y, 17.5, -PI / 2);
         const wood = (...a) => k.solid(hall, ...a);
         wood(0, 0, 0, 6.2, 6.04, .13, index ? 0x472b25 : 0x756146);
@@ -51,7 +58,7 @@ export function foundry(k) {
             }
         }
         clocks.push(k.clock(hall, 0, .58, .25, 0, 1.83));
-        k.panel(hall, 0, -1.91, .21, 2.71, .4, 0, ['GREAT HALL   ·   GALLERY'], '#4e2216');
+        k.panel(hall, 0, -1.91, .21, 2.71, .4, 0, [index ? '◀   ♜    GROUND' : 'GROUND    ♜   ▶'], '#4e2216');
         k.lamp(hall, 0, 1.96, .12, 2.18, .087, .11, 0xffc668);
     }
     k.tick = mins => clocks.forEach(update => update(mins));
@@ -59,7 +66,7 @@ export function foundry(k) {
         const y = -3.6 - (i + 1) * 3.5;
         const left = i % 2 === 0;
         const z = left ? 26.88 : 15.16;
-        sign(169.5, y + 1.58, z, 3.57, .67, left ? PI : 0, [i === 3 ? '←   GROUND FLOOR' :
+        sign(169.5, y + 1.58, z, 3.57, .67, left ? PI : 0, [i === 3 ? '◀  ♜   GROUND FLOOR' : i === 1 ? 'GROUND FLOOR   ♜  ▶' :
             'BASEMENT   ' + (i + 1) + '      ←']);
         k.lamp(g, 169.5, y + 2.4, z, 2.2, .096, .19, 0xffce87);
         const x = 169.18;

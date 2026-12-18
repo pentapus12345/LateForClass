@@ -70,7 +70,12 @@ export class PaperTrail {
             world.unloadArea(areaId);
             if (enabled) {
                 this.originalAreas.set(areaId, area.definition);
-                area.definition = this.withStation(area.definition, sign);
+                if (!world.story) {
+                    area.definition = this.withStation(area.definition, sign);
+                } else if (sign === SLIP) {
+                    area.definition = this.withStation(area.definition, { ...sign,
+                        lines: ['CORRECTION', 'SLIP', 'GATE LODGE • ORIGINAL'] });
+                }
             } else {
                 area.definition = this.originalAreas.get(areaId);
             }

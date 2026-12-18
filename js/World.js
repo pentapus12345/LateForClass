@@ -106,7 +106,7 @@ class World {
                 this.scene.add(object);
             }
             this.machines?.activate(id, level);
-            this.inhabitants?.activate(id, area.definition.inhabitants, this.debugView);
+            this.inhabitants?.activate(id, area.definition.inhabitants, this.debugView, level);
             if (level.definition.shortWay) {
                 this.shortWay = new ShortWay(level, this.scene, this.config, this.school.doorways, this);
                 this.schoolDoorways.apertures?.dispose();

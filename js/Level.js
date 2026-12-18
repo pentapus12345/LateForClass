@@ -358,7 +358,7 @@ class Level {
                 z + playerRadius <= maxZ + CONTACT_TOLERANCE;
             if (inside) {
                 const entrances = this.doors.filter(door => door.definition.roomId === id);
-                if (!entrances.length || entrances.some(door => door.isOpen)) {
+                if (!entrances.length || entrances.some(door => door.isOpen || door.definition.alternateEntrance)) {
                     return id;
                 }
             }
