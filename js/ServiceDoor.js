@@ -4,6 +4,7 @@ export function serviceDoor(frame) {
     const east = frame.areaId === 'east-range';
     const { height, width } = frame;
     const casework = new Joinery('Through service');
+    casework.area = frame.areaId;
     const wood = 0x5f3622;
     const edge = 0xab6934;
     const brass = 0xe4b956;
@@ -56,14 +57,15 @@ export function serviceDoor(frame) {
         ctx.fillStyle = '#f0cd8d';
         ctx.textAlign = 'center';
         ctx.font = 'bold 41px Georgia';
-        ctx.fillText(state === 2 ? 'CHANGEOVER   ·   THROUGH SERVICE' : 'CHANGEOVER   ·   STAND CLEAR', w / 2, 53);
+        ctx.fillText(state === 2 ? 'TRANSLATION GALLERY' : 'STAND CLEAR', w / 2, 53);
         ctx.fillStyle = '#fff5dc';
         ctx.font = 'bold 78px Georgia';
-        ctx.fillText(!state ? 'NEXT  SERVICE' : east ? 'LATIN   ·   H-002' : 'S-001   ·   MATHS', w / 2, 148);
+        ctx.fillText(!state ? 'CHANGEOVER' : east ? 'LATIN   ·   H-002' : 'S-001   ·   MATHS', w / 2, 148);
     });
     if (east) {
         // Supplement the public stair and west walk signs. The ordinary
         // direction stays visible before, during and after the lift.
+        casework.block(-2.56, 1.85, -.365, 2.34, .32, .05, wood);
         casework.panel(-2.56, 1.85, -0.335, 0, 2.29, 0.269, (ctx, w, h) => {
             ctx.fillStyle = '#254b40';
             ctx.fillRect(0, 0, w, h);

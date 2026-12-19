@@ -12,39 +12,41 @@ export const TUTORS = {
 };
 const ROOMS = {
     mathematics: [[26, 0, 41.25, 0], [25.34, 44.12], [26.3, 45.53, PI],
-        'IV     ·     Similar triangles', 'Therefore   AB = DE', 'You have time to show your working.', 'Just within the margin.', 'An excellent demonstration of a negative number.'],
+        'Similar triangles', 'Equal angles, equal ratios', 'You have time to show your working.', 'Just within the margin.', 'An excellent demonstration of a negative number.'],
     latin: [[58.3, 0, 77, -PI / 2], [55.82, 77.67], [54.42, 76.56, PI / 2],
-        'Festina lente', 'Make haste slowly.', 'Very good. Now the ablative.', 'Lente was optional.', 'The Romans have gone home.'],
-    'english-composition': [[-14.56, 0, 16.5, 0], [-14.85, 18.48], [-14, 19, PI],
+        'Festina lente', 'Make haste slowly.', 'Good. Now translate the title.', 'A little less slowly next time.', 'The Romans have gone home.'],
+    'english-composition': [[-14.56, 0, 16.5, 0], [-15.16, 18.48], [-14.28, 19.43, PI],
         'The Shortest Way', 'Chapter XXVII', 'We are still on the introduction.', 'One sentence to spare.', 'A rather long preamble.'],
     cartography: [[63, 3.24, 102.1, 0, true], [62.23, 104.82], [62.43, 105.72, PI],
-        'Survey of the Upper Schools', 'U-102    •    You are here', 'Kindly stand where the map says you are.', 'We nearly drew you outside.', 'You are now outside the scale.'],
+        'Mapping the school', 'U-102    •    You are here', 'Kindly stand where the map says you are.', 'We nearly drew you outside.', 'You’re just off the map.'],
     'applied-maintenance': [[69.85, 0, 18.56, -PI / 2, true], [67.96, 18.67], [67.52, 18.55, PI / 2],
-        'Practical V', 'Replace the missing shelf.', 'Come in. Singular.', 'There is room for one more pencil.', 'The spare minute is on order.'],
+        'Shelving', 'Replace the missing shelf.', 'Come in. One at a time.', 'There is room for one more pencil.', 'The spare minute is on order.'],
     campanology: [[18.92, 11.04, 28.44, 0, true], [18.92, 29.64], [18.92, 29.99, PI],
-        'Rest', 'Let ring', 'We begin with silence.', 'That was the rehearsal.', 'Did you not hear the bell?'],
+        'A rest', 'Let it ring', 'We begin with silence.', 'That was the rehearsal.', 'Did you not hear the bell?'],
     'institutional-conduct': [[27.6, 2.9, 16.6, 0], [27.1, 19.32], [27.7, 20.78, PI],
         'Rule 1    ·    Read Rule 2', 'Rule 2    ·    Observe Rule 1', 'Passes, please. Edges parallel.', 'A passable entrance.', 'Punctuality is on the other page.'],
     'paper-trail': [[44.55, 0, 54.38, 0, true], [43.25, 56.27], [43.95, 57.18, PI],
-        'Corrections received', 'PENDING     ·     Distribution →', 'Filed under Pending, as is customary.', 'We shall backdate the queue.', 'The date will need correcting.'],
+        'Latin register', 'Present', 'That settles it. You were in Latin.', 'Present. Just in time.', 'Present for Latin. Late for Records.'],
     hygiene: [[172.35, -3.6, -7, PI / 2], [176.3, -6.48], [177.61, -7, -PI / 2],
-        '● Tank     /     ◇ Washdown', 'Bridge     /     Service grille', 'Clean margins, please.', 'Just in time for the rinse.', 'A little behind the timescale.'],
+        'Wash your hands', 'Then wash the tap.', 'Clean margins, please.', 'Just in time for the rinse.', 'You missed the first rinse.'],
     hydrodynamics: [[152.85, -3.6, -31, -PI / 2, true], [148.68, -31.8], [147.35, -31, PI / 2],
         'Pressure    =    Force / Area', 'Dry your conclusions.', 'Raise your exercise books.', 'Nearly high water.', 'We have already covered the floor.'],
     textiles: [[173.28, -3.6, 8, PI / 2], [177.38, 8.42], [178.68, 8, -PI / 2],
         'The permanent press', 'Found    ·    One collar', 'No creases in the register.', 'A close shave with the rollers.', 'You have missed the first wash.'],
     anatomy: [[240.55, 0, 10, -Math.PI / 2, true], [239.24, 11.86], [236.29, 13.37, PI / 2],
-        'Class Amphibia', 'Rana temporaria  ·  IV', 'Both accounted for, provisionally.', 'Just in time. The other one is early.', 'The frog has a note. Have you?'],
-    thermodynamics: [[173, -17.6, 46.43, 0], [171.57, 48.6], [170.9, 50.32, PI],
+        'The common frog', 'Rana temporaria', 'Eleven pupils, eleven frogs. Good.', 'Both of you made it.', 'The frog has a note. Have you?'],
+    thermodynamics: [[173, -17.6, 46.43, 0], [171.57, 48.6], [170.38, 50.32, PI],
         'Latent heat', 'Tea    ·    Two sugars', 'A moment. The kettle is coming up.', 'Just before boiling point.', 'Your tea has gone cold.']
 };
 const clamp = n => Math.max(0, Math.min(1, n));
 
 export class Lesson extends Fittings {
-    constructor(cast, id) {
+    constructor(cast, id, area) {
         super(cast.scene);
         this.cast = cast;
         this.id = id;
+        this.author = 'Lesson';
+        this.area = area;
         this.rigs = [];
         this.time = 0;
         const [[x, y, z, yaw, stand], [tx, tz], [bx, bz, angle], title, answer, ...remarks] = ROOMS[id];
@@ -53,7 +55,10 @@ export class Lesson extends Fittings {
         const tower = id === 'campanology';
         const narrow = tower || id === 'applied-maintenance';
         const w = tower ? .88 : narrow ? 1.9 : id === 'thermodynamics' ? 2.42 : 3.04;
-        const boardHeight = tower ? 2.17 : narrow ? 1.82 : id === 'mathematics' ? 2.81 : 1.97;
+        const boardHeight = {
+            campanology: 2.17, 'applied-maintenance': 2.37, mathematics: 2.81,
+            'english-composition': 2.16, cartography: 2.23, thermodynamics: 2.53, anatomy: 1.97, 'paper-trail': 1.97
+        }[id] ?? 2.41;
         const board = this.group(bx, y + boardHeight, bz, angle);
         const h = tower ? .43 : narrow ? .87 : ['mathematics', 'latin'].includes(id) ? 1.45 : 1.16;
         this.solid(board, 0, 0, 0, w + .13, h + .13, .06, 0x724222);
@@ -85,8 +90,8 @@ export class Lesson extends Fittings {
         });
         if (id === 'cartography') {
             for (const side of [-1, 1]) {
-                this.solid(board, side * 1.29, -.93, -.06, .074, 2.08, .071, 0x59301a);
-                this.solid(board, side * 1.29, -1.94, -.06, .14, .061, .71, 0x57341c);
+                this.solid(board, side * 1.29, -1.06, -.06, .074, 2.34, .071, 0x59301a);
+                this.solid(board, side * 1.29, -2.20, -.06, .14, .061, .71, 0x57341c);
             }
         }
         this.answer = this.panel(board, 0, 0, .042, w, h, 0, [id === 'cartography' ? answer : title,
@@ -101,8 +106,8 @@ export class Lesson extends Fittings {
             }
         });
         this.answer.visible = false;
-        const clockX = tower ? .25 : id === 'cartography' ? -1.26 : -w * .62;
-        const clockY = tower ? .35 : id === 'cartography' ? .93 : .25;
+        const clockX = tower ? .25 : ['thermodynamics', 'english-composition'].includes(id) ? w * .62 : -w * .62;
+        const clockY = tower ? .35 : id === 'cartography' ? .47 : .25;
         this.solid(board, clockX / 2, clockY * .5, -.05, Math.abs(clockX) + .16, .108, .1, 0x533523);
         this.solid(board, clockX, clockY * .67, -.05, .13, Math.abs(clockY) + .16, .1, 0x533523);
         this.setClock = this.clock(board, clockX, clockY, .04, 0, tower ? .23 : .45);
@@ -124,17 +129,14 @@ export class Lesson extends Fittings {
         this.tag = tag;
         tag.rotation.x = stand ? PI / 2 : .22;
         this.solid(tag, 0, 0, 0, .71, .25, .036, 0x976029);
-        this.panel(tag, 0, 0, .021, .68, .23, 0, [stand ? 'STAND HERE' : 'VACANT'], '#ffd982', '#382512');
+        this.panel(tag, 0, 0, .021, .68, .23, 0, [id === 'anatomy' ? 'Bench 4' : stand ? 'Your place' : 'Your seat'], '#ffd982', '#382512');
         const teacherAngle = Math.atan2(x - tx, z - tz);
         this.teacher = this.figure(tx, y, tz, teacherAngle, true);
         this.facing = teacherAngle;
         this.writing = Math.atan2(bx - tx, bz - tz);
         if (id === 'institutional-conduct') {
-            const roll = cast.world.story?.latin;
-            const approach = roll?.gallery ? 'Gallery' : 'Library Court';
-            this.panel(board,0,-.86,.054,3.2,.48,0,[
-                'LATIN    ×    ' + approach + '  ' + (roll?.time ?? '') + '    ×    H-002  ' + (roll?.roll ?? ''),
-                'Duplicate   ·   strike out BOTH'], '#eddbac', '#7b2218');
+            this.solid(board, 0, -.81, .004, 2.33, .36, .061, 0x724222);
+            this.panel(board, 0, -.81, .04, 2.28, .31, 0, ['Records  ·  Absent from Latin'], '#eddbac', '#7b2218');
         }
         this.populate(x, y, z, yaw);
         this.action = this.demonstration(x, y, z, tx, tz, yaw);
@@ -344,8 +346,7 @@ export class Lesson extends Fittings {
                 this.solid(g, 0, .42, .54, 1.25, .84, .65, 0x4c2e1c);
                 box(0, 0, 0, .68, .2, .46, 0x795137);
                 box(0, .113, 0, .45, .023, .31, 0xf6dbaf);
-                this.panel(prop, 0, 0, .24, .44, .13, 0, ['PENDING'], '#d6b16b', '#3a2114');
-                this.panel(prop, 0, .134, .04, .51, .16, 0, ['B-101  ·  DISTRIBUTION'], '#ffe7a5', '#391704').rotation.x = -1.05;
+                this.panel(prop, 0, 0, .236, .58, .15, 0, ['B-101  ·  Distribution'], '#ffe7a5', '#391704');
                 return t => { prop.position.z = .55 + .45 * clamp(t - .7); };
             case 'hygiene':
                 this.solid(g, .36, 1.12, .22, .071, 1.25, .071, 0x355352);

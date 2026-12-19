@@ -1065,7 +1065,8 @@ function registerFirstCourtTests(test, manifest, levelsUrl) {
                     gallery.swingDoor(door, swing);
                 }
                 for (const from of [[48.6, 1.6, 47.1], [48.75, 1.6, 43.5]]) {
-                    const sign = scene.getObjectByName('Book Office');
+                    const sign = scene.getObjectByName('Room L-001');
+                    check(sign.inscription.lines.join(' ') === 'Book Office L-001', 'Book Office needs one complete plaque');
                     for (const offset of [-.55, 0, .55]) {
                         const { x, y, z } = sign.position;
                         check(firstSurface(from, [x, y, z + offset]) === sign,
@@ -2005,7 +2006,7 @@ function registerFirstCourtTests(test, manifest, levelsUrl) {
             const south = 27.02;
             const north = 29.98;
             const west = 16.24;
-            const east = 17.79;
+            const east = 19.02;
             function walk(x, z, elevation) {
                 const dx = x - player.position.x;
                 const dz = z - player.position.z;
@@ -2032,11 +2033,9 @@ function registerFirstCourtTests(test, manifest, levelsUrl) {
             check(world.openDoor(player.position), 'Missing swinging tower door');
             walk(west, south, 0);
             const stairs = [];
-            for (let flight = 1; flight <= 8; flight++) {
-                const northbound = flight % 2 === 1;
-                stairs.push([northbound ? west : east, northbound ? north : south, flight * 1.38]);
-                stairs.push([flight === 8 ? 18.96 : northbound ? east : west,
-                    northbound ? north : south, flight * 1.38]);
+            const corners = [[east, south], [east, north], [west, north], [west, south]];
+            for (const [i, rise] of [1.15, 2.3, 3.45, 4.6, 5.75, 6.9, 8.4, 10.04, 11.04].entries()) {
+                stairs.push([...corners[i % 4], rise]);
             }
             stairs.forEach(point => walk(...point));
             check(world.openDoor(player.position), 'Missing swinging Bell Chamber door');
@@ -2046,6 +2045,41 @@ function registerFirstCourtTests(test, manifest, levelsUrl) {
                 'The flight under the room counted as arrival');
             [...stairs.reverse(), [west, south, 0], [14.22, south, -.195],
                 [14.22, 30, -.195], [2.55, 30, 0]].forEach(point => walk(...point));
+        }));
+
+    test('Bell Tower open well supports a gravity drop, a lower tread and a jumped landing', () =>
+        withSchool(world => {
+            const player = new Player(GAME_CONFIG);
+            function leaveLip(x, z, jump) {
+                player.resetPosition({ x: 17.77, y: 11.04, z: 27.69 }, null, world);
+                const dx = x - player.position.x, dz = z - player.position.z;
+                check(player.isGrounded, 'Missing chamber lip');
+                player.turnCamera(Math.atan2(-dx, -dz) - player.yaw, 0);
+                player.pressAction('moveForward');
+                if (jump) {
+                    player.pressAction('jump');
+                }
+                player.update(Math.hypot(dx, dz) / GAME_CONFIG.moveSpeed, world);
+                player.clearInput();
+                const start = player.position.y, speed = player.velocity.y;
+                check(!player.isGrounded && (jump ? speed > 0 : speed < 0), 'Inner edge blocked');
+                let elapsed = 0;
+                while (!player.isGrounded && elapsed < 2) {
+                    player.update(1 / 120, world);
+                    elapsed += 1 / 120;
+                    if (!player.isGrounded) {
+                        const expected = start + elapsed * (speed - GAME_CONFIG.gravity * elapsed / 2);
+                        check(Math.abs(player.position.y - expected) < .001, 'Unexpected change in free fall');
+                    }
+                }
+                check(player.isGrounded && Math.hypot(player.position.x - x, player.position.z - z) < .01,
+                    'Missed the surface below');
+                return player.position.y;
+            }
+            check(leaveLip(17.7, 28.5, false) === 0, 'Central fall intercepted before the stone floor');
+            const tread = leaveLip(16.37, 28.64, false);
+            check(tread > 8.4 && tread < 10.04, 'Missed the west flight');
+            check(leaveLip(16.34, 29.85, true) === 8.4, 'Missed the north-west landing');
         }));
 
     test('Long Way is an ordinary reversible route to the Utility Closet classroom', () =>

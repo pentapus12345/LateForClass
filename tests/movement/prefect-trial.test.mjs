@@ -51,7 +51,7 @@ test('A pupil without a pass returns to the notice on the side they entered', ()
         assert.equal(trial.cross(from, to, session), false);
         session.setPlayAccess(false, 100);
         assert.equal(trial.respond(2000), definition.gateApproaches[side]);
-        assert.match(trial.status(2000).message, /Back to the notice/);
+        assert.match(trial.status(2000).message, /public stairs via the Gatehouse/);
         assert.equal(session.snapshot(2000).remainingMs, session.snapshot(100).remainingMs);
         session.setPlayAccess(true, 2000);
         assert.equal(trial.cross(from, to, session), true, 'An immediate second attempt cannot bypass the prefect');

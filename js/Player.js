@@ -159,6 +159,7 @@ class Player {
 
         for (let step = 0; step < steps; step++) {
             level.machines?.step(stepTime, this);
+            level.railway?.step(stepTime, this);
             this.jumpBuffer = Math.max(0, this.jumpBuffer - stepTime);
             this.grace = Math.max(0, this.grace - stepTime);
             if (hasMovementInput) {

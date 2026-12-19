@@ -35,8 +35,8 @@
                 {"id": "conduct-pass-slip", "name": "Hall Pass slip", "model": "models/runtime/architecture/prefect_trial.glb?v=ab86b2be4767", "modelVariant": "PassSlip", "x": 19.541, "y": 12.42, "z": 28.50, "rotationY": -90, "collidable": false}
             ],
             "signs": [
-                {"id": "conduct-issue-notice", "name": "Hall Pass issue notice", "x": 19.545, "y": 12.75, "z": 28.50, "rotationY": -90, "width": 0.58, "height": 0.31, "style": "oak", "lines": ["HALL PASS ISSUE", "C-104 · HISTORY STUDIES", "TAKE ONE FOR THE NORTH LINK"], "secondaryFrom": 2},
-                {"id": "conduct-tower-route-choice", "name": "Conduct route choice", "x": 17.50, "y": 8.69, "z": 30.349, "rotationY": 180, "width": 1.42, "height": 0.52, "style": "oak", "lines": ["C-104 · COURT SCHOOLS", "← RESTRICTED NORTH LINK", "PUBLIC · CONTINUE DOWN TO RECEPTION"], "secondaryFrom": 2}
+                {"id": "conduct-issue-notice", "name": "Hall Pass issue notice", "x": 19.545, "y": 12.75, "z": 28.50, "rotationY": -90, "width": 0.58, "height": 0.31, "style": "oak", "lines": ["HALL PASS", "For the North Link"], "secondaryFrom": 1},
+                {"id": "conduct-tower-route-choice", "name": "Conduct route choice", "x": 17.37, "y": 9.28, "z": 30.344, "rotationY": 180, "width": 1.42, "height": 0.52, "style": "oak", "lines": ["C-104  ·  North Link  ←", "Public stairs via Gatehouse"], "secondaryFrom": 1}
             ]
         },
         "east-range": {
@@ -48,8 +48,8 @@
             ],
             "signs": [
                 {"id": "conduct-east-corridor", "name": "East Range Conduct direction", "x": 35.93, "y": 6.71, "z": 37.81, "rotationY": 180, "width": 1.64, "height": 0.36, "style": "oak", "lines": ["C-104 · NORTH LINK →"]},
-                {"id": "conduct-restricted-north", "name": "North stair restriction", "x": 26.25, "y": 5.73, "z": 31.828, "rotationY": 0, "width": 1.81, "height": 0.56, "style": "oak", "lines": ["RESTRICTED PASSAGE", "HALL PASS REQUIRED", "PUBLIC ROUTE VIA RECEPTION"], "secondaryFrom": 1},
-                {"id": "conduct-restricted-south", "name": "Court Schools restriction", "x": 28.20, "y": 4.64, "z": 31.452, "rotationY": 180, "width": 1.81, "height": 0.56, "style": "oak", "lines": ["RESTRICTED PASSAGE", "HALL PASS REQUIRED", "PUBLIC ROUTE VIA RECEPTION"], "secondaryFrom": 1}
+                {"id": "conduct-restricted-north", "name": "North stair restriction", "x": 26.25, "y": 5.73, "z": 31.828, "rotationY": 0, "width": 1.81, "height": 0.56, "style": "oak", "lines": ["HALL PASS REQUIRED", "Public stairs via Gatehouse"], "secondaryFrom": 1},
+                {"id": "conduct-restricted-south", "name": "Court Schools restriction", "x": 28.20, "y": 4.64, "z": 31.452, "rotationY": 180, "width": 1.81, "height": 0.56, "style": "oak", "lines": ["HALL PASS REQUIRED", "Public stairs via Gatehouse"], "secondaryFrom": 1}
             ]
         }
     }

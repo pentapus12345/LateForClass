@@ -74,7 +74,7 @@ export class PaperTrail {
                     area.definition = this.withStation(area.definition, sign);
                 } else if (sign === SLIP) {
                     area.definition = this.withStation(area.definition, { ...sign,
-                        lines: ['CORRECTION', 'SLIP', 'GATE LODGE • ORIGINAL'] });
+                        lines: ['CORRECTION', 'SLIP', 'LATIN · GATEHOUSE'] });
                 }
             } else {
                 area.definition = this.originalAreas.get(areaId);

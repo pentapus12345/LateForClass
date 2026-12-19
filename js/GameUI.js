@@ -48,11 +48,27 @@ class GameUI {
         this.document.getElementById('timetable-key').textContent = compact ? 'T · Full timetable' : 'T · Fold timetable';
     }
 
+    task(text) {
+        const line = this.document.getElementById('current-task');
+        if (line.textContent !== text) {
+            line.textContent = text;
+            line.hidden = !text;
+        }
+    }
+
+    destination(schedule, number) {
+        if (this.dayMode && (schedule.landmark || schedule.className === 'Latin')) {
+            return [number, schedule.landmark].filter(Boolean).join(' · ');
+        }
+        return schedule.destinationLabel ?? `Room ${number}`;
+    }
+
     renderSchedule(schedule, destinationNumber) {
+        this.task('');
         this.destinationNumber = destinationNumber;
         if (schedule) {
             this.document.getElementById('schedule-class-name').textContent = schedule.className;
-            this.document.getElementById('schedule-room').textContent = schedule.destinationLabel ?? `Room ${this.destinationNumber}`;
+            this.document.getElementById('schedule-room').textContent = this.destination(schedule, destinationNumber);
             const startTime = this.document.getElementById('schedule-start-time');
             startTime.textContent = schedule.startTime;
             startTime.dateTime = schedule.startTime;
@@ -107,7 +123,8 @@ class GameUI {
         }
     }
 
-    exchange(page, close, notebook) {
+    exchange(reopen, close, notebook) {
+        const page = reopen();
         const box = this.document.createElement('dialog');
         box.id = 'exchange';
         box.classList.toggle('paper', notebook);
@@ -118,7 +135,7 @@ class GameUI {
             box.remove();
             close();
         };
-        const render = ([name, line, options]) => {
+        const render = ([name, line, options], isReply = false) => {
             box.replaceChildren();
             const title = this.document.createElement('h2');
             title.id = 'speaker';
@@ -127,12 +144,31 @@ class GameUI {
             message.textContent = line;
             message.setAttribute('aria-live', 'polite');
             box.append(title, message);
-            for (const [i, [prompt, select]] of [...options, ['Leave', null]].entries()) {
+            const buttonFor = (label, action, key) => {
                 const button = this.document.createElement('button');
-                button.textContent = select ? (i + 1) + '   ' + prompt : 'Esc   ·   ' + (options.length ? 'Leave' : 'Close');
-                button.onclick = () => select ? render(select()) : leave();
+                if (key) {
+                    const shortcut = this.document.createElement('kbd');
+                    shortcut.textContent = key;
+                    button.append(shortcut);
+                }
+                button.append(label);
+                button.onclick = action;
                 box.append(button);
+                return button;
+            };
+            for (const [i, [prompt, select, time]] of options.entries()) {
+                const button = buttonFor(prompt, () => render(select(), true), String(i + 1));
+                button.dataset.choice = i + 1;
+                if (time) {
+                    const stamp = this.document.createElement('time');
+                    stamp.textContent = time;
+                    button.lastChild.before(stamp);
+                }
             }
+            if (isReply) {
+                buttonFor('Back', () => render(reopen()), '⌫').className = 'back';
+            }
+            buttonFor(notebook || !options.length ? 'Close' : 'Leave', leave, 'Esc').className = 'leave';
             box.querySelector('button').focus({ preventScroll: true });
             box.scrollTop = 0;
         };
@@ -156,7 +192,9 @@ class GameUI {
                 leave();
             } else if (event.code === 'ArrowDown' || event.code === 'ArrowUp') {
                 keys[(index + (event.code === 'ArrowDown' ? 1 : -1) + keys.length) % keys.length].focus();
-            } else if (digit > 0 && digit < keys.length) {
+            } else if (event.code === 'Backspace') {
+                box.querySelector('.back')?.click();
+            } else if (digit > 0 && keys[digit - 1]?.dataset.choice) {
                 keys[digit - 1].click();
             } else if ((event.code === 'Enter' || event.code === 'Space') && keys[index]) {
                 keys[index].click();
@@ -173,9 +211,9 @@ class GameUI {
         dialog.innerHTML = '<h2 id="prefect-question">Hall Pass, please.</h2><p></p><button type="button"></button>';
         const action = dialog.querySelector('button');
         dialog.querySelector('p').textContent = hasPass
-            ? 'The prefect waits while you show your pass.'
-            : 'You need a Hall Pass for this passage. The public route is still open.';
-        action.textContent = hasPass ? 'Show Hall Pass' : 'Return to the notice';
+            ? 'You have a Hall Pass.'
+            : 'Without a pass, take the public stairs via the Gatehouse.';
+        action.textContent = hasPass ? 'Show Hall Pass' : 'Go back';
         dialog.addEventListener('cancel', event => event.preventDefault());
         dialog.addEventListener('keydown', event => {
             if (event.code === 'Enter' || event.code === 'Space') {
@@ -249,8 +287,11 @@ class GameUI {
             this.startButton.textContent = 'Go to next class';
         } else if (day?.phase === 'complete') {
             this.screenTitle.textContent = 'Day Complete';
+            const corrected = day.lessons.some(row => row.mark && row.schedule.roomId === 'catalogue-room');
             this.screenMessage.textContent = day.lessons.some(row => row.mark) ?
-                'Frog present. Pupil provisionally present. Select a journey to repeat.' : `${arrival}All lessons attended.`;
+                (corrected ? 'Present for Latin. ' : '') +
+                (day.lessons.some(row => row.mark && row.schedule.roomId === 'anatomy') ?
+                    'Present for Anatomy. Frog also present. ' : '') + 'Present for Botany.' : `${arrival}All lessons attended.`;
             this.startButton.textContent = 'Restart Day';
         } else if (phase === 'late') {
             this.screenTitle.textContent = 'You’re Late!';
@@ -315,7 +356,7 @@ class GameUI {
         if (lesson) {
             const { schedule, roomNumber } = lesson;
             this.document.getElementById('announcement-class').textContent = schedule.className;
-            this.document.getElementById('announcement-room').textContent = schedule.announcementRoom ?? schedule.destinationLabel ?? `Room ${roomNumber}`;
+            this.document.getElementById('announcement-room').textContent = schedule.landmark ? this.destination(schedule, roomNumber) : schedule.announcementRoom ?? schedule.destinationLabel ?? `Room ${roomNumber}`;
             this.document.getElementById('announcement-bell').textContent = `Arrive before ${schedule.startTime}`;
         }
     }
@@ -330,7 +371,7 @@ class GameUI {
                 item.textContent = '⌒   Brass clip';
                 return item;
             }
-            item.textContent = `${schedule.startTime} · ${schedule.className} · ${schedule.destinationLabel ?? roomNumber} · ${labels[status]}`;
+            item.textContent = `${schedule.startTime} · ${schedule.className} · ${roomNumber} · ${labels[status]}`;
             return item;
         }));
     }
@@ -362,7 +403,7 @@ class GameUI {
                 details.textContent = `${(mark.travel / 1000).toFixed(1)} s · ${status} · Retries ${mark.retries}`;
                 row.textContent = `${index + 1}. ${schedule.className}`;
                 if (schedule.roomId === 'catalogue-room') {
-                    row.append(' · Latin amended');
+                    row.append(' · Present for Latin');
                 }
                 row.append(details);
                 return [row];

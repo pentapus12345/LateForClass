@@ -25,6 +25,8 @@ const SCHOOL_ROOMS = {
     library: [10, 14, ['paper', 'whisper']],
     tower: [4, 8, ['clock', 'creak', 'leaves']],
     laundry: [4, 7, ['cloth', 'creak', 'passing']],
+    station: [4, 7, ['chair', 'clock', 'passing']],
+    greenhouse: [5, 8, ['leaves', 'clock', 'bird']],
     foundry: [6, 8, ['creak', 'clock']]
 };
 const DISTANT_LEVELS = {
@@ -36,6 +38,9 @@ const BELL_MODES = [[164, .24, .73], [329, .38, .96], [394, .17, 1.4], [501, .16
     [668, .12, 3.4], [873, .09, 5.2], [1212, .06, 9], [1740, .04, 15]];
 const BELL_STRIKES = [0];
 const SCHOOL_CUES = {
+    railJoint: [108, .39],
+    glassTick: [2310, .23],
+    drip: [688, .29],
     roller: [98, 1.16],
     whistle: [794, .69],
     inspection: [176, .21],
@@ -78,6 +83,13 @@ function buildSchoolSound(context, name) {
                     sample += low * .2 * Math.exp(-age * 35);
                 }
             }
+        } else if (name === 'railJoint') {
+            // The wheel strikes the gap, then the rail and timber ring down separately.
+            sample = (low*.62 + bass*.87) * Math.exp(-23*t) +
+                .32*Math.sin(tau*108*t)*Math.exp(-18*t) + .095*Math.sin(tau*476*t)*Math.exp(-12*t);
+        } else if (name === 'drip' || name === 'glassTick') {
+            const pitch = cue[0] * (name === 'drip' ? 1 + .28*t : 1);
+            sample = (low*.26 + .21*Math.sin(tau*pitch*t) + .08*Math.sin(tau*pitch*1.84*t))*Math.exp(-28*t);
         } else if (name === 'whistle') {
             const phase = tau * (cue[0] * t + .77 * Math.sin(22 * t) - 1.21 * Math.exp(-t * 28));
             sample = (.34 * Math.sin(phase) + .082 * Math.sin(phase * 2.02) + .17 * low) *
@@ -175,12 +187,13 @@ class SchoolAudio {
         }
         const [time, level, cutoff] = {
             laundry: [.056, .15, 3100], foundry: [.086, .18, 2300],
-            hall: [.072, .205, 3200], cloister: [.046, .16, 3400], classroom: [.022, .074, 2450], tower: [.039, .155, 2600], library: [.023, .054, 1800]
+            station: [.063, .19, 2450], greenhouse: [.039, .09, 4250],
+            hall: [.072, .205, 3200], cloister: [.046, .16, 3400], classroom: [.022, .074, 2450], tower: [.065, .218, 3060], library: [.023, .054, 1800]
         }[name] ?? [.027, .105, 2900];
         const filter = this.context.createBiquadFilter();
         filter.frequency.value = cutoff;
         const nodes = [filter];
-        for (const factor of [1, 1.67, 2.64]) {
+        for (const factor of name === 'tower' ? [1, 1.54, 2.21, 3.48] : [1, 1.67, 2.64]) {
             const delay = this.context.createDelay(.25);
             delay.delayTime.value = time * factor;
             const gain = this.context.createGain();

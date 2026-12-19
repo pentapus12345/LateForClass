@@ -48,7 +48,19 @@ export class Joinery {
         plane.rotation.y = yaw;
         this.root.add(plane);
         const paint = (...args) => {
+            const lines = [];
+            const write = context.fillText;
+            context.fillText = (...params) => {
+                lines.push(params[0]);
+                write.apply(context, params);
+            };
             draw(context, canvas.width, canvas.height, ...args);
+            context.fillText = write;
+            if (lines.length) {
+                const source = this.root.name === 'Through service' ? 'ServiceDoor' : 'Joinery';
+                plane.inscription = { id: [this.area, source, x, y, z].join('/'), area: this.area,
+                    source, surface: this.root.name, lines };
+            }
             texture.needsUpdate = true;
         };
         paint();
@@ -81,88 +93,6 @@ export function releaseFittings(group) {
 
 const OAK = 0x72452b;
 const EDGE = 0xb78246;
-const SHADE = 0x38271e;
-
-function slate(latin) {
-    return (ctx, w, h) => {
-        ctx.fillStyle = latin ? '#213533' : '#233337';
-        ctx.fillRect(0, 0, w, h);
-        let seed = 537;
-        const sample = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-        for (let i = 0; i < 2600; i++) {
-            ctx.fillStyle = 'rgba(209,218,191,.027)';
-            ctx.fillRect(sample() * w, sample() * h, sample() * 105, 1 + sample() * 3);
-        }
-        ctx.fillStyle = '#ead699';
-        ctx.font = '36px Georgia';
-        ctx.fillText(latin ? 'DE  BELLO  GALLICO     ·     I' : 'IV     ·     Similar triangles', 58, 61);
-        ctx.fillRect(48, 80, w - 96, 2);
-        ctx.fillStyle = '#e4e7d5';
-        ctx.font = 'italic 40px Georgia';
-        if (latin) {
-            ctx.fillText('Gallia est omnis divisa in partes tres', 60, 153);
-            ctx.fillText('pars', 65, 242);
-            ctx.fillText('partis', 65, 302);
-            ctx.fillText('partem', 65, 362);
-            ctx.fillText('partes', 311, 242);
-            ctx.fillText('partium', 311, 302);
-            ctx.fillText('partes', 311, 362);
-            ctx.strokeStyle = '#b1cec4';
-            ctx.lineWidth = 3;
-            ctx.beginPath();
-            for (const [x, y] of [
-                [688, 225],
-                [786, 179],
-                [850, 205],
-                [921, 183],
-                [889, 276],
-                [926, 336],
-                [841, 356],
-                [800, 392],
-                [718, 365],
-                [750, 292],
-                [693, 256],
-                [655, 257],
-                [688, 225]
-            ]) {
-                ctx.lineTo(x, y);
-            }
-            ctx.moveTo(741, 201);
-            ctx.bezierCurveTo(754, 264, 857, 230, 892, 283);
-            ctx.moveTo(751, 298);
-            ctx.lineTo(842, 358);
-            ctx.stroke();
-        } else {
-            ctx.strokeStyle = '#eee9d7';
-            ctx.lineWidth = 4;
-            ctx.beginPath();
-            ctx.moveTo(97, 363);
-            ctx.lineTo(248, 141);
-            ctx.lineTo(437, 363);
-            ctx.closePath();
-            ctx.moveTo(172, 252);
-            ctx.lineTo(341, 252);
-            ctx.stroke();
-            for (const [letter, x, y] of [
-                ['A', 230, 132],
-                ['B', 55, 386],
-                ['C', 447, 386],
-                ['D', 130, 250],
-                ['E', 356, 250]
-            ]) {
-                ctx.fillText(letter, x, y);
-            }
-            ctx.fillText('DE  ∥  BC', 575, 188);
-            ctx.fillText('AD       AE', 579, 268);
-            ctx.fillText('AB       AC', 579, 330);
-            ctx.fillText('=', 678, 306);
-            ctx.fillRect(568, 283, 86, 3);
-            ctx.fillRect(731, 283, 86, 3);
-            ctx.fillStyle = '#e7bb82';
-            ctx.fillText('∴   DE  =', 574, 423);
-        }
-    };
-}
 
 function glass(ctx, w, h) {
     const sky = ctx.createLinearGradient(0, 0, 0, h);
@@ -185,30 +115,7 @@ function glass(ctx, w, h) {
 
 // Opaque ground glass lends light across interior walls without a false exit.
 function classroom(kit, latin) {
-    const x = latin ? 54.27 : 26.3;
-    const z = latin ? 76.56 : 45.73;
-    const yaw = latin ? Math.PI / 2 : Math.PI;
-    const y = latin ? 2.04 : 2.88;
-    const w = latin ? 3.1 : 2.92;
-    const h = 1.43;
-    const b = (a, v, d, width, height, depth, color) => {
-        if (latin) {
-            kit.block(x + d, v, z - a, depth, height, width, color);
-        } else {
-            kit.block(x - a, v, z - d, width, height, depth, color);
-        }
-    };
-    b(0, y, -0.02, w + 0.2, h + 0.2, 0.1, SHADE);
-    kit.panel(x, y, z, yaw, w, h, slate(latin));
-    // Board face sits forward of the backing and any historic subject tablet.
-    kit.root.children.at(-1).translateZ(0.04);
-    for (const side of [-1, 1]) {
-        b(side * (w / 2 + 0.028), y, 0.024, 0.063, h + 0.12, 0.093, OAK);
-        b(0, y + side * (h / 2 + 0.038), 0.036, w + 0.2, 0.085, 0.107, OAK);
-    }
-    b(0, y - h / 2 - 0.064, 0.102, w + 0.24, 0.039, 0.16, EDGE);
-    b(-0.94, y - h / 2 - 0.028, 0.12, 0.17, 0.041, 0.072, SHADE);
-    b(0.46, y - h / 2 - 0.033, 0.127, 0.086, 0.021, 0.021, 0xeee7d7);
+    // The active lesson owns the slate and writing on this wall.
     const gx = latin ? 57.6 : 29.76;
     const gz = latin ? 73.75 : 41.4;
     const gy = latin ? 3.08 : 3.48;
@@ -247,6 +154,7 @@ function classroom(kit, latin) {
 
 export function dressArea(id, platforms) {
     const kit = new Joinery('Morning joinery');
+    kit.area = id;
     if (id === 'west-cloister') {
         // Follow the two actual masonry runs. A continuous course across
         // the last bay would leave stone suspended through the court gate.

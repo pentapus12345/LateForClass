@@ -42,7 +42,7 @@ class Game {
     }
 
     async createDayCast() {
-        const { FirstTwoBells } = await import('./FirstTwoBells.js?v=absence-2');
+        const { FirstTwoBells } = await import('./FirstTwoBells.js?v=railway-1');
         return new FirstTwoBells(this.scene, this.world, this.audio);
     }
 
@@ -189,6 +189,8 @@ class Game {
                 this.returnDoor.enabled = () => this.player?.position.x > 100 || this.returnDoor.unlocked;
                 this.returnDoor.onCross = () => { this.returnDoor.unlocked = true; };
             }
+            this.world.railway = new SchoolRailway(this.audio);
+            this.returnDoor.railway = this.world.railway;
             this.world.machines = new Machinery(this.world, this.audio, this.returnDoor.gallery);
         }
         if (this.returnDoor && (!this.day || this.day.continuous)) {
@@ -392,6 +394,7 @@ class Game {
         if (this.returnDoor) {
             this.returnDoor.unlocked = this.day.lessonId === 'anatomy';
         }
+        this.world.railway?.reset(this.day.lessonId);
         this.pendingDayCheckpoint = this.day.checkpoint;
         this.dayCheckpointError = null;
         if (this.prefectTrial) {
@@ -461,6 +464,7 @@ class Game {
         this.audio?.stopAll();
         this.bellRang = false;
         this.story?.begin(this.day?.lessonId ?? 'explore');
+        this.world.railway?.reset(this.day?.lessonId ?? 'explore');
         this.world.machines?.reset(this.day?.lessonId);
         this.world.inhabitants?.reset(this.world.debugView, this.day?.lessonId);
         this.world.resetLocalSpace();
@@ -527,7 +531,7 @@ class Game {
 
         if (action === 'timetable' && this.day && isPlaying) {
             if (this.story) {
-                this.read(this.story.notebook(this.day), null, true);
+                this.read(() => this.story.notebook(this.day), null, true);
             } else {
                 this.ui.toggleTimetable();
             }
@@ -584,9 +588,20 @@ class Game {
                 }
                 return;
             }
+            const rail = this.world.railway?.near(this.player.position);
+            if (rail) {
+                rail.run(this);
+                this.updateObjective(now);
+                return;
+            }
             const subject = this.story?.near(this);
             if (subject) {
-                this.read(this.story.exchange(subject.role, this), subject.actor);
+                if (subject.take) {
+                    this.world.machines.say(subject.take(), 'stamp', this.player.position);
+                    this.updateObjective(now);
+                } else {
+                    this.read(() => this.story.exchange(subject.role, this), subject.actor);
+                }
                 return;
             }
             if (this.world.machines?.operate(this.player.position)) {
@@ -595,8 +610,9 @@ class Game {
             }
             if ((!this.story || this.paperTrail?.completedSteps === 0) && this.paperTrail?.interact(this.player.position, this.world.getEnteredRoomId(this.player.position), now)) {
                 if (this.story) {
-                    this.story.bag.Slip = 'H-002 · disputed duplicate. Original held at Gatehouse. File at L-002.';
-                    this.story.note('Correction Slip', this.story.bag.Slip);
+                    this.story.flags.informed = true;
+                    this.story.bag.Slip = 'Correction Slip · Latin';
+                    this.story.note('Correction Slip', 'Ask the Gatehouse porter for a stamped copy of the Latin register.');
                 }
                 this.audio?.cue(this.paperTrail.canAttend ? 'stamp' : 'paper');
                 this.updateObjective(now);
@@ -617,6 +633,11 @@ class Game {
             return;
         }
 
+        if (this.day?.lessonId === 'geography' && this.session.attendance?.seated != null &&
+            MOVEMENT_ACTIONS.includes(action)) {
+            this.session.attendance.walking = true;
+            this.player.seatDrop = 0;
+        }
         this.player.pressAction(action);
     }
 
@@ -647,6 +668,9 @@ class Game {
         if (this.session.attendance && !this.session.isFinished) {
             const entry = this.session.attendance;
             entry.mark = this.day.register(entry);
+            if (this.day.lessonId === 'geography') {
+                this.world.railway.state.admitted = true;
+            }
             this.story?.attendance(this.day.lessonId, this.session.getSchoolTime(now), this.day.current.endTime);
             this.world.inhabitants?.prepareDeparture?.(this.day.lessonId);
             entry.place = this.world.inhabitants?.lesson?.place ?? {};
@@ -753,8 +777,14 @@ class Game {
         if (subject && (!entry || !cast?.canSit?.(position))) {
             instruction = 'E · ' + subject.prompt;
         }
+        const rail = this.world.railway;
+        const railwayControl = rail?.near(position);
+        if (railwayControl) {
+            instruction = 'E · ' + railwayControl.label;
+        }
+        this.ui.task(entry ? '' : this.story?.objective() ?? '');
         this.ui.caption(entry && !entry.dismissed && entry.age < 5 ? cast?.lesson?.line(entry) ?? '' :
-            machines?.caption || '');
+            rail?.state.caption || machines?.caption || '');
         this.ui.renderObjective(instruction || cast?.notice || '');
         if (this.prefectTrial) {
             this.ui.renderPrefect(this.prefectTrial.status(now), true);
@@ -834,7 +864,12 @@ class Game {
             if (this.world.inhabitants?.lesson) {
                 entry.place = this.world.inhabitants.lesson.place;
             }
-            this.session.advanceClass(deltaTime, entry.mark.count > 1 ? 2.5 : 5, this.day.current.endTime);
+            const duration = this.day.lessonId === 'geography' ? 27 :
+                this.day.lessonId === 'botany' ? 9 : entry.mark.count > 1 ? 2.5 : 5;
+            this.session.advanceClass(deltaTime, duration, this.day.current.endTime);
+            if (this.world.railway) {
+                this.world.railway.state.progress = entry.progress;
+            }
             if (entry.dismissed) {
                 if (this.player.position.x < 0) {
                     this.day.advance();
@@ -846,10 +881,18 @@ class Game {
                 return;
             }
         }
-        if (!entry || entry.seated === null || entry.dismissed) {
+        if (!entry || entry.seated === null || entry.walking || entry.dismissed) {
             this.player.update(deltaTime, this.world);
         } else {
             this.world.machines?.step(deltaTime, this.player);
+            const beforeX = this.player.position.x;
+            this.player.transportX = this.player.transportZ = 0;
+            this.world.railway?.step(deltaTime, this.player);
+            if (this.day.lessonId === 'geography') {
+                const dx = this.player.position.x - beforeX;
+                entry.approach.x += dx;
+                entry.place.x += dx;
+            }
             const ease = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 1 :
                 Math.min(1, entry.seated * 1.9);
             const settle = ease * ease * (3 - 2 * ease);
@@ -861,7 +904,7 @@ class Game {
                     this.player.position.copy(target);
                 }
             }
-            this.player.seatDrop = entry.place.stand ? 0 : .46 * settle;
+            this.player.seatDrop = entry.place.stand ? 0 : (this.day.lessonId === 'geography' ? .175 : .46) * settle;
             this.player.updateKeyboardLook(deltaTime);
             this.player.updateCameraPosition();
         }

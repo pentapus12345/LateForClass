@@ -7,10 +7,39 @@ export function foundry(k) {
     const g = k.root;
     const box = (...a) => k.solid(g, ...a);
     const tube = (...a) => k.pipe(g, ...a);
-    const sign = (...a) => k.panel(g, ...a);
-    sign(169.82, -1.45, 16.71, 4.56, .47, PI, ['GOODS LIFT  →    •    STAIRS  ↑']);
-    sign(175, -.77, 15.34, 4.1, .42, PI, ['GOODS  ·  Linen   /   Ground   /   Ground']);
-    sign(175, -15.22, 19.73, 3.47, .29, 0, ['GROUND     ·     ♜   ◀']);
+    const sign = (...a) => k.board(g, ...a);
+    // The school pennant flies towards the hoist on just one floor.
+    function landing(parent, x, y, z, angle, reversed) {
+        const frame = k.group(x, y, z, angle, parent);
+        k.solid(frame, 0, 0, -.048, 2.68, .61, .09, oak);
+        const plate = k.panel(frame, 0, 0, 0, 2.6, .54, 0, [], '#153d38', '#ffedbd', (ctx, w, h) => {
+            ctx.font = 'bold 51px Georgia';
+            ctx.fillText('GROUND', .61 * w, h * .52);
+            ctx.translate(w * .184, h * .5);
+            ctx.scale(reversed ? -1 : 1, 1);
+            ctx.beginPath();
+            ctx.moveTo(-36, -35);
+            ctx.lineTo(36, -35);
+            ctx.quadraticCurveTo(39, 20, 0, 37);
+            ctx.quadraticCurveTo(-39, 20, -36, -35);
+            ctx.fill();
+            ctx.fillStyle = '#812e22';
+            ctx.fillRect(-17, -24, 6, 41);
+            ctx.beginPath();
+            ctx.moveTo(-12, -24);
+            ctx.lineTo(25, -12);
+            ctx.lineTo(-12, 1);
+            ctx.fill();
+        });
+        plate.inscription.lines = ['Ground', reversed ? '← pennant' : 'pennant →'];
+    }
+    // Face the passenger at the open gate on each floor. The north arch
+    // projects from the shaft above head height, clear of the moving cage.
+    for (const x of [173.98, 176.02]) {
+        box(x, -15.12, 20.32, .083, .1, 1.42, iron);
+        box(x, -14.85, 19.72, .083, .62, .14, iron);
+    }
+    landing(g, 175, -15.12, 20.94, PI, true);
     for (const x of [172.93, 177.08]) {
         for (const z of [15.54, 19.5]) {
             box(x, -8.64, z, .16, 17.86, .17, iron);
@@ -19,9 +48,7 @@ export function foundry(k) {
             }
         }
     }
-    sign(172.04, -1.91, 15.41, 1.68, .67, PI, ['FEED    ↓    ♜', 'G    →   clocks     /     G    ↓   boilers']);
-    sign(175, -8.21, 15.28, 3.16, .39, PI, ['GROUND      ♜   ▶     ·     GALLERY']);
-    sign(175, -9.16, 15.02, 2.98, .51, 0, ['Great Hall   ·    cold return', 'Live steam below']);
+    landing(g, 175, -8.59, 15.1, 0, false);
     for (const x of [172.31, 172.45]) {
         tube(x, -11.34, 18.7, .11, 12.45, copper);
         tube(x, -15.93, 23.87, .12, 10.44, copper, 'z');
@@ -58,7 +85,6 @@ export function foundry(k) {
             }
         }
         clocks.push(k.clock(hall, 0, .58, .25, 0, 1.83));
-        k.panel(hall, 0, -1.91, .21, 2.71, .4, 0, [index ? '◀   ♜    GROUND' : 'GROUND    ♜   ▶'], '#4e2216');
         k.lamp(hall, 0, 1.96, .12, 2.18, .087, .11, 0xffc668);
     }
     k.tick = mins => clocks.forEach(update => update(mins));
@@ -66,8 +92,11 @@ export function foundry(k) {
         const y = -3.6 - (i + 1) * 3.5;
         const left = i % 2 === 0;
         const z = left ? 26.88 : 15.16;
-        sign(169.5, y + 1.58, z, 3.57, .67, left ? PI : 0, [i === 3 ? '◀  ♜   GROUND FLOOR' : i === 1 ? 'GROUND FLOOR   ♜  ▶' :
-            'BASEMENT   ' + (i + 1) + '      ←']);
+        if (i % 2) {
+            landing(g, 169.5, y + 1.58, z, 0, i === 3);
+        } else {
+            sign(169.5, y + 1.58, z, 2.14, .45, PI, ['STAIRS  ←']);
+        }
         k.lamp(g, 169.5, y + 2.4, z, 2.2, .096, .19, 0xffce87);
         const x = 169.18;
         for (let n = 0; n < 20; n += 2) {
@@ -76,7 +105,7 @@ export function foundry(k) {
         box(x, y + 2.83, 21, .11, .095, 8.67, brass, false, left ? .412 : -.412);
     }
     box(169.13, -6.58, 21, .25, 15, .16, iron);
-    sign(175.42, -15.29, 24.54, 4.56, .48, PI, ['G-000   ·   THERMODYNAMICS']);
+    sign(175.42, -15.29, 24.54, 4.56, .48, PI, ['G-000   ·   THERMODYNAMICS'], 1.2);
     for (const z of [24.6, 30, 39.4, 44.8, 50.2]) {
         for (const x of [154.37, 181.66]) {
             box(x, -8.92, z, .41, 23.9, .57, iron);
@@ -150,10 +179,8 @@ export function foundry(k) {
     for (const x of [170.85, 175.17]) {
         k.lamp(g, x, -15.34, 42.72, .19, .38, .14, 0xffd581);
     }
-    sign(173, -14.66, 42.85, 4.74, .51, PI, ['THERMODYNAMICS   ·   G-000']);
-    sign(168, -14.49, 29.87, 3.43, .45, PI, ['BLEED STEAM FOR FOOTWAY']);
-    sign(174, -14.49, 29.87, 3.1, .45, PI, ['EXPRESS    ·    JUMP ABOARD']);
-    sign(161, -19.21, 30.08, 4.34, .53, 0, ['SERVICE STAIR   ←']);
+    sign(168, -14.49, 29.87, 2.65, .42, PI, ['FOOTBRIDGE'], 1.2);
+    sign(161, -19.21, 30.08, 4.34, .53, 0, ['SERVICE STAIR   ←'], -17.7);
     for (const [x, z] of [[168, 29.94], [174, 29.94], [175.42, 24.58]]) {
         tube(x, -6.84, z, .052, 16.3, iron);
     }

@@ -106,6 +106,7 @@ class World {
                 this.scene.add(object);
             }
             this.machines?.activate(id, level);
+            this.railway?.activate(id, level);
             this.inhabitants?.activate(id, area.definition.inhabitants, this.debugView, level);
             if (level.definition.shortWay) {
                 this.shortWay = new ShortWay(level, this.scene, this.config, this.school.doorways, this);
@@ -113,6 +114,7 @@ class World {
                 this.schoolDoorways.apertures = null;
             }
         } catch (error) {
+            this.railway?.deactivate(id);
             this.machines?.deactivate(id);
             this.inhabitants?.deactivate(id);
             for (const object of level.objects) {
@@ -130,6 +132,7 @@ class World {
         if (!this.active.delete(id)) {
             return;
         }
+        this.railway?.deactivate(id);
         this.machines?.deactivate(id);
         this.inhabitants?.deactivate(id);
         if (this.shortWay?.hall.level === area.level) {
@@ -393,6 +396,15 @@ class World {
                     }
                 }
             }
+        }
+        if (position.x > 530 && position.z > 32) {
+            return 'greenhouse';
+        }
+        if (position.x > 465) {
+            return 'hall';
+        }
+        if (position.x > 220 && position.z > 18) {
+            return 'station';
         }
         if (position.x > 130 && this.machines) {
             return position.z > 14 ? 'foundry' : 'laundry';

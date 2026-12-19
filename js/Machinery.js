@@ -92,36 +92,36 @@ class Machinery {
             const select = s => {
                 s.circuit = { '': 'tank', tank: 'bolt', bolt: 'wash', wash: 'tank' }[s.circuit];
                 s.water = '';
-                this.say({ tank: '● Weight', bolt: 'Ⅱ Drawbolt', wash: '◇ Washdown' }[s.circuit], 'stamp');
+                this.say({ tank: 'Tank selected', bolt: 'Gate selected', wash: 'Wash selected' }[s.circuit], 'stamp');
             };
             const pull = s => {
                 s.water = s.circuit;
                 s.spray = s.water === 'wash' ? 3 : 0;
-                this.say({ '': 'No line connected', tank: '● Pressure rising', bolt: 'Ⅱ Cylinder charged',
-                    wash: '◇ Grille lowering' }[s.water], 'close');
+                this.say({ '': 'Select a pipe first', tank: 'Tank filling', bolt: s.latched ? 'Gate opening' : 'The weight slipped. The gate is shut.',
+                    wash: 'Wash grille lowering' }[s.water], 'close');
                 this.sound('creak', this.source, this.player, .28, .78);
             };
             const reset = s => {
                 Object.assign(s, { water: '', circuit: '', latched: false, bled: false });
-                this.say('Manifold exhausted', 'creak');
+                this.say('Pump reset', 'creak');
             };
             for (const [side, z] of [['near', -17.8], ['far', -28.2]]) {
                 const a = side === 'near' ? 0 : Math.PI;
                 control(side + ' dial', 161.7, -3.6, z, 'Turn selector', select, 'dial', a);
                 control(side + ' pull', 163.1, -3.6, z, 'Work pump', pull, 'lever', a);
-                control(side + ' vent', 159.7, -3.6, z, 'Vent manifold', reset, 'button', a);
-                control(side + ' catch', 165.85, -3.6, z, 'Try retaining catch', s => {
+                control(side + ' vent', 159.7, -3.6, z, 'Vent and reset pump', reset, 'button', a);
+                control(side + ' catch', 165.85, -3.6, z, 'Move catch', s => {
                     if (s.bridge === 1) {
                         s.latched = !s.latched;
                     }
-                    this.say(s.latched ? 'Pawl engaged' : 'Weight free', 'stamp');
+                    this.say(s.latched ? 'Catch holding' : s.bridge === 1 ? 'Catch released' : 'The weight is out of reach', 'stamp');
                 }, 'lever', a);
             }
-            control('bleed', 157.09, -3.6, -29.27, 'Open manual bleed', s => {
+            control('bleed', 157.09, -3.6, -29.27, 'Open bleed valve', s => {
                 if (s.bypass === 1) {
                     s.bled = true;
                 }
-                this.say(s.bled ? 'High return pressure' : 'Return line dry', 'creak');
+                this.say(s.bled ? 'Gate opening' : 'The wash pipe is empty', 'creak');
             }, 'dial');
             add('coach grille', .12, 2.54, 1.82, s => [169.75, -1.06 + (s.docked ? 2.61 : 0), 8], 0x3c5758, 'shutter');
             add('walkway', 15, .23, 1.54, s => [159.5, -6.64 + 3.04 * s.gangway, 2.96], 0x846544);
@@ -131,18 +131,18 @@ class Machinery {
                     this.route(149, 5, 'loading');
                     s.posted = this.time;
                 }
-                this.say('Carrier summoned', 'roller');
+                this.say('Carrier called', 'roller');
             };
             const switchLine = s => {
                 s.teach = !s.teach;
                 this.sound('whistle', this.source, this.player, .17, .83);
-                this.say(s.teach ? 'Line I' : 'Line II', 'close');
+                this.say(s.teach !== s.heldLoad ? 'One stripe' : 'Two stripes', 'close');
             };
             control('call', 149, -3.6, 1.5, 'Call loading deck', call, 'plate', Math.PI);
             control('points', 150.75, -3.6, 1.6, 'Throw points', switchLine, 'lever', Math.PI);
             control('brake', 147.28, -3.6, 1.6, s => s.hold ? 'Release docking brake' : 'Set docking brake', s => {
                 s.hold = !s.hold;
-                this.say(s.hold ? 'Docking brake armed' : 'Docking brake off', 'stamp');
+                this.say(s.hold ? 'Brake set' : 'Docking brake off', 'stamp');
             }, 'button', Math.PI);
             control('dispatch points', 145.4, -3.6, 9.7, 'Return carrier', s => {
                 call(s);
@@ -171,17 +171,17 @@ class Machinery {
                         s.target = y;
                         s.called = true;
                         s.opening = false;
-                        this.say('Cage travelling', 'close');
+                        this.say('Lift moving', 'close');
                     } else {
-                        this.say(s.target === null ? 'Lift present · slide the gate' : 'Lift in motion', 'stamp');
+                        this.say(s.target === null ? 'Lift here · open the gate' : 'Lift in motion', 'stamp');
                     }
                 }, 'button', angle);
-                control(which + ' handle', 176.13, y, front, 'Open concertina gate', s => {
+                control(which + ' handle', 176.13, y, front, 'Open lift gate', s => {
                     s.opening = s.liftY === y && s.target === null;
-                    this.say(s.opening ? 'Gate opening' : 'Call the cage first', 'creak');
+                    this.say(s.opening ? 'Gate opening' : 'Call the lift first', 'creak');
                 }, 'lever', angle);
             }
-            control('floor', 176.54, -3.6, 16.47, s => s.liftY === -17.6 ? 'Return to linen hall' : 'Request next Ground', s => {
+            control('floor', 176.54, -3.6, 16.47, s => s.liftY === -17.6 ? 'Return to Laundry' : 'Request next Ground', s => {
                 if (s.target === null && s.steam) {
                     s.opening = false;
                     s.called = false;
@@ -190,16 +190,16 @@ class Machinery {
                     this.say('Stop requested', 'stamp');
                 }
             }, 'button', -Math.PI / 2);
-            control('through', 173.48, -3.6, 18.37, 'Set through working', s => {
+            control('through', 173.48, -3.6, 18.37, 'Go straight through to the second Ground', s => {
                 s.express = !s.express;
-                this.say(s.express ? 'Cold stop cancelled' : 'All stops', 'stamp');
+                this.say(s.express ? 'Skipping the first Ground' : 'All stops', 'stamp');
             }, 'lever', Math.PI / 2);
             add('piston', 4, .32, 3, s => [174, -17.6, 34.5 + 2.96 * Math.sin(this.time * 1.12) * (1 - s.lock)], 0x963e21);
             for (const dir of [1, -1]) {
                 add('leaf' + dir, 3, .21, 4.5, s => [168, -17.6, 34.5 + dir * (6.75 - s.lock * 4.5)], 0x946130);
-                control('feed' + dir, 169.9, -17.6, 34.5 + dir * 5.7, s => s.pressure ? 'Release bypass' : 'Bleed piston · extend brass footway', s => {
+                control('feed' + dir, 169.9, -17.6, 34.5 + dir * 5.7, s => s.pressure ? 'Retract footbridge' : 'Stop piston and extend footbridge', s => {
                     s.pressure = !s.pressure;
-                    this.say(s.pressure ? 'Piston centred · bypass extending' : 'Steam restored', 'roller');
+                    this.say(s.pressure ? 'Footbridge extending' : 'Steam restored', 'roller');
                 }, 'dial', dir === 1 ? 0 : Math.PI);
             }
         }
@@ -366,7 +366,7 @@ class Machinery {
                 const previous = s.bridge;
                 s.bridge = approach(s.bridge, Number(s.latched || s.water === 'tank'), .62);
                 if (previous < 1 && s.bridge === 1) {
-                    this.say('Clack', 'stamp', { x: 165.85, z: -17.8 });
+                    this.say('Tank full', 'stamp', { x: 165.85, z: -17.8 });
                 }
             }
             if (!(wash && Math.abs(p.x - 157.4) < 1.83)) {
@@ -399,7 +399,7 @@ class Machinery {
                     s.carrier = r.stop;
                     s.route = null;
                     s.elapsed = 0;
-                    this.say(r.stop === 'dispatch' ? 'Examination papers · counted twice' : r.stop === 'teaching' ? 'Linen received' : 'Loading', 'close', { x: r.x, z: r.z });
+                    this.say(r.stop === 'dispatch' ? 'Dispatch · exam papers' : r.stop === 'teaching' ? 'Laundry · shirts' : 'Loading', 'close', { x: r.x, z: r.z });
                 }
             } else {
                 const aboard = Math.abs(p.x - s.deckX) < 1.65 && Math.abs(p.z - s.deckZ) < 1.5 && Math.abs(p.y + 3.6) < .05;
@@ -429,7 +429,7 @@ class Machinery {
                 if (s.liftY === s.target) {
                     s.target = null;
                     s.opening = !s.called;
-                    this.say(s.called ? 'Lift present · open the gate' : 'Lift at landing · gate opening', 'cutlery', { x: 175, y: s.liftY, z: 17.5 });
+                    this.say(s.called ? 'Lift here · open the gate' : 'Lift at landing · gate opening', 'cutlery', { x: 175, y: s.liftY, z: 17.5 });
                 }
             }
             if (s.pressure || !(p.z > 29.7 && p.z < 39.3 && Math.abs(p.x - 168) < 2)) {

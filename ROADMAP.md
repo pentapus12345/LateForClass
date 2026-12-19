@@ -13,7 +13,7 @@ The [root game](http://localhost:8090/) opens the most complete playable school 
 
 The Absent Pupil continues the first six journeys through Conduct, Records & Corrections, Distribution, Boiler Works and Natural Sciences. The [lesson chooser](http://localhost:8090/levels/) and campaign use `DAY_REGISTER` in `js/SchoolDay.js`. Direct starts supply the departure conditions for that journey and award marks only for play. `Casebook` keeps possessions and discoveries separate from the school register.
 
-### Current thirteen-class timetable
+### Current fifteen-class timetable
 
 | Leg | Class | Destination | Depart | Due | Real seconds |
 | --- | --- | --- | --- | --- | --- |
@@ -30,8 +30,10 @@ The Absent Pupil continues the first six journeys through Conduct, Records & Cor
 | 11 | Textile Management | B-201 | 17:10 | 17:50 | 120 |
 | 12 | Thermodynamics | G-000 | 18:10 | 18:50 | 120 |
 | 13 | Comparative Anatomy | N-013 | 19:10 | 20:30 | 240 |
+| 14 | Transport Geography | Coach 2 | 20:50 | 21:20 | 90 |
+| 15 | Botany | Greenhouse | 21:40 | 22:30 | 150 |
 
-Travel runs at 20× with ten real seconds of grace. Arrival records the mark and releases deadline pressure. A watched or skipped class ends at the same fixed time. The oak arch at 19:10 returns to the Gatehouse for Anatomy. Final dismissal is at 20:50. Retry restores the current departure, documents and machine settings. The older Changeover and Conduct comparisons retain their own clocks.
+Travel runs at 20× with ten real seconds of grace. Arrival records the mark and releases deadline pressure. A watched or skipped class ends at the same fixed time. The oak arch at 19:10 returns to the Gatehouse for Anatomy. At 20:50, leave Anatomy for the station. Geography dismisses at the footbridge. Final dismissal is at 22:50. Retry restores the current departure, documents and machine settings. The older Changeover and Conduct comparisons retain their own clocks.
 
 ## 1. Delivered foundation — historical milestones 1–25 and approved recovery gates
 
@@ -62,7 +64,7 @@ The Great Hall has its heraldry, portraits, joinery, table settings, gallery and
 
 ### P1. Focused unfamiliar-player playtests and route fairness
 
-**Status: proposed for the thirteen-class day.** Observe an unfamiliar player entering the day in timed mode, ideally without prompting. Record recognition of the new wing-letter numbering, where overloaded but accurate signs help or frustrate, whether they discover SHORT WAY by inference, and whether thirteen lessons are fairly repeatable. **This is not a request to nerf tight deadlines automatically.** Document failures that yield useful knowledge vs failures caused by illegibility, collision or ambiguous directions.
+**Status: proposed for the fifteen-class day.** Observe an unfamiliar player entering the day in timed mode, ideally without prompting. Record recognition of the new wing-letter numbering, where overloaded but accurate signs help or frustrate, whether they discover SHORT WAY by inference, and whether thirteen lessons are fairly repeatable. **This is not a request to nerf tight deadlines automatically.** Document failures that yield useful knowledge vs failures caused by illegibility, collision or ambiguous directions.
 
 ### N1. Bell Tower and subsequent lessons
 

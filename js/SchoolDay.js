@@ -7,8 +7,8 @@ class SchoolDay {
         this.marks = [];
         this.retries = [];
         this.visits = new Map();
-        if (!Array.isArray(lessons) || lessons.length < 2 || lessons.length > 13) {
-            throw new Error('The school day requires two to thirteen lessons');
+        if (!Array.isArray(lessons) || lessons.length < 2 || lessons.length > 15) {
+            throw new Error('The school day requires two to fifteen lessons');
         }
         const ids = new Set();
         this.#lessons = lessons.map((lesson, index) => {
@@ -19,7 +19,7 @@ class SchoolDay {
             const records = id === 'paper-trail' && roomId === 'catalogue-room' && room?.kind === 'reading';
             if (typeof id !== 'string' || !id.trim() || ids.has(id) ||
                 typeof className !== 'string' || !className.trim() || (!records && room?.kind !== 'classroom') || !room.bounds ||
-                !area.definition.doors?.some(door => door.roomId === roomId && !door.locked)) {
+                (!room.openEntrance && !area.definition.doors?.some(door => door.roomId === roomId && !door.locked))) {
                 throw new Error(`Invalid school-day lesson: ${id}`);
             }
             ids.add(id);
@@ -34,6 +34,7 @@ class SchoolDay {
             return {
                 id, endTime: lesson.endTime, roomNumber: world.roomNumbers.get(roomId), departure,
                 schedule: { className, roomId, startTime: bell, announcementRoom,
+                    ...(lesson.landmark && { landmark: lesson.landmark }),
                     destinationLabel: lesson.destinationLabel ?? room.destinationLabel },
                 clock: { startTime: entryTime, timeScale, graceMs }
             };
@@ -45,7 +46,7 @@ class SchoolDay {
         const door = area.definition.doors.find(item => areaObjectKey('door', item) === doorId);
         if (![position, lookAt].every(point => point && ['x', 'y', 'z'].every(axis => Number.isFinite(point[axis]))) ||
             (position.x === lookAt.x && position.z === lookAt.z) ||
-            door?.roomId !== room.id || door.locked || ![-1, 1].includes(swing)) {
+            (!room.openEntrance && (door?.roomId !== room.id || door.locked)) || ![-1, 1].includes(swing)) {
             throw new Error('Invalid school-day departure checkpoint');
         }
         const bounds = new Wall(room.bounds);
@@ -140,19 +141,21 @@ class SchoolDay {
 // The six archived fixtures retain their own clock. The live timetable is
 // composed once, after the two document trials have supplied their checkpoints.
 const DAY_REGISTER = [
-    { className: 'Mathematics', startTime: '08:35', endTime: '09:00' },
+    { className: 'Mathematics', landmark: 'East Range', startTime: '08:35', endTime: '09:00' },
     { className: 'Latin', startTime: '09:21', endTime: '09:40' },
-    { className: 'English Composition', startTime: '10:00', endTime: '10:25' },
-    { className: 'Cartography', startTime: '11:05', endTime: '11:30' },
-    { className: 'Applied Maintenance', startTime: '11:50', endTime: '12:15' },
-    { className: 'Campanology', startTime: '12:50', endTime: '13:15' },
-    { className: 'Institutional Conduct', startTime: '13:50', endTime: '14:15' },
-    { className: 'Records & Corrections', startTime: '15:20', endTime: '15:40' },
-    { className: 'Personal Hygiene', startTime: '15:56', endTime: '16:15' },
-    { className: 'Hydrodynamics', startTime: '16:52', endTime: '17:10' },
-    { className: 'Textile Management', startTime: '17:50', endTime: '18:10' },
-    { className: 'Thermodynamics', startTime: '18:50', endTime: '19:10' },
-    { className: 'Comparative Anatomy', startTime: '20:30', endTime: '20:50' }
+    { className: 'English Composition', landmark: 'Gatehouse', startTime: '10:00', endTime: '10:25' },
+    { className: 'Cartography', landmark: 'Upper Schools', startTime: '11:05', endTime: '11:30' },
+    { className: 'Applied Maintenance', landmark: 'Great Hall', startTime: '11:50', endTime: '12:15' },
+    { className: 'Campanology', landmark: 'Bell Tower', startTime: '12:50', endTime: '13:15' },
+    { className: 'Institutional Conduct', landmark: 'Court Schools', startTime: '13:50', endTime: '14:15' },
+    { className: 'Records & Corrections', landmark: 'Catalogue Room', startTime: '15:20', endTime: '15:40' },
+    { className: 'Personal Hygiene', landmark: 'Distribution', startTime: '15:56', endTime: '16:15' },
+    { className: 'Hydrodynamics', landmark: 'Waterworks', startTime: '16:52', endTime: '17:10' },
+    { className: 'Textile Management', landmark: 'Laundry', startTime: '17:50', endTime: '18:10' },
+    { className: 'Thermodynamics', landmark: 'Boilers', startTime: '18:50', endTime: '19:10' },
+    { className: 'Comparative Anatomy', landmark: 'Bench 4', startTime: '20:30', endTime: '20:50' },
+    { className: 'Transport Geography', destinationLabel: 'Coach 2', startTime: '21:20', endTime: '21:40' },
+    { className: 'Botany', destinationLabel: 'Greenhouse', startTime: '22:30', endTime: '22:50' }
 ];
 
 function beyondTheBell(day) {

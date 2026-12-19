@@ -255,7 +255,7 @@
             display: none;
         }
         #schedule-panel.compact[data-running="true"] {
-            width: min(14rem, calc(100vw - 2rem));
+            width: min(15rem, calc(100vw - 2rem));
             padding: .55rem .75rem;
             font-size: .86rem;
         }
@@ -470,21 +470,35 @@
         }
         #start-screen { overflow-y: auto; justify-content: safe center; }
         #start-screen:has(#register:not([hidden])) :is(#instructions, .level-picker-link, #result-timing) { display: none; }
-        #exchange {
-            position: fixed; inset: auto 0 4vh; margin: auto; width: min(49rem, 88vw);
-            max-height: 44vh; overflow: auto; padding: 1em 1.4em; color: #fff3cf;
-            background: #102d29f7; border: 1px solid #c99e5d; border-radius: 5px;
-            font: clamp(16px, 1.23vw, 23px)/1.35 Georgia, serif; text-align: left;
+        #current-task {
+            border-top: 1px solid #a98a53;
+            padding-top: .45em;
+            font: 500 .96rem/1.32 system-ui, sans-serif;
         }
-        #exchange::backdrop { background: linear-gradient(transparent 48%, #0a141266); }
-        #exchange h2 { margin: 0; color: #f8d389; font-size: 1em; letter-spacing: .06em; }
-        #exchange p { margin: .5em 0 .8em; white-space: pre-line; }
-        #exchange button { display: block; padding: .36em; text-align: left; color: #fff7dc; width: 100%;
-            font: inherit; border: 0; border-top: 1px solid #bcaa8466; background: none; cursor: pointer; }
-        #exchange button:is(:hover, :focus-visible) { background: #f6eace; color: #142a23; }
-        #exchange button:last-child { font-size: .86em; color: #c2b894; text-align: right; }
-        #exchange button:last-child:is(:hover,:focus-visible) { color:#102d29; }
-        #exchange.paper { inset: 0; max-height: 83vh; width: min(36rem, 88vw); }
+        #exchange {
+            position: fixed; inset: auto 0 2.5vh; margin: auto; width: min(39em, 88vw);
+            max-height: 48vh; overflow: auto; padding: .75em 1.1em .5em; color: #fff9e8;
+            background: #0c2b29fa; border: 1px solid #d6ad62; border-radius: 6px;
+            font: clamp(18px, 1.28vw, 24px)/1.32 system-ui, sans-serif; text-align: left;
+            box-shadow: 0 6px 24px #100b0766;
+        }
+        #exchange::backdrop { background: linear-gradient(transparent 46%, #0a141277); }
+        #exchange h2 { margin: 0; color: #ffda8e; font: bold 1.1em Georgia, serif; }
+        #exchange p { margin: .35em 0 .6em; white-space: pre-line; text-wrap: pretty; }
+        #exchange button {
+            display: flex; align-items: baseline; gap: .65em; padding: .32em .55em;
+            text-align: left; color: inherit; width: 100%; font: inherit; border: 0;
+            border-top: 1px solid #bcaa8466; background: none; cursor: pointer;
+        }
+        #exchange kbd { min-width: 1.25em; font: 700 .86em system-ui; text-align: center; }
+        #exchange time { min-width: 3.45em; font-variant-numeric: tabular-nums; font-weight: 650; }
+        #exchange :is(.back, .leave) { display: inline-flex; width: auto; color: #eadab9;
+            border: none; font-size: .88em; margin-top: .25em; }
+        #exchange .leave { float: right; }
+        #exchange button:is(:hover, :focus) { background: #faedcc; color: #102d29; }
+        #exchange button:focus-visible { outline: 2px solid #e2b563; outline-offset: 1px; }
+        #exchange.paper { inset: 0; max-height: 87vh; }
+        #exchange.paper p { font-variant-numeric: tabular-nums; line-height: 1.48; }
         #game-container:has(#exchange[open]) :is(#start-screen, #objective, #caption) { display:none; }
     </style>
 </head>
@@ -523,6 +537,7 @@
                 <h2 id="schedule-heading">Next class</h2>
                 <p id="schedule-class-name"></p>
                 <p><span id="schedule-room"></span> · Starts <time id="schedule-start-time"></time></p>
+                <p id="current-task" hidden></p>
                 <ol id="day-lessons" aria-label="Day timetable" hidden></ol>
                 <p id="timetable-key" aria-keyshortcuts="T" hidden>T · Fold timetable</p>
             </section>
@@ -614,18 +629,19 @@
     <script src="js/short-way/Threshold.js?v=absence-1"></script>
     <script src="js/short-way/ApertureRenderer.js?v=absence-1"></script>
     <script src="js/short-way/ShortWay.js?v=absence-2"></script>
-    <script src="js/World.js?v=absence-1"></script>
-    <script src="js/Player.js?v=absence-1"></script>
+    <script src="js/World.js?v=railway-1"></script>
+    <script src="js/Player.js?v=railway-1"></script>
     <script src="js/SchoolClock.js?v=absence-1"></script>
     <script src="js/GameSession.js?v=absence-1"></script>
-    <script src="js/LowerSchool.js?v=absence-2"></script>
+    <script src="js/Railway.js?v=railway-1"></script>
+    <script src="js/LowerSchool.js?v=railway-1"></script>
     <script src="js/Machinery.js?v=absence-2"></script>
-    <script src="js/SchoolDay.js?v=absence-1"></script>
-    <script src="js/GameUI.js?v=absence-1"></script>
-    <script src="js/SchoolAudio.js?v=absence-1"></script>
+    <script src="js/SchoolDay.js?v=railway-1"></script>
+    <script src="js/GameUI.js?v=railway-1"></script>
+    <script src="js/SchoolAudio.js?v=railway-1"></script>
     <script src="js/SchoolInhabitants.js?v=absence-1"></script>
-    <script src="js/Casebook.js?v=absence-3"></script>
-    <script src="js/Game.js?v=absence-3"></script>
+    <script src="js/Casebook.js?v=railway-1"></script>
+    <script src="js/Game.js?v=railway-1"></script>
     <script src="js/main.js?v=absence-1"></script>
 </body>
 </html>

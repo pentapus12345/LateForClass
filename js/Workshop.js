@@ -1,9 +1,12 @@
+import { dressRailway } from './RailwayWorkshop.js?v=railway-1';
+import { dressBelfry } from './Belfry.js';
 import { Fittings } from './Fittings.js?v=absence-1';
 import { foundry } from './Foundry.js?v=absence-1';
 import { dressMill } from './Mill.js?v=absence-1';
 import { Walker } from './Cast.js?v=morning-1';
 
 const PI = Math.PI;
+const DRAWER_ORDER = ['Reed', 'Star', 'Spiral'];
 const brass = 0xc99a53, iron = 0x263e44, cream = 0xeeddbb, red = 0x94382a;
 export class Workshop {
     constructor(cast) {
@@ -14,6 +17,7 @@ export class Workshop {
     activate(id, level) {
         const machines = this.cast.world.machines;
         const kit = new Fittings(this.cast.scene);
+        kit.area = id;
         this.areas.set(id, kit);
         kit.actions = [];
         for (const part of machines.parts.filter(p => p.id === id)) {
@@ -22,7 +26,9 @@ export class Workshop {
         for (const control of machines.controls.filter(c => c.id === id)) {
             this.console(kit, control);
         }
-        if (id === 'distribution') {
+        if (id === 'bell-tower') {
+            dressBelfry(kit, level.definition.platforms);
+        } else if (id === 'distribution') {
             this.mill(kit);
         } else if (id === 'boiler-works') {
             this.steam(kit);
@@ -39,7 +45,6 @@ export class Workshop {
                 }
             }
             kit.panel(kit.root, 49.21, 2.78, 40.17, 2.81, .34, -PI / 2, ['ATLAS LIFT    ·    U-102']);
-            kit.panel(kit.root, 48.95, 2.35, 38.44, .86, .53, PI, ['U-102', 'RELEASE']);
         } else if (id === 'upper-schools') {
             this.arch(kit, 67.3, 3.24, 98.1, -PI / 2, 2.08, 'LIBRARY   ·   ATLAS LIFT');
         } else if (id === 'great-hall') {
@@ -49,7 +54,7 @@ export class Workshop {
             translation(kit, id, this.cast);
         }
         if (id === 'records-stair') {
-            this.arch(kit, 207, 0, .55, 0, 1.86, 'PORTER’S LODGE');
+            this.arch(kit, 207, 0, .55, 0, 1.86, 'GATEHOUSE');
             this.arch(kit, 207, 3.78, 13.4, PI, 1.52, 'HALL   ·   OUT');
             for (let i = 0; i < 5; i++) {
                 for (const x of [205.22, 208.78]) {
@@ -66,6 +71,9 @@ export class Workshop {
             for (const door of level.doors) {
                 fitJoinery(kit, door);
             }
+        }
+        if (['railway', 'garden-side', 'school-side'].includes(id)) {
+            dressRailway(kit, this.cast);
         }
         this.contacts(kit, id);
         kit.bake();
@@ -135,21 +143,23 @@ export class Workshop {
                 chin.rotation.x = face ? .04 : .16 + Math.sin(t * 1.8 + x) * .13;
                 shoulder.rotation.x = -.39;
                 wrist.rotation.x = -.68 - .28 * Math.sin(t * 2 + x);
-                if (role === 'Forewoman' && actor.release > 0) {
-                    shoulder.rotation.x = -1.35;
-                    shoulder.rotation.z = -.44;
+                if (role === 'Forewoman') {
+                    shoulder.rotation.z = -.44 * actor.release / .56;
+                    shoulder.rotation.x -= .96 * actor.release / .56;
                 }
             });
         };
         if (id === 'gatehouse') {
             const door = k.group(-24, 0, -6.35, 0);
-            k.panel(door, 0, 2.74, 0, 1.9, .39, 0, ['STAFF STAIR']);
+            k.solid(door, 0, 2.71, 0, 2.16, .36, .16, 0x523021);
+            k.panel(door, 0, 2.71, .085, 1.96, .31, 0, ['STAFF STAIRS']);
             for (const x of [-1, 1]) {
                 k.solid(door, x, 1.28, 0, .13, 2.56, .16, 0x523021);
             }
             person('Porter', 'Ask the porter', 'warden', -25.4, 0, .53, PI, () => story.last === 'paper-trail');
             person('Keeper', 'Ask the porter', 'warden', -25.4, 0, .53, PI, () => story.last !== 'paper-trail');
-            k.panel(k.root, -25.4, 2.27, .79, 2.95, .47, PI, ['PORTER   ·   ORIGINAL ENTRIES']);
+            k.solid(k.root, -25.4, 2.32, .703, 1.96, .42, .2, 0x523021);
+            k.panel(k.root, -25.4, 2.32, .598, 1.89, .36, PI, ['Mr Vale   ·   Porter']);
             for (const [y, w, h] of [[.99,.59,.08],[1.11,.14,.18],[1.27,.28,.14]]) {
                 k.pipe(k.root, -24.53, y, -.39, w, h, brass);
             }
@@ -157,16 +167,14 @@ export class Workshop {
             for (let i = 0; i < 9; i++) {
                 k.solid(k.root, -25.6, 1.005, -.52 + i * .049, .69, .004, .006, iron);
             }
-            k.panel(k.root, -21.79, 1.76, -4.98, 1.84, .6, PI / 2, ['PORTER’S LODGE','Original time stamp']);
-            k.pipe(k.root,-21.72,1.97,-.99,.054,.174,brass,'x');
-            k.pipe(k.root,-21.64,1.94,-.99,.04,.124,brass);
-            k.solid(k.root,-21.71,1.84,-.99,.026,.21,.03,cream);
-            k.panel(k.root, -21.79, 1.53, -.99, 1.3, .57, PI / 2, ['STORES    ·    18 DEC','K. Perry   ·   on loan']);
-            sign('Hook', 'Read loan tag', -21.69, 0, -.99);
+            k.pipe(k.root,-21.72,1.97,-4.98,.054,.174,brass,'x');
+            k.pipe(k.root,-21.64,1.94,-4.98,.04,.124,brass);
+            k.solid(k.root,-21.71,1.84,-4.98,.026,.21,.03,cream);
+            k.panel(k.root, -21.79, 1.53, -4.98, .94, .4, PI / 2, ['Freezer key', 'Kit Perry'], '#e6d29f', '#351c11');
+            sign('Hook', 'Read key tag', -21.69, 0, -4.98);
         }
         if (id === 'library-gallery') {
             person('Forms', 'Ask the forms clerk', 'registrar', 44.48, 0, 43.66, 0);
-            k.panel(k.root, 44.48, 2.26, 43.27, 2.1, .39, 0, ['INDEX OF FORMS']);
         }
         if (id === 'distribution') {
             person('Forewoman', 'Ask Mrs Pike', 'warden', 142.8, 0, -2.96, -1, () => story.last !== 'textiles');
@@ -177,22 +185,20 @@ export class Workshop {
         }
         if (id === 'natural-sciences') {
             person('Kit IV', 'Ask Kit', 'perry', 232.5, 0, 7.23, -.15, () => story.last !== 'thermodynamics');
-            sign('Chart', 'Read allocation chart', 235.58, 0, 6.63);
-            sign('Bench', story.flags.placed ? 'Read bench card' : 'Check Swift IV', 242.1, 0, 9.08);
+            sign('Chart', 'Read freezer chart', 235.58, 0, 6.63);
+            sign('Bench', 'Check Bench 4', 242.1, 0, 9.08);
             theatre(k, this, story);
         }
         if (id === 'cold-store') {
             person('Kit IV', 'Ask Kit', 'perry', 205.2, 0, 37.57, .25, () => story.last === 'thermodynamics');
-            sign('Index', 'Read cabinet index', 210.3, 0, 48.66);
-            sign('Index', 'Read cabinet index', 206.19, 0, 48.67);
-            for (const [i,name] of ['Reed', 'Star', 'Spiral'].entries()) {
+            sign('Index', 'Read freezer chart', 210.3, 0, 48.66);
+            for (const [i,name] of DRAWER_ORDER.entries()) {
                 sign(name, 'Check ' + name + ' drawer', 210.35 + 2.65 * i, 0, 34.47);
             }
             freezer(k, this, story);
         }
         if (id === 'library-gallery') {
             this.arch(k, 48.86, 0, 61.5, -PI / 2, 2.45, 'NATURAL SCIENCES    ·    N-013');
-            k.panel(k.root,49.23,1.56,58.92,1.19,.56,-PI / 2,['SCIENCES','N-013']);
         }
     }
 
@@ -220,8 +226,10 @@ export class Workshop {
             k.solid(g, s * (width / 2 + .09), 1.5, 0, .18, 3, .21, 0x56371f);
             k.solid(g, s * (width / 2 + .015), 1.5, .06, .04, 3, .09, brass);
         }
-        k.solid(g, 0, 3, 0, width + .55, .24, .23, 0x56371f);
-        k.panel(g, 0, 3.04, .126, width, .32, 0, [title]);
+        k.solid(g, 0, 3, 0, width + .55, .35, .23, 0x56371f);
+        if (title) {
+            k.panel(g, 0, 3, .12, width, .3, 0, [title]);
+        }
     }
 
     assemble(k, part) {
@@ -230,7 +238,9 @@ export class Workshop {
         const box = (...spec) => k.solid(g, ...spec);
         if (detail === 'staff door') {
             box(0, -h / 2, 0, w, h, d, finish);
-            k.panel(g, 0, -.96, .061, 1.59, .37, 0, ['PORTER’S KEY']);
+            box(.64, -1.39, .065, .16, .31, .03, brass);
+            k.pipe(g, .64, -1.33, .11, .108, .08, brass, 'z');
+            k.pipe(g, .64, -1.46, .082, .039, .01, iron, 'z');
             k.actions.push(() => { g.visible = part.top > 0; });
         } else if (detail === 'insulated') {
             box(0, -1.32, 0, .21, 2.64, 2, finish);
@@ -238,7 +248,9 @@ export class Workshop {
                 box(-.111, -1.32, z, .034, 2.64, .062, brass);
             }
             box(-.179, -1.31, .58, .12, .48, .042, iron);
-            k.panel(g, -.124, -.98, 0, 1.42, .35, -PI / 2, [part.name === 'Key' ? 'KEY   ·   K. PERRY' : 'SERVICE   ·   PORTER']);
+            k.solid(k.root, 208, 2.81, part.z, .25, .36, 2.19, iron);
+            k.panel(k.root, 207.87, 2.81, part.z, 2.09, .31, -PI / 2,
+                [part.name === 'Key' ? 'FREEZER' : 'STAFF ENTRANCE']);
         } else if (detail === 'shutter') {
             const vertical = w < d;
             const face = k.group(0, -h / 2, 0, vertical ? Math.PI / 2 : 0, g);
@@ -285,7 +297,6 @@ export class Workshop {
                 k.pipe(g, .91, .05, z, .085, .69, 0x3a302a, 'x');
                 box(.34, .102, z, .113, .01, .16, 0x932b21);
             }
-            k.panel(g, 0, -.18, -.46, 1.6, .21, PI, ['GAMES    ·    CLEAR THE HURDLE']);
         } else {
             box(0, -h / 2, 0, w, h, d, finish);
             for (const side of [-1, 1]) {
@@ -301,14 +312,34 @@ export class Workshop {
             for (let j = 0; j < d * 3; j++) {
                 box(0, .006, j / 3 - d / 2 + .15, w - .45, .011, .018, iron);
             }
+            if (detail === 'carrier') {
+                // Repeat the selected load on the moving front crossbar.
+                box(0, 2.89, -1.93, w, .14, .12, iron);
+                const tag = k.group(0, 2.65, -1.93, PI, g);
+                k.solid(tag, 0, 0, 0, .82, .41, .075, cream);
+                const stripe = x => {
+                    const band = k.group(x, 0, 0, 0, tag);
+                    k.solid(band, 0, 0, .042, .095, .4, .018, 0x752a1d);
+                    return band;
+                };
+                const left = stripe(0), right = stripe(.105);
+                k.actions.push(s => {
+                    right.visible = s.teach === s.heldLoad;
+                    left.position.x = right.visible ? -.105 : 0;
+                });
+            }
             if (detail === 'lift') {
-                const pointer = k.group(-.75, 2.35, 1.852, 0, g);
-                box(-.75, 2.35, 1.9, .91, .42, .08, iron);
-                k.panel(g, -.75, 2.35, 1.85, .86, .36, PI, ['I   II   III   G']);
+                // Keep the indicator against the roof, above the landing crest.
+                const dialY = 2.68;
+                const pointer = k.group(.54, dialY, 1.852, 0, g);
+                box(0, dialY, 1.9, 1.84, .42, .08, iron);
+                k.panel(g, 0, dialY, 1.85, 1.79, .36, PI, ['Laundry    Ground    Ground']);
                 k.solid(pointer, 0, -.17, -.024, .084, .096, .024, brass);
-                k.actions.push(s => { pointer.position.x = -.42 + (s.liftY + 3.6) * .046; });
+                k.actions.push(s => { pointer.position.x = .56 + (s.liftY + 3.6) * .08; });
                 box(0, 3.04, 0, w, .19, d, iron);
-                k.panel(g, .67, 2.44, 1.92, 1.8, .32, PI, ['LINEN     /    G     /    G']);
+                for (const x of [-.78, .78]) {
+                    k.pipe(g, x, 2.92, 1.9, .046, .12, brass);
+                }
                 for (const side of [-1, 1]) {
                     box(side * 1.87, .97, 0, .06, .07, 4, brass);
                 }
@@ -336,12 +367,27 @@ export class Workshop {
             k.pipe(handle, 0, .39, 0, .09, .21, red, 'x');
         }
         const name = c.name.replace(/^(upper|middle|lower|near|far) /, '').replace(/-?1$/, '');
-        const labels = { points: 'POINTS', dial: '●    Ⅱ    ◇', pull: 'PRESSURE', vent: 'RESET', regulator: 'STEAM',
-            bell: 'CALL', handle: 'GATE', floor: 'TRAVEL', brake: 'DOCK STOP', call: 'CALL DECK', feed: 'BYPASS' };
-        if (!plate) {
-            k.pipe(g, 0, 1.46, -.04, .031, .24, brass);
+        const labels = {
+            points: 'POINTS', pull: 'PUMP', vent: 'RESET', regulator: 'STEAM', through: 'EXPRESS',
+            bell: 'CALL', handle: 'GATE', floor: 'GROUND', brake: 'BRAKE', call: 'CALL', feed: 'PISTON',
+            'dispatch points': 'RETURN', return: 'CALL', bleed: 'BLEED', release: 'RELEASE'
+        };
+        if (plate) {
+            const face = k.panel(g, 0, .032, 0, .96, .47, 0, ['CALL'], '#402517');
+            face.rotation.x = -PI / 2;
+        } else {
+            const selector = name === 'dial';
+            const width = selector ? 1.31 : name === 'dispatch points' ? .7 : .62;
+            k.pipe(g, 0, 1.46, -.04, .042, .32, brass);
+            k.solid(g, 0, 1.65, -.035, width + .036, .275, .102, brass);
+            k.panel(g, 0, 1.65, .02, width, .237, 0, [selector ? 'Tank    Gate    Wash' :
+                labels[name] ?? name.toUpperCase()], '#153d38');
+            if (selector) {
+                for (const [i, colour] of [0x39849a, brass, 0xbc6b45].entries()) {
+                    k.pipe(g, (i - 1) * .402, 1.51, .025, .065, .038, colour, 'z');
+                }
+            }
         }
-        k.panel(g, 0, plate ? .32 : 1.59, .1, .78, .2, 0, [labels[name] || name.toUpperCase()]);
         k.actions.push(s => {
             g.position.y = c.y;
             const engaged = { points: s.teach, catch: s.latched, through: s.express, bleed: s.bled, pull: !!s.water, regulator: s.steam,
@@ -363,9 +409,8 @@ export class Workshop {
             actor.model.getObjectByName('ArmR').rotation.x = -.83;
             actor.model.getObjectByName('ArmL').rotation.x = -.83;
         });
-        k.panel(k.root, -14, 4.08, 1.768, 4.6, .34, PI, ['FIRST  COURT     •     PORTER’S  LODGE']);
         const clip = k.group(-14,0,-6.1, PI);
-        k.panel(clip,0,2.59,.074,4.6,.82,0,['Comparative Anatomy   ·   N-013', 'Bring your own frog.    /    Sciences via Library']);
+        k.panel(clip,0,2.59,.074,4.6,.82,0,['Comparative Anatomy   ·   N-013', 'Natural Sciences via the Library']);
         k.solid(clip,0,2.59,0,4.78,.92,.085,iron);
         for (const x of [-2.07,2.07]) {
             k.solid(clip,x,3.74,0,.035,1.81,.035,brass);
@@ -381,16 +426,21 @@ export class Workshop {
     }
 
     mill(k) {
+        k.author = 'Mill';
         dressMill(k, this.cast);
+        k.author = 'Workshop';
         this.arch(k, 140, 0, 0, PI / 2, 3.4, 'CATALOGUE ROOM     ·     L-002');
         k.tick = k.clock(k.root, 179.65, 4, 0, -PI / 2, 3.7);
     }
 
     steam(k) {
+        k.author = 'Foundry';
         foundry(k);
-        this.arch(k, 181.38, -17.6, 26.5, -PI / 2, 2.3, 'COLD STORES');
-        k.panel(k.root, 178.48, -15.72, 22.33, 2.47, .59, -PI / 2, ['STORES   ·   SPECIMENS','Next bay']);
-        this.arch(k, 173, -17.6, 50.25, PI, 2.4, 'PUPILS OUT');
+        k.author = 'Workshop';
+        this.arch(k, 181.38, -17.6, 26.5, -PI / 2, 2.3, 'FREEZER');
+        this.arch(k, 173, -17.6, 50.25, PI, 2.4);
+        k.solid(k.root, 175.32, -15.96, 50.8, 1.14, .37, .24, 0x472414);
+        k.panel(k.root, 175.32, -15.96, 50.672, 1.08, .31, PI, ['EXIT  →']);
     }
 }
 
@@ -422,6 +472,7 @@ function translation(k, id, cast) {
     }
     k.solid(g,60,4.77,57.96,12,.073,1.72,0x4a534c);
     k.solid(g,60,4.67,58.79,12,.193,.123,0x5b371e);
+    k.solid(g, 60.8, 3.78, 61.4, 2.22, .46, .27, 0x654226);
     for (const side of [-1, 1]) {
         const angle = side < 0 ? PI : 0;
         k.panel(g, 60.8, 3.78, 61.4 + side * .143, 1.78, .35, angle, [side < 0 ? 'IN' : 'OUT']);
@@ -437,7 +488,8 @@ function translation(k, id, cast) {
         k.solid(g, 59.85 - 1.26 * Math.sin(a), 1.205, 61.4 - 1.26 * Math.cos(a),
             .236, .007, .35, i % 3 ? 0x5b3a2e : 0x4b3228, false, 0, 0, a);
     }
-    k.panel(g, 63.41, 1.94, 63.825, 3.34, .52, PI, ['Pupils entering by the exit are', 'reminded to leave by the entrance.']);
+    k.solid(g, 63.41, 1.94, 63.79, 3.43, .59, .06, 0x523523);
+    k.panel(g, 63.41, 1.94, 63.754, 3.34, .52, PI, ['Pupils entering by the exit are', 'reminded to leave by the entrance.']);
     for (let i = 0; i < 14; i++) {
         k.solid(g, 54.64 + i * .44, 3.1, 72.78, .44, .09, 1.39, i % 2 ? 0x943727 : cream, false, -.21);
         k.solid(g, 54.64 + i * .44, 2.89, 72.11, .44, .16, .06, i % 2 ? 0x943727 : cream);
@@ -503,25 +555,56 @@ function fitJoinery(k, { definition: d, panel }) {
     }
 }
 
-// All cabinet marks share the same three silhouettes, including the
-// engraved drawer fronts and the dated adhesive correction on the chart.
-function allocationChart(k, parent, x, z, yaw) {
-    const g = k.group(x, 1.71, z, yaw, parent);
-    k.solid(g, 0, 0, -.074, 3.56, 2.24, .13, 0x552c1e);
-    k.panel(g, 0, .51, 0, 3.37, 1.07, 0,
-        ['CABINET  LIST   ·   JUNE', 'IV   Swift    ·    K. Perry & partner    /    Reed', 'V   Heron    /    Spiral            VI   Wren    /    Star'],
-        '#e2ce98', '#412518', (ctx,w,h) => {
-            ctx.beginPath();
-            ctx.moveTo(.74*w,.49*h);
-            ctx.lineTo(.94*w,.53*h);
-            ctx.strokeStyle = '#8a1f1a';
-            ctx.stroke();
-        });
-    k.panel(g, 0, -.22, .025, 3.42, .36, 0, ['18 DECEMBER    ·    NEW ORDER'], '#80271c');
-    for (let i = 0; i < 3; i++) {
-        k.panel(g, (i - 1) * 1.11, -.72, .021, 1.07, .61, 0,
-            [['IV  Swift','@   Spiral'],['V  Heron','III   Reed'],['VI  Wren','✶   Star']][i], '#efe0b2', '#33261f');
+// Use one set of marks for the posted chart, the notebook and the drawers.
+function drawerMark(ctx, name, x, y, r) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(r, r);
+    ctx.lineWidth = .16;
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = '#115148';
+    ctx.beginPath();
+    if (name === 'Spiral') {
+        for (let i = 0; i <= 96; i++) {
+            const a = i * Math.PI / 21;
+            ctx.lineTo((i + 5) / 100 * Math.cos(a), (i + 5) / 100 * Math.sin(a));
+        }
+    } else if (name === 'Star') {
+        for (let i = 0; i < 10; i++) {
+            const a = i * Math.PI / 5;
+            const radius = i % 2 ? .45 : 1;
+            ctx.lineTo(radius * Math.sin(a), -radius * Math.cos(a));
+        }
+        ctx.closePath();
+    } else {
+        for (const side of [-1, 0, 1]) {
+            ctx.moveTo(side * .56, .94);
+            ctx.lineTo(side * .56, -.51);
+            ctx.moveTo(side * .56, -.3);
+            ctx.ellipse(side * .56, -.55, .12, .32, 0, 0, 2 * PI);
+        }
     }
+    ctx.stroke();
+    ctx.restore();
+}
+
+function allocationChart(k, parent, x, z, yaw) {
+    const g = k.group(x, 1.67, z, yaw, parent);
+    k.solid(g, 0, 0, -.074, 1.53, 1.03, .13, 0x552c1e);
+    const chart = k.panel(g, 0, 0, 0, 1.47, .97, 0, [], '#faefd0', '#34261a', (ctx, w, h) => {
+        ctx.font = 'bold 36px Georgia';
+        ctx.fillText('Freezer drawers', w / 2, .16 * h);
+        ctx.fillRect(.07 * w, .26 * h, .86 * w, 2);
+        ctx.font = '32px Georgia';
+        ctx.textAlign = 'left';
+        for (const [i, [bench, name]] of DRAWERS.entries()) {
+            const y = h * (.385 + i * .226);
+            ctx.fillText('Bench ' + bench, .13 * w, y);
+            drawerMark(ctx, name, .53 * w, y, 24);
+            ctx.fillText(name, .66 * w, y);
+        }
+    });
+    chart.inscription.lines = ['Freezer drawers', ...DRAWERS.map(([n, name]) => 'Bench ' + n + ' · ' + name)];
 }
 
 function specimen(k, parent, x, y, z, yaw = 0, scale = 1) {
@@ -555,7 +638,7 @@ function theatre(k, workshop, story) {
     const g = k.root;
     const box = (...args) => k.solid(g, ...args);
     workshop.arch(k,225.74,0,10,PI/2,2.45,'LIBRARY   ·   L-002');
-    workshop.arch(k,230,0,2.71,0,2.2,'KEEPER’S STAIR   ·   COLD STORES');
+    workshop.arch(k,230,0,2.71,0,2.2,'FREEZER STAIRS');
     workshop.arch(k,250.5,3.24,2.71,0,2.42,'SPECIMENS ONLY');
     k.panel(g,235.82,2.17,13.42,3.85,.51,-PI/2,['N-013    ·    COMPARATIVE ANATOMY'], '#5a281b');
     allocationChart(k, g, 235.71, 6.63, -PI / 2);
@@ -612,6 +695,9 @@ function theatre(k, workshop, story) {
         const z = side < 0 ? 2.13 : 17.87;
         const yaw = side < 0 ? 0 : PI;
         for (let j = 0; j < 7; j++) {
+            if (side > 0 && j === 1) {
+                continue;
+            }
             const frame = k.group(228.61 + j * 3.64, 0, z, yaw);
             k.solid(frame,0,.74,0,3.42,1.48,.098,0x4b281d);
             for (const x of [-1.14,0,1.14]) {
@@ -622,16 +708,17 @@ function theatre(k, workshop, story) {
             k.solid(frame,0,5.14,.04,3.58,.14,.16,0x573726);
             if ((j % 2 === 0 || j === 3) && !(j === 6 && side < 0)) {
                 k.solid(frame,0,3.46,.12,2.05,2.8,.14,0x452316);
-                k.panel(frame,0,3.46,.202,1.91,2.66,0,[],'#dac791','#654224',(ctx,w,h) => {
+                const n = (j + (side > 0 ? 1 : 0)) % 3;
+                const illustration = [['RANA', 'Common frog'], ['HELIX', 'Garden snail'], ['PINUS', 'Scots pine']][n];
+                const plate = k.panel(frame,0,3.46,.202,1.91,2.66,0,[],'#dac791','#654224',(ctx,w,h) => {
                     ctx.save();
                     ctx.translate(w*.5,h*.49);
                     ctx.scale(w/460,h/625);
-                    const n = (j + (side > 0 ? 1 : 0)) % 3;
                     ctx.fillStyle = '#553c2a';
                     ctx.font = 'bold 28px Georgia';
-                    ctx.fillText(['RANA','HELIX','PINUS'][n],0,-238);
+                    ctx.fillText(illustration[0],0,-238);
                     ctx.font = 'italic 19px Georgia';
-                    ctx.fillText(['Common frog','Garden snail','Scots pine'][n],0,238);
+                    ctx.fillText(illustration[1],0,238);
                     ctx.strokeStyle = '#634930';
                     const oval = (x,y,a,b,turn,fill) => {
                         ctx.beginPath();
@@ -675,17 +762,15 @@ function theatre(k, workshop, story) {
                     }
                     ctx.restore();
                 });
+                plate.inscription.lines = illustration;
             }
         }
     }
     for (let i = 0; i < 18; i++) {
         box(250.55,3.16-i*.18,6.05+i*.46,3.09,.021,.062,brass);
     }
-    for (const x of [241.59,242.67]) {
-        k.pipe(g,x,1.21,8.45,.036,.68,brass);
-    }
-    k.panel(g,242.13,1.51,8.47,1.18,.25,0,['IV     ·     Swift'], '#50251b');
-    k.panel(g,242.13,.67,9.055,1.11,.32,0,['IV   ·   SWIFT'], '#51271d');
+    k.solid(g, 242.13, .67, 9.034, 1.14, .32, .06, 0x56371f);
+    k.panel(g, 242.13, .67, 9.068, 1.08, .28, 0, ['Bench 4'], '#f2d18a', '#412319');
     k.pipe(g,242.16,.922,8.73,.5,.086,brass);
     const present = specimen(k,g,242.16,.967,8.73);
     k.actions.push(() => { present.visible = Boolean(story.flags.placed); });
@@ -695,22 +780,28 @@ function freezer(k, workshop, story) {
     const g = k.root;
     workshop.arch(k,202.69,0,40,PI/2,2.3,'G   ·   BOILERS');
     workshop.arch(k,205,0,33.72,0,2.2,'PREPARATION   ·   N-013');
-    workshop.arch(k,202.69,0,46,PI/2,1.86,'PORTER’S LODGE');
+    workshop.arch(k,202.69,0,46,PI/2,1.86,'GATEHOUSE');
     workshop.arch(k,217.29,0,40,-PI/2,2.42,'SPECIMENS ONLY');
     allocationChart(k,g,210.3,48.67,PI);
-    allocationChart(k,g,205.8,48.67,PI);
-    for (const [i,label] of ['III  REED','✶  STAR','@  SPIRAL'].entries()) {
+    for (const [i, label] of DRAWER_ORDER.entries()) {
         const x = 210.35 + 2.65 * i;
         for (const y of [.28,.79,1.27,2.37]) {
             k.solid(g,x,y,34.38,2.17,.42,.11,0x335761);
             k.solid(g,x,y,34.43,2.09,.37,.075,0x8ba8ae);
-            k.pipe(g,x,y,34.53,.053,.62,brass,'x');
+            if (y !== 1.27) {
+                k.pipe(g,x,y,34.53,.053,.62,brass,'x');
+            }
         }
         k.solid(g,x,1.55,34.57,2.15,.08,.57,iron);
         k.solid(g,x,1.87,34.401,2.13,.57,.08,0x183640);
         const sample = specimen(k,g,x,1.6,34.66);
-        k.panel(g,x,1.29,34.58,1.38,.29,0,[label],'#f2eaca','#153737');
-        k.actions.push(() => { sample.visible = story.bag.Case !== ['Reed','Star','Spiral'][i]; });
+        const plate = k.panel(g, x, 1.27, 34.473, 1.09, .32, 0, [], '#f3e8c9', '#153737', (ctx, w, h) => {
+            drawerMark(ctx, label, .21 * w, .5 * h, .3 * h);
+            ctx.font = 'bold 68px Georgia';
+            ctx.fillText(label, .62 * w, h * .52);
+        });
+        plate.inscription.lines = [label];
+        k.actions.push(() => { sample.visible = story.bag.Case !== label; });
         k.lamp(g,x,2.168,34.63,1.88,.04,.36,0xe5ffff);
     }
     for (let i = 0; i < 6; i++) {

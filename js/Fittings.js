@@ -5,6 +5,7 @@ export class Fittings {
         this.root = new THREE.Group();
         parent.add(this.root);
         this.resources = new Set();
+        this.panelCount = 0;
         this.batches = new Map();
         this.boxShape = this.own(new THREE.BoxGeometry());
         this.roundShape = this.own(new THREE.CylinderGeometry(.5, .5, 1, 20));
@@ -85,8 +86,31 @@ export class Fittings {
             this.own(new THREE.MeshBasicMaterial({ map })));
         mesh.position.set(x, y, z);
         mesh.rotation.y = angle;
+        const source = this.author ?? 'Workshop';
+        mesh.inscription = {
+            area: this.area, source, id: [this.area, this.id ?? source, ++this.panelCount].join('/'),
+            surface: parent === this.root ? 'fixed' : 'fitting', lines: lines.filter(line => line.trim())
+        };
         parent.add(mesh);
         return mesh;
+    }
+
+    // Recess the face into an oak frame. For a hanging board the supplied
+    // height is the underside of its supporting beam, in the parent's space.
+    board(parent, x, y, z, w, h, yaw, lines, beam, color) {
+        const dx = Math.sin(yaw), dz = Math.cos(yaw);
+        const cx = x - dx * .046, cz = z - dz * .046;
+        this.solid(parent, cx, y, cz, w + .08, h + .08, .084, 0x593321, false, 0, 0, yaw);
+        if (beam !== undefined) {
+            const span = beam - y - h / 2;
+            for (const side of [-.4, .4]) {
+                this.pipe(parent, cx + side * w * dz, beam - span / 2, cz - side * w * dx,
+                    .032, span, 0x876332);
+            }
+        }
+        const face = this.panel(parent, x, y, z, w, h, yaw, lines, color);
+        face.inscription.surface = beam === undefined ? 'oak frame' : 'suspended';
+        return face;
     }
 
     lamp(parent, x, y, z, w, h, d, color) {

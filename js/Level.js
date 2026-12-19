@@ -72,7 +72,7 @@ class Level {
             if (room.sign) {
                 const label = `Room ${room.number ?? room.id}`;
                 const plaque = /^[A-Z]-\d{3}$/.test(room.number) ? room.number : label;
-                this.addSign(scene, { ...room.sign, name: label, lines: [plaque] });
+                this.addSign(scene, { ...room.sign, name: label, lines: room.sign.title ? [room.sign.title, plaque] : [plaque] });
             }
         }
         for (const sign of this.definition.signs ?? []) {
@@ -394,6 +394,12 @@ class Level {
         const material = new THREE.MeshBasicMaterial({ map: texture });
         const plaque = new THREE.Mesh(geometry, material);
         plaque.name = name;
+        plaque.inscription = {
+            id: this.areaId + '/' + name, area: this.areaId, source: 'Level',
+            surface: hangY === undefined ? style ?? 'noticeboard' : 'suspended',
+            lines: lines ?? [name, ...notices.flat()]
+        };
+        texture.anisotropy = 4;
         plaque.position.set(x, y, z);
         plaque.rotation.y = rotationY * Math.PI / 180;
         if (hangY !== undefined) {

@@ -1,5 +1,5 @@
 import { Lesson, TUTORS } from './Lesson.js?v=absence-1';
-import { Workshop } from './Workshop.js?v=absence-2';
+import { Workshop } from './Workshop.js?v=railway-1';
 import { serviceDoor } from './ServiceDoor.js?v=morning-1';
 import { Walker } from './Cast.js?v=morning-1';
 import { Changeover } from './Changeover.js?v=morning-1';
@@ -87,13 +87,21 @@ export class FirstTwoBells extends Changeover {
         if (!level) {
             return;
         }
+        const special = this.workshop.areas.get(area)?.classroom;
+        if (special) {
+            this.lesson = special;
+            if (roomId === 'geography') {
+                special.place.x = this.world.railway.state.x - 2.8;
+            }
+            return;
+        }
         const bounds = level.rooms.find(room => room.id === roomId).bounds;
         const p = player.position;
         const shutter = day.lessonId === 'latin' && this.enabled && p.z > 30 && p.z < 45;
         const close = !this.world.shortWay?.localLevel && (shutter || bounds.overlapsFootprint(p, 23)) &&
             p.y > bounds.minY - 5 && p.y < bounds.maxY + 2;
         if (close && !this.lesson && this.library.has(TUTORS[day.lessonId])) {
-            this.lesson = new Lesson(this, day.lessonId);
+            this.lesson = new Lesson(this, day.lessonId, area);
             Object.assign(this.lesson, { area, roomId });
         }
         if (this.lesson) {
@@ -171,7 +179,7 @@ export class FirstTwoBells extends Changeover {
     }
 
     prepareArea(id) {
-        if (['east-range', 'distribution', 'boiler-works', 'natural-sciences', 'cold-store'].includes(id)) {
+        if (['east-range', 'distribution', 'boiler-works', 'natural-sciences', 'cold-store', 'railway', 'garden-side'].includes(id)) {
             return Promise.all(['rowan', 'finch', 'ellis', 'perry', 'warden'].map(name => this.loadFigure(name)));
         }
         if (id === 'library-gallery') {

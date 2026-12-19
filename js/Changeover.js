@@ -127,10 +127,14 @@ function makeFrame(frame) {
                 ctx.textAlign = 'center';
                 ctx.fillStyle = '#e9ca8e';
                 ctx.font = 'bold 43px Georgia';
-                ctx.fillText(live ? 'CHANGEOVER   ·   THROUGH SERVICE' : 'CHANGEOVER   ·   PLEASE STAND CLEAR', 512, 58);
+                ctx.fillText(live ? 'TRANSLATION GALLERY' : 'STAND CLEAR', 512, 58);
                 ctx.fillStyle = '#fff4d9';
                 ctx.font = 'bold 81px Georgia';
                 ctx.fillText(frame.areaId === EAST ? 'LATIN   ·   H-002' : 'S-001   ·   MATHS', 512, 151);
+                sign.inscription = {
+                    id: frame.areaId + '/shutter', area: frame.areaId, source: 'Changeover', surface: 'shutter',
+                    lines: [live ? 'Translation Gallery' : 'Stand clear', frame.areaId === EAST ? 'Latin · H-002' : 'S-001 · Maths']
+                };
                 map.needsUpdate = true;
             }
         },

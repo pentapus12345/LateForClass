@@ -12,11 +12,11 @@ globalThis.THREE = THREE;
 globalThis.SchoolInhabitants = vm.runInThisContext(read('js/SchoolInhabitants.js') + '\nSchoolInhabitants');
 const { dressMill } = await import('../../js/Mill.js');
 const files = ['assets/gameConfig', 'js/Wall', 'js/Level', 'js/Player', 'js/World', 'js/SchoolDefinition',
-    'js/SchoolClock', 'js/GameSession', 'js/SchoolDay', 'js/LowerSchool', 'js/Machinery', 'js/Game'];
+    'js/short-way/Threshold', 'js/SchoolClock', 'js/GameSession', 'js/SchoolDay', 'js/Railway', 'js/LowerSchool', 'js/Machinery', 'js/Game'];
 const { Player, Wall, Level, World, Game, Machinery, config, registerSchoolAreas, schoolFromManifest, SchoolDay, addLowerSchool,
-    beyondTheBell } = vm.runInNewContext(files.map(path => read(path + '.js')).join('\n') +
+    beyondTheBell, SchoolRailway, Threshold } = vm.runInNewContext(files.map(path => read(path + '.js')).join('\n') +
     '\n({ Player, Wall, Level, World, Game, config: GAME_CONFIG, registerSchoolAreas, schoolFromManifest, SchoolDay,' +
-    'addLowerSchool, beyondTheBell, Machinery })', { THREE, document: { hasFocus: () => true },
+    'addLowerSchool, beyondTheBell, Machinery, SchoolRailway, Threshold })', { THREE, document: { hasFocus: () => true },
         getKeyboardAction: code => code === 'KeyE' ? 'interact' : null, performance });
 const manifest = JSON.parse(read('assets/schools/first-court.json'));
 const exit = addLowerSchool(manifest);
@@ -31,9 +31,9 @@ const start = day => {
     return session;
 };
 
-test('each real door, departure, bell and grace boundary uses the live thirteen-lesson schedule', () => {
+test('each real door, departure, bell and grace boundary uses the live fifteen-lesson schedule', () => {
     const day = new SchoolDay(schedule, registry);
-    for (const duration of [60, 63, 60, 120, 60, 105, 105, 195, 48, 111, 120, 120, 240]) {
+    for (const duration of [60, 63, 60, 120, 60, 105, 105, 195, 48, 111, 120, 120, 240, 90, 150]) {
         const due = duration * 1000;
         for (const offset of [-1, 0, 1, 9999, 10000]) {
             const session = start(day);
@@ -70,7 +70,7 @@ test('each real door, departure, bell and grace boundary uses the live thirteen-
             assert.equal(day.current.clock.startTime, previous.endTime);
         }
     }
-    assert.equal(day.marks.length, 13);
+    assert.equal(day.marks.length, 15);
     assert.equal(day.snapshot('arrived').phase, 'complete');
     day.restart();
     assert.equal(day.marks.length, 0);
@@ -151,7 +151,7 @@ test('both parcel tracks clear the full sweep of the suspended laundry', () => {
         if (lines[0] === 'IV') {
             parcel = group;
         }
-        return new THREE.Object3D();
+        return Object.assign(new THREE.Object3D(), { inscription: { lines } });
     };
     dressMill(kit, { library: { get: () => model } });
     const bounds = group => {
@@ -432,6 +432,141 @@ test('the shared landing streams on both sides and remains supported after repea
             const step = { ...pos, z };
             assert.equal(world.getVerticalCollision(step, pos.y, .3, 1.8), pos.y);
             assert.equal(world.isBlocked(step, .3, 1.8), false);
+        }
+    }
+});
+
+function railwayRig(id = 'railway') {
+    const definition = registry.areas.get(id).definition;
+    const level = new Level(definition, config);
+    level.solids = definition.platforms.map((b) => new Wall(b));
+    const world = Object.assign(Object.create(World.prototype), { active: new Map([[id, level]]), config });
+    const rail = (world.railway = new SchoolRailway());
+    rail.reset(id === 'railway' ? 'geography' : 'botany');
+    rail.activate(id, level);
+    const player = new Player(config, {});
+    const stand = (x, y, z) => player.resetPosition({ x, y, z }, null, world);
+    const tick = (seconds, hz = 60) => {
+        for (let n = 0; n < Math.round(seconds * hz); n++) {
+            player.update(1 / hz, world);
+        }
+    };
+    return { level, world, player, rail, s: rail.state, stand, tick };
+}
+
+for (const hz of [30, 60, 120]) {
+    test('Railway holds the threshold, then carries the passenger and lesson at ' + hz + ' Hz', () => {
+        const { player, world, rail, s, stand, tick } = railwayRig();
+        stand(232, 0, 19);
+        tick(1, hz);
+        assert.equal(world.getEnteredRoomId({ x: 240, y: -3, z: 44 }), null);
+        tick(14, hz);
+        assert.equal(s.phase, 'first');
+        assert.equal(s.doors, 1);
+        for (const x of [228, 240, 252]) {
+            for (let z = 41; z < 44; z += 0.05) {
+                assert.equal(world.isBlocked({ x, y: -3, z }, 0.3, 1.8), false);
+            }
+        }
+        stand(240, -3, 41.85);
+        tick(17, hz);
+        assert.equal(s.doors, 1);
+        assert.equal(world.getEnteredRoomId(player.position), null);
+        stand(240, -3, 44);
+        assert.equal(world.getEnteredRoomId(player.position), 'geography');
+        s.admitted = true;
+        tick(2.3, hz);
+        assert.equal(s.phase, 'shuttle');
+        player.update(0.28, world);
+        tick(3.1, hz);
+        assert.ok(Math.abs(s.x - player.position.x) < 1e-6);
+        assert.equal(player.position.y, -3);
+        assert.equal(world.getEnteredRoomId(player.position), 'geography');
+        tick(3, hz);
+        assert.equal(s.phase, 'lesson');
+        rail.reset('botany');
+        assert.equal(world.getEnteredRoomId({ x: 410, y: -3, z: 44 }), 'geography');
+        for (let z = 44; z < 49.9; z += 0.05) {
+            assert.equal(world.isBlocked({ x: 410, y: -3, z }, 0.3, 1.8), false);
+        }
+    });
+
+    test('Staggered crossings, reversible handle and trolley contact at ' + hz + ' Hz', () => {
+        const { world, rail, s, player, stand, tick } = railwayRig('garden-side');
+        const supported = (z) => world.getVerticalCollision({ x: 550, y: 0, z }, 0, 0.3, 1.8) === 0;
+        assert.equal(supported(46), false);
+        assert.equal(supported(64), false);
+        stand(541, -0.1, 50);
+        tick(1, hz);
+        assert.ok(Math.abs(player.position.x - rail.truckX(50)) < 1e-6);
+        player.update(0.25, world);
+        assert.equal(player.isGrounded, true);
+        stand(560.8, 3.15, 43);
+        rail.near(player.position).run();
+        tick(1, hz);
+        assert.equal(s.angle, 0);
+        for (let z = 44; z < 55; z += 0.05) {
+            assert.ok(supported(z));
+        }
+        assert.equal(supported(58), false);
+        stand(550, 0, 55);
+        for (let i = 0; i < 3; i++) {
+            rail.near(player.position).run();
+            tick(1.6, hz);
+            assert.equal(supported(51), i === 1);
+            assert.equal(supported(59), i !== 1);
+        }
+        for (let z = 55; z < 68; z += 0.05) {
+            assert.ok(supported(z));
+        }
+    });
+}
+
+test('Both services return, a closing gate reopens and unloading releases each moving wall', () => {
+    const { player, rail, level, s, stand } = railwayRig();
+    stand(232, 0, 19);
+    for (let n = 0; n < 2000 && !s.closing; n++) {
+        rail.step(0.02, player);
+    }
+    assert.ok(s.closing && s.doors < 1);
+    stand(228, -3, 41.7);
+    rail.step(0.02, player);
+    assert.equal(s.doors, 1);
+    assert.equal(s.closing, false);
+    stand(240, -3, 40);
+    for (let i = 0; i < 2; i++) {
+        for (const phase of ['second', 'first']) {
+            for (let n = 0; n < 2000 && s.phase !== phase; n++) {
+                rail.step(0.02, player);
+            }
+            assert.equal(s.phase, phase);
+        }
+    }
+    assert.equal(s.repeat, 2);
+    const total = level.solids.length;
+    for (let i = 0; i < 10; i++) {
+        rail.deactivate('railway');
+        assert.equal(level.solids.length, level.definition.platforms.length);
+        rail.activate('railway', level);
+        assert.equal(level.solids.length, total);
+    }
+    rail.reset('geography');
+    assert.equal(rail.state.phase, 'waiting');
+    assert.equal(rail.state.mail, false);
+});
+
+test('Junction doors return to their own stair at every lateral offset', () => {
+    const pairs = school.doorways.filter((pair) => pair[0].areaId === 'railway');
+    assert.equal(pairs.length, 2);
+    for (const [from, to] of pairs) {
+        assert.equal(to.areaId, from.z > 44 ? 'school-side' : 'garden-side');
+        const a = new Threshold(from),
+            b = new Threshold(to);
+        a.connect(b);
+        b.connect(a);
+        for (const x of [-0.85, 0, 0.85]) {
+            const p = a.origin.clone().add(new THREE.Vector3(x, 1.6, 0));
+            assert.ok(b.mapPoint(a.mapPoint(p)).distanceTo(p) < 1e-6);
         }
     }
 });

@@ -1,6 +1,6 @@
 # LateForClass
 
-LateForClass is a first-person browser game written in JavaScript, HTML, and CSS with Three.js r128. The Absent Pupil is a thirteen-lesson school day. Find your classroom, take your place and make the next bell.
+LateForClass is a first-person browser game written in JavaScript, HTML, and CSS with Three.js r128. The school day now runs for fifteen lessons, including The School Railway. Find your classroom, take your place and make the next bell.
 
 ## Run locally
 
@@ -18,18 +18,20 @@ Share the main game URL to send players straight to the school day. The First Co
 
 ## The live school day
 
-The plain root `/` always runs the latest playable school day. It includes the Great Changeover after Mathematics, SHORT WAY in the Great Hall, the Bell Tower, Institutional Conduct and Records & Corrections. The Catalogue Room leads to Distribution, the boiler house and Natural Sciences. Keep the same entry point for sharing and development. Only explicit links select a specific old level or test. The game saves controls and audio preferences independently of the chosen level.
+The plain root `/` always runs the latest playable school day. It includes the Great Changeover after Mathematics, SHORT WAY in the Great Hall, the Bell Tower, Institutional Conduct and Records & Corrections. The Catalogue Room leads to Distribution, the boiler house and Natural Sciences. The railway carries the last two lessons on to the Greenhouse. Keep the same entry point for sharing and development. Only explicit links select a specific old level or test. The game saves controls and audio preferences independently of the chosen level.
 
 For development, revalidate entry HTML and scripts, including nested imports, on the host. Static servers such as `python3 -m http.server 8090` can still run the game. Use [the browser replay](tests/README.md#school-day-replay) to check the actual root after changes.
 
 | Purpose | Link |
 | --- | --- |
 | Latest day | [Begin School Day](http://localhost:8090/) |
-| Choose a journey | [All thirteen departures](http://localhost:8090/levels/) |
+| Choose a journey | [All fifteen departures](http://localhost:8090/levels/) |
 | Live gallery | [Latin](http://localhost:8090/?lesson=2) |
 | From C-104 | [Records & Corrections](http://localhost:8090/?lesson=8) |
 | From the Catalogue Room | [Personal Hygiene](http://localhost:8090/?lesson=9) |
 | From the Gatehouse after tea | [Comparative Anatomy](http://localhost:8090/?lesson=13) |
+| From Natural Sciences | [Transport Geography](http://localhost:8090/?lesson=14) |
+| From the train | [Botany](http://localhost:8090/?lesson=15) |
 | Current changeover from S-001 | [Practice](http://localhost:8090/?mode=practice&experiment=first-two-bells) |
 | Original changeover for comparison | [Day](http://localhost:8090/?mode=day&experiment=changeover) or [practice](http://localhost:8090/?mode=practice&experiment=changeover) |
 | Other trials | [Audition](http://localhost:8090/?mode=explore&experiment=audition), [Conduct](http://localhost:8090/?mode=day&experiment=conduct), [Paper Trail](http://localhost:8090/?mode=practice&experiment=paper-trail) |
@@ -38,11 +40,11 @@ For development, revalidate entry HTML and scripts, including nested imports, on
 
 After Campanology, continue from the Bell Chamber. Check the Hall Pass and find C-104. Look at the margin during Institutional Conduct. During Records & Corrections, someone must certify the original entry before the registrar at L-002 can amend the record. The shorter L-001 countersignature exercise is still available in standalone Paper Trail practice.
 
-From L-002, look for Distribution. Watch the load markings and the machines. Walking routes are available throughout. Leave Thermodynamics by the oak arch and check your timetable again. The register after the last lesson links to each completed journey.
+From L-002, look for Distribution. Watch the load markings and the machines. Walking routes are available throughout. Leave Thermodynamics by the oak arch and check your timetable again. After Anatomy, check the timetable for your coach. You can move between classes on the train. The register after Botany links to each completed journey.
 
 Use **E** to talk or inspect something nearby. Select a reply by number, mouse, or ↑/↓ and Enter. **Esc** leaves. **T** opens your timetable, pockets, notes and optional hints. Conversations and reading pause travel and machinery. **R** returns you to the last dismissal with the belongings you had then. You keep what you learned. Restart Day clears the notebook and returns to Mathematics.
 
-Travel runs at 20 school seconds per real second. The countdown shows real time. The bell starts ten seconds of grace. A late mark counts, expiry offers a retry. Sound starts with the first user gesture. Options lets you adjust volume or mute the game. See [sound credits and rebuild instructions](assets/audio/README.md) and the [thirteen-class timetable](ROADMAP.md).
+Travel runs at 20 school seconds per real second. The countdown shows real time. The bell starts ten seconds of grace. A late mark counts, expiry offers a retry. Sound starts with the first user gesture. Options lets you adjust volume or mute the game. See [sound credits and rebuild instructions](assets/audio/README.md) and the [fifteen-class timetable](ROADMAP.md).
 
 ## Controls and options
 

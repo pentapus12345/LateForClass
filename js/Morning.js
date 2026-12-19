@@ -186,15 +186,39 @@ vec3 machineryLight(vec3 c) {
 }
 `;
 
-function industrialFinish(source) {
+// Project the south lancet and its leadwork into the well. Attenuate
+// towards the flags below, keeping the louvres a second cool light source.
+const SHAFT = `
+varying vec3 schoolPosition;
+vec3 shaftLight(vec3 c) {
+    vec3 p = schoolPosition - vec3(17.7, 0., 28.5);
+    float run = p.z + 2.04;
+    vec2 glass = vec2(p.x - .31 * run, p.y + .86 * run - 7.485);
+    float inset = min(.445 - abs(glass.x), 1.36 - abs(glass.y));
+    float blur = .018 + .027 * max(0., run);
+    float beam = smoothstep(-blur, blur, inset);
+    vec2 bars = abs(vec2(glass.x, mod(glass.y + .465, .93) - .465));
+    beam *= .24 + .76 * smoothstep(.0, blur, min(bars.x, bars.y));
+    float bounce = exp(-.52 * abs(p.y - 7.4));
+    float sky = smoothstep(9., 12., p.y);
+    float band = .5 + .5 * cos(27. * (p.y + .68 * p.x));
+    vec3 shade = mix(vec3(.38,.43,.53), vec3(.88,.85,.76), bounce);
+    shade += vec3(.37,.44,.52) * sky * (.74 + .35 * band);
+    shade += vec3(.48,.30,.15) * exp(-.6 * distance(p,vec3(-1.6,1.7,-1.37)));
+    return c * (shade + beam * vec3(1.25,1.13,.85)) + beam * vec3(.14,.11,.06);
+}
+`;
+
+
+function industrialFinish(source, tower) {
     const material = source.clone();
-    material.customProgramCacheKey = () => 'steam-and-glaze';
+    material.customProgramCacheKey = () => tower ? 'lancet' : 'steam-and-glaze';
     material.onBeforeCompile = shader => {
         shader.vertexShader = 'varying vec3 schoolPosition;\n' + shader.vertexShader.replace(
             '#include <project_vertex>',
             '#include <project_vertex>\n schoolPosition = (modelMatrix * vec4(transformed,1.)).xyz;');
-        shader.fragmentShader = INDUSTRIAL + shader.fragmentShader.replace('#include <tonemapping_fragment>',
-            'gl_FragColor.rgb = machineryLight(gl_FragColor.rgb);\n#include <tonemapping_fragment>');
+        shader.fragmentShader = (tower ? SHAFT : INDUSTRIAL) + shader.fragmentShader.replace('#include <tonemapping_fragment>',
+            'gl_FragColor.rgb = ' + (tower ? 'shaftLight' : 'machineryLight') + '(gl_FragColor.rgb);\n#include <tonemapping_fragment>');
     };
     return material;
 }
@@ -238,7 +262,8 @@ function finish(source, area) {
 export class Morning {
     apply(level) {
         const area = DISTRICTS.indexOf(level.areaId);
-        const service = ['distribution', 'boiler-works'].includes(level.areaId);
+        const tower = level.areaId === 'bell-tower';
+        const service = tower || ['distribution', 'boiler-works'].includes(level.areaId);
         if (area < 0 && !service) {
             return;
         }
@@ -263,7 +288,7 @@ export class Morning {
                     return;
                 }
                 if (!finishes.has(source)) {
-                    finishes.set(source, service ? industrialFinish(source) : finish(source, area));
+                    finishes.set(source, service ? industrialFinish(source, tower) : finish(source, area));
                 }
                 saved.set(node, source);
                 node.material = finishes.get(source);

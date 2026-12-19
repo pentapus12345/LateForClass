@@ -65,7 +65,7 @@ export class PrefectTrial {
                 this.originalAreas.set(id, original);
                 area.definition = {
                     ...original,
-                    signs: [...original.signs, ...additions.signs],
+                    signs: [...original.signs.filter(sign => sign.name !== 'Climb towards Bell Chamber'), ...additions.signs],
                     environmentObjects: [...original.environmentObjects, ...additions.environmentObjects],
                     doors: [...original.doors, ...(additions.doors ?? [])]
                 };
@@ -131,7 +131,7 @@ export class PrefectTrial {
         const approach = this.encounter;
         this.encounter = null;
         this.authorizedCrossing = this.hasPass;
-        this.show(this.hasPass ? 'Very well. Proceed.' : 'No Hall Pass. Back to the notice.', now);
+        this.show(this.hasPass ? 'Very well. Proceed.' : 'Use the public stairs via the Gatehouse.', now);
         return this.hasPass ? null : approach;
     }
 

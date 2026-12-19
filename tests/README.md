@@ -75,7 +75,7 @@ The streaming cases exercise the shipped approach and retention regions over ten
 
 ## School day replay
 
-Start `python3 scripts/serve.py 8090` at the repository root. Use Node 22+ with desktop Chrome installed. Set `CHROME` to the browser executable outside the standard macOS location. Each invocation uses a fresh temporary Chrome profile, 1920 × 1080 rendering and muted output. The runner finds the game through the DevTools protocol, reads positions and observed attendance, and sends browser mouse and key events. It never advances a lesson or sets a pose or time. Check the thirteen `ATTENDED` lines, thirteen `SEAT` prompts and the `REGISTER` line. Screenshots taken from positioned inspection cameras are separate visual fixtures.
+Start `python3 scripts/serve.py 8090` at the repository root. Use Node 22+ with desktop Chrome installed. Set `CHROME` to the browser executable outside the standard macOS location. Each invocation uses a fresh temporary Chrome profile, 1920 × 1080 rendering and muted output. The runner finds the game through the DevTools protocol, reads positions and observed attendance, and sends browser mouse and key events. It never advances a lesson or sets a pose or time. Check the fifteen `ATTENDED` lines, fifteen `SEAT` prompts and the `REGISTER` line. Screenshots taken from positioned inspection cameras are separate visual fixtures.
 
 ```sh
 node tests/replay/school-day.mjs day
@@ -86,7 +86,7 @@ node tests/replay/school-day.mjs profile
 node --test tests/movement/*.test.mjs
 ```
 
-The default URL is the root. `day` uses the gallery, the staff route and the full thirteen-lesson timetable. Use `RETRIES=1` to miss the Conduct and Records deadlines and verify both retried departures. Use `Q='?mode=day&experiment=changeover' node tests/replay/school-day.mjs control` for the original six via Library Court. `library`, `fast`, `curious` and `hesitant` stop at Latin. Set `BASE` for a different local server and `Q` for an explicit query string. For example, use `Q='?mode=practice&experiment=first-two-bells' node tests/replay/school-day.mjs fast` to test the immediate exit. Replace `fast` with `counterflow` to hold the Mathematics doorway, back through the pupils and turn around for Latin. In `profile`, the first of four traversals uses an empty profile. Three further navigations reuse the browser cache. Set `RUNS=1 COLD=1` for a separate cache-disabled pass. The profiler measures browser calls and frame intervals. GPU execution can outlast the JavaScript calls being measured.
+The default URL is the root. `day` uses the gallery, the staff route and the full fifteen-lesson timetable. Use `RETRIES=1` to miss the Conduct and Records deadlines and verify both retried departures. Use `Q='?mode=day&experiment=changeover' node tests/replay/school-day.mjs control` for the original six via Library Court. `library`, `fast`, `curious` and `hesitant` stop at Latin. Set `BASE` for a different local server and `Q` for an explicit query string. For example, use `Q='?mode=practice&experiment=first-two-bells' node tests/replay/school-day.mjs fast` to test the immediate exit. Replace `fast` with `counterflow` to hold the Mathematics doorway, back through the pupils and turn around for Latin. In `profile`, the first of four traversals uses an empty profile. Three further navigations reuse the browser cache. Set `RUNS=1 COLD=1` for a separate cache-disabled pass. The profiler measures browser calls and frame intervals. GPU execution can outlast the JavaScript calls being measured.
 
 The lower school and interruption checks use the same runtime. Set `STILLS` to an existing directory to save arrival, machinery and register views. The full `day` proof needs no query. The lower entries begin at genuine departure checkpoints and only award marks for lessons actually played.
 
@@ -116,7 +116,7 @@ RUNS=2 node tests/replay/school-day.mjs profile
 
 `attendance` waits until just before the bell, backs out and returns, pauses seated, changes browser focus, retries Latin and restarts. `late` waits into grace, then expires Latin. `shortcut` takes the atlas opening both ways. `stairs` uses washdown, the brake and the service stair. `DETOURS` adds a wrong turn at each new lesson. `recover` intentionally misses the moving transfer and takes the piston. `recall` retries after a call, pauses in the moving lift and rides in both directions. `explore` returns via the second crossing. `SKIP` sends Enter after registration. `MEASURE` enables separate instrumentation. Profile rows are median, 95th percentile and maximum for frame intervals in ms, calls, triangles, geometries and textures. `visits` records changes to the active area set.
 
-`chooser` clicks all thirteen links, checks the active lesson, inventory, pocket timetable and initial story state, then opens the ordinary root again. `CHECKPOINT=1` tests R after walking. `TIMEOUT=1` waits out the bell and grace. `STRAIGHT` checks the gallery rail before trying IN and OUT. `DESK` starts with the library offices and a mistaken ledger request. `PUBLIC` returns without the staff stair. `PIKE` requests help with a load. `EARLY` takes a case before leaving Thermodynamics. `SERVICE` uses the porter during Anatomy and `MIX` checks local recovery with the wrong case. `READ` lines are observed exchange intervals and `WAIT` lines are explicit machinery waits within active travel. The register is authoritative for margins.
+`chooser` clicks all fifteen links, checks the active lesson, inventory, pocket timetable and initial story state, then opens the ordinary root again. `CHECKPOINT=1` tests R after walking. `TIMEOUT=1` waits out the bell and grace. `STRAIGHT` checks the gallery rail before trying IN and OUT. `DESK` starts with the library offices and a mistaken ledger request. `PUBLIC` returns without the staff stair. `PIKE` requests help with a load. `EARLY` takes a case before leaving Thermodynamics. `SERVICE` uses the porter during Anatomy and `MIX` checks local recovery with the wrong case. `READ` lines are observed exchange intervals and `WAIT` lines are explicit machinery waits within active travel. The register is authoritative for margins.
 
 `LOCKED` walks against the staff door before obtaining the porter's permission, then tries it again after the exchange. Run it with `?lesson=8` or `?lesson=13` and `SERVICE`. `REPLY` selects the input method in dialogue. The default uses the number row. Combine `RETRY_CASE` and `EARLY` to retry Anatomy after carrying the case through the arch.
 
@@ -142,3 +142,53 @@ node scripts/audit-school.cjs
 The ground check samples connected public floors at 10 cm intervals and returns a failure on a reachable unsupported edge. It stops at the two physical SHORT WAY mouths and the descending stairs. The route suite covers the actual local passage, stair flights and balcony jumps separately. Shared First Court tests probe the court faces every 5 cm, press walls, jump diagonally, reload both owners and reopen the gate route. The joinery test casts against the rendered trim. The component suite checks footstep offsets, airborne and landing state, acoustic gaps and cleanup. Use a recorded Chrome run to review the mix.
 
 The additional replay modes `perimeter` and `listen` start at the ordinary Gatehouse title. The former captures the gate view when recording, walks into the original fall site, jumps diagonally and returns from the other end of the court. The latter stands in the Cloister for 24 seconds while logging ambient events and active voice counts.
+
+## Clear the Clutter and Bell Tower
+
+Start `python3 scripts/serve.py 8090` from the repository root. Use a different empty directory for each run. The replay opens a temporary headless Chrome profile with muted output. It steers the pupil with mouse and keyboard events. It reads positions and session state to choose inputs. The clock, doors, story and movement run in the game.
+
+```bash
+node tests/movement/run-tests.js
+node --test tests/movement/*.test.mjs tests/geometry/audit.test.cjs tests/geometry/sign-survey.test.mjs
+node tests/short-way/run-tests.js
+node scripts/audit-school.cjs > /tmp/school-geometry.json
+review=$(mktemp -d)
+runner=tests/replay/school-day.mjs
+STILLS="$review/day" SURVEY=1 KIT=3 TALLY=1 LOCKED=1 INTRO=1 MIX=1 REPLAY_LEG=1 node "$runner" day
+STILLS="$review/public" SURVEY=1 LIBRARY=1 DESK=1 NO_SLIP=1 PUBLIC=1 node "$runner" day
+STILLS="$review/wash" Q='?lesson=9' SURVEY=1 DETOURS=1 SERVICE=1 SKIP=1 node "$runner" stairs
+STILLS="$review/early" Q='?lesson=12' EARLY=1 RETRY_CASE=1 SKIP=1 node "$runner" recall
+STILLS="$review/return" Q='?lesson=7' node "$runner" lower
+for fall in drop flight jump; do
+    STILLS="$review/$fall" Q='?lesson=7' FALL="$fall" node "$runner" lower
+done
+STILLS="$review/stores" Q='?mode=explore' STORES=1 SURVEY=1 node "$runner" explore
+STILLS="$review/chooser" node "$runner" chooser
+node scripts/export-school-script.cjs "$review/day" "$review/public" "$review/wash" "$review/stores" > "$review/script.txt"
+```
+
+Use `WIDTH` and `HEIGHT` for smaller screens. `REPLY=arrows`, `REPLY=mouse`, `BACK=1`, `HELD=1` and `CANCEL=1` exercise conversation input. The watched day takes several minutes. Leave the machine free enough to avoid missing a landing under GPU load. Setting `FRAMES` to a new directory saves a timestamped frame list and the game's audio mix. Capture finishes before following any register link.
+
+`SURVEY=1` writes JSON beside each screenshot. Each active text face has a source, parent area, ID, mounting surface and four transformed corners. IDs of fittings use construction order within their owner, so compare like revisions. The survey checks coplanar rectangles and duplicate faces, then samples a 5 × 3 grid within 15 m. It casts backwards up to 11 cm for support and towards the eye for visibility, using individual instance matrices. It ignores invisible geometry, faint transparent layers and the other side of a rendered portal. A closer sign obscuring part of a visible sign is reported separately from people or structures. Full occlusion leaves a zero visible count. A frame edge or partial obstruction calls for image inspection. These samples can miss narrow clips and cannot assess legibility, moving limbs or the meaning of the writing. Baked mesh lettering requires separate inspection. Keep the geometry audit separate.
+
+The script exporter evaluates the live timetable, board remarks, hints and reply functions in Node. It takes optional survey directories for generated and moving signs. Its last section is an index of other copy with source lines and runtime placeholders. Regenerate the export for each review.
+
+## The School Railway
+
+Run the following from the checkout with the server on port 8090. Each Chrome run starts with the normal start button. Keep capture directories outside the served tree. The replay uses the DevTools protocol for mouse, keys, screenshots, observations and an audio tap. Playback is muted.
+
+```sh
+node --test tests/movement/beyond.test.mjs
+runner=tests/replay/school-day.mjs
+review=$(mktemp -d /tmp/railway.XXXXXX)
+STILLS="$review/day" FRAMES="$review/day-video" KIT=3 TALLY=1 LOCKED=1 INTRO=1 MIX=1 node "$runner" day
+Q='?lesson=14' STILLS="$review/ride" MEASURE=1 SURVEY=1 node "$runner" lower
+Q='?lesson=14' STILLS="$review/detour" WIDTH=1280 HEIGHT=720 INTERCEPT=1 WRONG_STAIR=1 TROLLEY=1 SPLASH=1 SKIP=1 node "$runner" lower
+Q='?lesson=14' REPEAT_RAIL=1 SKIP=1 node "$runner" lower
+Q='?lesson=14' BAY=jump STRADDLE=1 RELOAD=1 SKIP=1 node "$runner" lower
+Q='?lesson=14' BAY=miss SKIP=1 node "$runner" lower
+Q='?lesson=14' RAMP=1 SKIP=1 node "$runner" lower
+Q='?lesson=15' TROLLEY=1 SKIP=1 node "$runner" lower
+```
+
+`INTERCEPT` takes the next stop and the mail van. `REPEAT_RAIL` waits a full cycle and walks backwards from Coach 1 during departure. `STRADDLE` holds the gates and checks the timetable freezes the train. `WRONG_STAIR` uses both doors in both directions. `RELOAD` leaves and reloads the garden twice. `MEASURE` reports median, 95th percentile and maximum frame intervals in the two Hall cutaways, at the garden entrance and at the junction. `SURVEY` writes the projected lettering and host samples alongside the stills.

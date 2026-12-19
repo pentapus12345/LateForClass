@@ -31,7 +31,7 @@ function fixture() {
     return { story, world, machines, game, choose, player, step, use };
 }
 
-test('inspection, cancellation, original first and filing once, without a dialogue prerequisite', () => {
+test('inspection, cancellation, register first and filing once, without a dialogue prerequisite', () => {
     const { story, game, choose } = fixture();
     story.begin('latin');
     story.passage('09:03', true);
@@ -42,18 +42,21 @@ test('inspection, cancellation, original first and filing once, without a dialog
         assert.equal(Object.keys(story.bag).length, 0);
         assert.equal(story.permits('paper-trail'), false);
     }
-    assert.match(story.exchange('Porter', game)[1], /09:03.*TG.*09:12.*H-002.*09:40/);
-    choose('Porter', 'The first');
-    choose('Porter', 'When I');
+    const entries = story.exchange('Porter', game)[2];
+    assert.deepEqual(Array.from(entries, ([label, , time]) => [time, label]), [
+        ['09:03', 'Passed the gallery'], ['09:12', 'In class · H-002'], ['09:40', 'Left H-002']
+    ]);
+    choose('Porter', 'Passed ');
+    choose('Porter', 'Left H-002');
     assert.equal(story.bag.Counterfoil, undefined);
-    choose('Porter', 'The teaching');
+    choose('Porter', 'In class');
     assert.equal(story.flags.stair, true);
     assert.equal(story.permits('paper-trail'), false);
-    choose('Registrar', 'I brought');
+    choose('Registrar', 'Here’s the stamped copy');
     assert.equal(story.permits('paper-trail'), true);
     assert.equal(story.bag.Counterfoil, undefined);
-    assert.ok(!story.exchange('Registrar', game)[2].some(([text]) => text.startsWith('I brought')));
-    choose('Porter', 'The teaching');
+    assert.ok(!story.exchange('Registrar', game)[2].some(([text]) => text.startsWith('Here’s the stamped copy')));
+    assert.equal(story.exchange('Porter', game)[2].length, 0);
     assert.equal(story.bag.Counterfoil, undefined);
     story.begin('paper-trail');
     assert.equal(story.permits('paper-trail'), false);
@@ -61,7 +64,7 @@ test('inspection, cancellation, original first and filing once, without a dialog
     assert.ok(story.notes.size > 0);
 });
 
-test('traffic tally and clip are portable evidence, retry restores the last dismissal, restart clears it', () => {
+test('door count and clip are portable evidence, retry restores the last dismissal, restart clears it', () => {
     const { story, choose, game } = fixture();
     story.begin('latin');
     choose('Kit', 'Were you');
@@ -69,15 +72,15 @@ test('traffic tally and clip are portable evidence, retry restores the last dism
     story.begin('paper-trail');
     assert.match(story.dispute(), /Library Court/);
     choose('Porter', 'Compare');
-    choose('Registrar', 'I brought');
+    choose('Registrar', 'Here’s the stamped copy');
     story.begin('thermodynamics');
-    assert.ok(!story.exchange('Keeper', game)[2].some(([t]) => t.startsWith('My allocation')));
+    assert.ok(!story.exchange('Keeper', game)[2].some(([t]) => t.startsWith('Can I get to')));
     story.clip();
-    choose('Kit IV', 'May I');
-    choose('Spiral', 'Take');
+    choose('Kit IV', 'Can I borrow');
+    story.action('Spiral').take();
     story.begin('anatomy');
     assert.ok(story.bag.Key);
-    choose('Bench', 'Set');
+    story.action('Bench').take();
     assert.equal(story.permits('anatomy'), true);
     story.begin('anatomy');
     assert.equal(story.permits('anatomy'), false);
@@ -94,19 +97,20 @@ test('wrong cases, local correction and the staffed lock are independent of the 
     machines.activate('cold-store', { solids: [] });
     const gate = key => machines.parts.find(p => p.name === key).wall.minY;
     assert.equal(gate('Key'), 0);
-    choose('Keeper', 'My allocation');
+    choose('Keeper', 'Can I get to');
     step(.2);
     assert.equal(gate('Key'), 0);
     assert.ok(gate('service') > 2);
-    choose('Star', 'Take');
-    choose('Reed', 'Exchange');
+    story.action('Star').take();
+    story.action('Reed').take();
+    assert.equal(story.action('Bench'), null);
     const choices = story.exchange('Bench', game)[2];
     assert.ok(!choices.some(([label]) => label.startsWith('Set')));
     assert.equal(story.permits('anatomy'), false);
-    choose('Professor', 'Is this');
-    choose('Kit IV', 'Swap');
+    choose('Professor', 'Can I swap');
+    choose('Kit IV', 'Yes, please');
     assert.equal(story.bag.Case, 'Spiral');
-    choose('Bench', 'Set');
+    story.action('Bench').take();
     assert.equal(story.permits('anatomy'), true);
     assert.equal(story.bag.Case, undefined);
     story.begin('anatomy');
@@ -271,17 +275,71 @@ test('the lodge leaf follows certification and staffed access, including direct 
         const closed = () => door.checkCollision({ x: -24, y: 0, z: -6 }, .3, 1.8);
         assert.ok(closed());
         if (id === 'paper-trail') {
-            choose('Porter', 'The first');
+            choose('Porter', 'Passed ');
             step(.1);
             assert.ok(closed());
-            choose('Porter', 'The teaching');
+            choose('Porter', 'In class');
         } else {
-            choose('Keeper', 'My allocation');
+            choose('Keeper', 'Can I get to');
         }
         step(.1);
         assert.ok(!closed());
         story.begin(id);
         machines.reset(id);
         assert.ok(closed());
+    }
+});
+
+test('Records on direct starts has no invented times, route, or requirement to collect the slip', () => {
+    for (const question of ['But I', 'How do']) {
+        const { game, story, choose } = fixture();
+        story.begin('paper-trail');
+        assert.doesNotMatch(story.dispute(), /gallery|Library Court/);
+        const entries = story.exchange('Porter', game)[2];
+        assert.equal(entries.length, 3);
+        assert.ok(entries.every(([, , time]) => !time));
+        choose('Registrar', question);
+        assert.match(story.pages()[1], /Gatehouse.*stamped copy/);
+        choose('Porter', 'Left');
+        assert.equal(story.staffDoorOpen, false);
+        choose('Porter', 'In class');
+        assert.equal(story.exchange('Registrar', game)[2].length, 1);
+        assert.match(story.pages()[1], /Stamped copy of the Latin register/);
+        choose('Registrar', 'Here’s');
+        assert.ok(story.flags.filed && story.permits('paper-trail'));
+        assert.match(story.pages()[1], /Present for Latin/);
+        assert.doesNotMatch(story.pages()[1], /Gatehouse|stamped copy/);
+        assert.equal(story.objective(), '');
+        story.begin('paper-trail');
+        assert.doesNotMatch(story.pages()[1], /Present for Latin/);
+        assert.equal(story.bag.Counterfoil, undefined);
+    }
+});
+
+test('the current drawer list and the actual handover agree for both freezer entrances', () => {
+    for (const service of [true, false]) {
+        const { game, story, choose } = fixture();
+        story.begin('anatomy');
+        assert.equal(story.action('Spiral'), null);
+        assert.match(story.exchange('Professor', game)[1], /collected yours/);
+        assert.match(choose('Professor', 'Where')[1], /Kit.*Preparation/);
+        assert.equal(story.exchange('Chart', game)[1], story.exchange('Index', game)[1]);
+        assert.match(story.pages()[1], /Bench 4.*Spiral/);
+        if (service) {
+            choose('Keeper', 'Can I get');
+        } else {
+            choose('Kit IV', 'Can I borrow');
+        }
+        assert.equal(story.staffDoorOpen, service);
+        story.action('Star').take();
+        assert.equal(story.action('Bench'), null);
+        story.action('Spiral').take();
+        assert.equal(story.action('Spiral'), null);
+        assert.ok(!story.exchange('Kit IV', game)[2].some(([t]) => t.startsWith('Yes')));
+        assert.ok(!story.permits('anatomy'));
+        story.action('Bench').take();
+        assert.ok(story.permits('anatomy'));
+        assert.equal(story.action('Bench'), null);
+        assert.equal(story.action('Star'), null);
     }
 });

@@ -10,7 +10,9 @@ const SERVICE_CLASSES = [
         box: [170, 179, 4, 13], door: ['x', 170, 8, 1], departure: [171.4, -3.6, 8, -3, 0, 1] },
     { id: 'thermodynamics', className: 'Thermodynamics', number: 'G-000',
         box: [169, 178, 43, 51], door: ['z', 173, 43, 1], departure: [173, -17.6, 49, 0, 3, 1] },
-    { id: 'anatomy', className: 'Comparative Anatomy', number: 'N-013' }
+    { id: 'anatomy', className: 'Comparative Anatomy', number: 'N-013', departure: [239, 0, 10, -3, 0, 1] },
+    { id: 'geography', className: 'Transport Geography', number: 'Coach 2', departure: [410, -3, 44, 0, 3, 1] },
+    { id: 'botany', className: 'Botany', number: 'Greenhouse' }
 ];
 
 function addLowerSchool(manifest) {
@@ -141,9 +143,11 @@ function addLowerSchool(manifest) {
             surfaceColor: '#784324', receiveShadow: true });
         definition.rooms.push({ id, number, kind: 'classroom', destinationLabel: number + ' · ' + className,
             bounds: { x: (a + b) / 2, z: (c + d) / 2, y: h, width: b - a - .3, depth: d - c - .3, height: 3.8 } });
-        definition.signs.push({ name: number + ' plaque', lines: [number, className], x: side ? x - swing * .15 : x + 2,
-            y: h + 1.61, z: side ? z - 2.15 : z - .15, rotationY: side ? -90 * swing : 180,
-            width: 1.83, height: .59, style: 'oak' });
+        // The moving car, wash gate and Hygiene lintel carry their own room numbers.
+        if (id === 'thermodynamics') {
+            definition.signs.push({ name: number + ' plaque', lines: [number, className], x: x + 2,
+                y: h + 1.61, z: z - .15, rotationY: 180, width: 1.83, height: .59, style: 'oak' });
+        }
     }
 
     slab('Sorting pit', 139.5, 180, -13, 14, -7);
@@ -309,13 +313,14 @@ function addLowerSchool(manifest) {
     const annex = (id, required) => {
         definition = { platforms: [], doors: [], signs: [], rooms: [], surfaceFinishes: finishes };
         manifest.areas.push({ id, required: [required], definition });
+        return definition;
     };
     const science = 'natural-sciences', stores = 'cold-store';
     annex(science, [224, 256, 1, 19]);
     slab('Preparation floor', 225, 254, 2, 18, 0, 'boards');
     slab('Lantern ceiling', 225, 254, 2, 18, 8.4, 'boards');
-    for (const z of [2, 18]) {
-        block('Theatre wall', 225, 254, z - .1, z + .1, -.1, 8.2, '#8f6044');
+    for (const [z, left, right] of [[2, 225, 254], [18, 225, 230.8], [18, 233.7, 254]]) {
+        block('Theatre wall', left, right, z - .1, z + .1, -.1, 8.2, '#8f6044');
     }
     for (const x of [225, 254]) {
         block('Gable', x - .1, x + .1, 2, 18, -.1, 8.2, '#645040');
@@ -370,8 +375,12 @@ function addLowerSchool(manifest) {
         manifest.doorways.push(pair);
         return pair;
     };
-    link(opening('library-gallery',48.86,0,61.5,1,0,2.45,4.62,[46,50,57,67]),
+    const libraryDoor = link(opening('library-gallery',48.86,0,61.5,1,0,2.45,4.62,[46,50,57,67]),
         opening(science,225.74,0,10,-1,0,2.45,4.62,[225,237,3,17]));
+    // During Geography, raise the return shutter on approach. Drawing through
+    // the library from the theatre would otherwise compile much of First Court
+    // during the first walking frame, well before a pupil can reach the door.
+    libraryDoor.enabled = () => !exit.railway?.returnClosed;
     link(opening(steam,181.38,bottom,26.5,1,0,2.3,2.9,[172,182,21,30]),
         opening(stores,202.69,0,40,-1,0,2.3,2.9,[202,208,36,44]));
     link(opening(science,230,0,2.71,0,-1,2.2,2.68,[225,235,2,8]),
@@ -382,5 +391,6 @@ function addLowerSchool(manifest) {
     freight.enabled = () => ['anatomy', 'explore'].includes(exit.story?.last);
     delivery.enabled = () => exit.story?.last === 'anatomy';
     delivery.preloading = staff.preloading;
+    buildRailway(manifest, { annex, block, slab, steps, opening, link });
     return exit;
 }

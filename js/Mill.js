@@ -72,7 +72,7 @@ export function dressMill(k, cast) {
     for (let i = 0; i < 20; i++) {
         block(144.48 + .5 * i, -.18 * (i + .5) + .004, -7, .042, .012, 3.92, i % 5 ? 0x968356 : 0xc4ac74);
     }
-    sign(143.16, .39, -.15, 2.89, .36, -PI / 2, ['LINEN ONLY    ·    MIND THE STEP']);
+    sign(143.16, .39, -.15, 2.89, .36, -PI / 2, ['LINEN TROLLEY']);
     for (let j = 0; j < 4; j++) {
         pipe(143.35, .68, -1.86 + j * 1.08, .091, 1, brass, 'z');
     }
@@ -141,30 +141,13 @@ export function dressMill(k, cast) {
     }
     const points = k.group(149, .94, 5);
     k.solid(points, 1.62, 0, 0, 3.63, .22, .23, brass);
-    const dispatch = sign(149, -.07, 4.08, 4, .7, PI, ['II    ·    02'], '#6c3326');
-    const teach = sign(149, -.07, 4.08, 4, .7, PI, ['I    ·    01']);
-    block(149, -.07, 4.18, 4.26, .88, .139, iron);
-    for (const x of [147.34, 150.66]) {
-        pipe(x, .58, 4.18, .04, 1.17, brass);
-    }
-    k.actions.push((s, t) => {
-        points.rotation.y = s.teach ? 0 : -PI / 2;
-        teach.visible = s.teach;
-        dispatch.visible = !s.teach;
-    });
-    sign(157.6, -2.64, 10.74, 3.4, .53, PI, ['Inspection gallery    •   1897']);
+    k.actions.push(s => { points.rotation.y = s.teach ? 0 : -PI / 2; });
     block(157.6, -3.08, 10.8, 3.54, 1.03, .124, teal);
-    sign(143.7, -2, 13.96, 3.82, .8, PI, ['EXAMINATION PAPERS', 'Each paper to be counted twice']);
+    sign(143.7, -1.41, 13.96, 3.42, .68, PI, ['DISPATCH  ·  Exam papers', 'Please report illegible handwriting']);
     sign(154.16, -5.65, 13.94, 4.74, .82, PI, ['←    RECOVERY STAIR']);
-    sign(149, -.57, 4.08, 4.77, .32, PI, ['PUPILS MUST TRAVEL SEPARATELY FROM LINEN']);
-    for (const x of [147.12,150.88]) {
-        pipe(x,-.68,3.07,.038,2.17,iron);
-    }
-    sign(172.8, -1.43, 13.18, 4.1, .6, 0, ['GOODS LIFT   →   G-000']);
-    sign(168, -1, 13.88, 3.2, .42, PI, ['G-000   ·   STAIRS   ↑   LIFT   ←']);
-    sign(169.95, -.72, 8, 3.31, .47, -PI / 2, ['B-201   •   TEXTILE MANAGEMENT']);
-    sign(167.86, -.593, -7, 5, .51, -PI / 2, ['PERSONAL HYGIENE', 'Temporary teaching accommodation since 1894']);
-    sign(166.8, -1.17, -11.72, 3.63, .67, 0, ['B-102   ·   WASH HALL    ←']);
+    k.board(g, 168, -.87, 13.88, 3.2, .42, PI, ['G-000   ·   STAIRS   ↑   LIFT   ←'], -.44);
+    sign(167.86, -.593, -7, 5, .51, -PI / 2, ['B-101   ·   PERSONAL HYGIENE', 'Temporary teaching accommodation since 1894']);
+    k.board(g, 166.8, -.94, -11.72, 3.28, .41, 0, ['B-102  ·  WATERWORKS  ←'], 7.8);
     for (const z of [-11.72,-18.69]) {
         const x = z === -11.72 ? 166.8 : 163.26;
         for (const side of [-1,1]) {
@@ -306,7 +289,7 @@ function water(k) {
     for (const h of [-1.53, -.98, .97, 1.52]) {
         k.pipe(tank, 0, h, 0, 3, .14, brass);
     }
-    k.panel(tank, 0, 0, 1.47, 1.54, 1, 0, ['●', 'TANK']);
+    k.board(tank, 0, 0, 1.49, 1.17, .42, 0, ['TANK']);
     const gauge = k.group(164.65, -1.31, -18.97);
     k.pipe(g, 164.65, -2.41, -19.07, .107, 2.37, iron);
     k.pipe(gauge, 0, 0, 0, 1.13, .178, brass, 'z');
@@ -316,7 +299,7 @@ function water(k) {
         tick.rotation.z = i * .202;
         k.solid(tick,0,.418,0,.017,i % 2 ? .041 : .098,.02,i < -6 ? 0x9d2717 : iron);
     }
-    k.panel(gauge,0,-.276,.115,.472,.137,0,['WEIGHT'],'#fff1c7','#5d2715');
+    k.panel(gauge,0,-.276,.115,.472,.137,0,['TANK'],'#fff1c7','#5d2715');
     const needle = k.group(0,0,.143,0,gauge);
     k.solid(needle,0,.149,0,.032,.506,.021,0xb42818);
     k.pipe(gauge,0,0,.155,.099,.048,brass,'z');
@@ -357,14 +340,7 @@ function water(k) {
     const bolt = k.group(156.49,-2.1,-30.17);
     k.pipe(bolt,0,0,0,.159,1.68,brass,'z');
     k.pipe(bolt,0,0,.84,.256,.27,iron,'z');
-    k.panel(g,156.54,-.54,-31,1.85,.53,PI/2,['Ⅱ   ·   B-102']);
-    k.panel(g,157.44,-1.04,-26.92,2.87,.41,0,['◇    LOW RETURN']);
-    k.panel(g,163.26,-.78,-18.69,2.94,.51,0,['●  Weight    Ⅱ  Bolt    ◇  Wash']);
-    for (const [i,h] of [0,1,2].entries()) {
-        const mark = k.group(161.7,-1.74,-17.8);
-        k.panel(mark,0,0,.1,1.15,.26,0,[['●   WEIGHT','Ⅱ   BOLT','◇   WASH'][i]],'#762a1a');
-        k.actions.push(s => { mark.visible = s.circuit === ['tank','bolt','wash'][h]; });
-    }
+    k.board(g, 156.54, -.54, -31, 2.21, .38, PI / 2, ['GATE   ·   B-102'], 7.8);
     const jet = k.group(153.5, 0, -23);
     k.pipe(g, 155.42, 1.56, -23, .17, 4, copper, 'x');
     for (let i = 0; i < 45; i++) {
@@ -373,7 +349,6 @@ function water(k) {
     }
     k.pipe(g, 153.5, .71, -23, .19, 1.82, copper);
     k.pipe(g, 153.5, 0, -23, 1.52, .16, brass);
-    k.panel(g, 153.5, .66, -22.5, 2.4, .78, 0, ['◇    WASHDOWN']);
     k.actions.push((s, t) => {
         needle.rotation.z = 2.02 - 4.04 * s.bridge;
         pawl.rotation.z = s.latched ? -.16 : 1.31;
@@ -383,11 +358,9 @@ function water(k) {
         jet.rotation.y = t * 11;
         jet.position.y = Math.sin(t * 29) * .13;
     });
-    k.panel(g, 164, -.39, -27, 3.8, .56, 0, ['WET FLOOR    •    THEORY ONLY']);
-    k.panel(g, 157.49, -.78, -32.79, 2.75, .58, 0, ['←   B-102', 'Loading via west passage']);
     k.panel(g, 148.8, -1.45, -36.89, 4.35, .73, 0, ['←    LOADING    •    B-201']);
-    k.panel(g, 143.4, -1.48, -10.94, 3, .53, PI, ['01   •   LOADING    ↑']);
-    k.panel(g, 143.4, -1.56, 1.98, 3.6, .64, PI, ['←   CARRIERS    /    DISPATCH   →']);
+    k.board(g, 143.4, -1, -10.94, 2.35, .39, PI, ['LOADING  ↑'], 7.8);
+    k.board(g, 143.4, -1.03, 1.78, 3.2, .42, PI, ['←  LOADING     DISPATCH  →'], 7.8);
     for (let z = -34; z < -11; z += 4) {
         for (const x of [140.38, 145.65]) {
             k.solid(g, x, -1.78, z, .32, 3.74, .25, iron);
@@ -419,27 +392,19 @@ function laundry(k) {
         k.pipe(g, 169.74, .53, 8.5 + side * 4.28, .23, 8.23, iron);
         k.solid(g, 169.82, .23, 8.5 + side * 4.35, .29, 7.7, .27, teal);
     }
-    k.panel(coach, -4.35, -.58, 8 - 8.5, 3.2, .62, -PI / 2, ['B-201  ·  LAUNDRY CAR'], '#692318');
+    k.board(coach, -4.414, -.49, -.5, 3.2, .48, -PI / 2, ['B-201  ·  LAUNDRY'], undefined, '#692318');
     k.actions.push(s => { coach.position.y = s.coach; });
-    k.panel(g, 143.968, 1.91, -4, 1.83, .79, -PI / 2, ['I    /    II', 'One nick   ·   Clean', 'Two   ·   Examinations']);
-    k.panel(g, 149, -1.49, 3, 4.11, .52, PI, ['I     •     II        /        NEXT PAIR']);
-    const tags = ['│    Clean linen', '││   Papers'].map((name, i) => {
-        const tag = k.group(149, -2.06, 3.32);
-        k.panel(tag, 0, 0, 0, 1.6, .38, PI, [name], i ? '#813423' : '#ece0be', i ? '#ffebc2' : '#152f30');
-        k.solid(tag, 0, .28, .026, .032, .25, .036, brass);
-        return tag;
-    });
-    // Follow a model load around the points before sending the full deck.
-    const flag = k.group(0, -1.76, 3.61);
-    k.solid(flag,0,1.57,0,.032,2.97,.031,brass);
-    k.solid(flag, 0, 0, 0, .54, .26, .04, linen);
-    k.solid(flag, 0, 0, -.03, .054, .26, .017, iron);
-    k.actions.push((s, t) => {
-        tags[0].position.x = s.heldLoad ? 148.06 : 149.94;
-        tags[1].position.x = s.heldLoad ? 149.94 : 148.06;
-        const phase = t % 5;
-        flag.position.x = tags[0].position.x + Math.max(0, phase - 1.36) * 4;
-        flag.position.z = 3.61 + .43 * Math.min(3, phase);
+    // The selected load hangs on the fixed loading beam, above the running gear.
+    k.solid(g, 149, -1.36, 2.58, 2.31, .57, .09, iron);
+    for (const x of [148.12, 149.88]) {
+        k.pipe(g, x, .01, 2.58, .047, 2.52, brass);
+    }
+    const tags = ['Shirts', 'Exam papers'].map((load, i) =>
+        k.panel(g, 149, -1.36, 2.53, 2.24, .51, PI, [(i ? '▌▌  ' : '▌  ') + load],
+            '#f4e6c3', '#72251b'));
+    k.actions.push(s => {
+        tags[0].visible = s.teach !== s.heldLoad;
+        tags[1].visible = !tags[0].visible;
     });
     for (let i = 0; i < 5; i++) {
         k.solid(g, 141.22, -3.09, 8.17 + i * .89, 1.94, .97, .79, teal);
@@ -448,7 +413,6 @@ function laundry(k) {
         }
         k.solid(g, 141.22, -2.382 + i * .055, 8.17 + i * .89, .08, .024, .726, 0x9f2318);
     }
-    k.panel(g, 141.64, -1.68, 10.18, 2.7, .61, PI / 2, ['DESPATCH   ·   ││', 'Please report illegible handwriting']);
 }
 
 function daylight(k) {
