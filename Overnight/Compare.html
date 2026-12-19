@@ -1,0 +1,59 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Late for Class • Screening room</title>
+<style>
+body{background:#101a1c;color:#f5eddc;margin:3vw auto;width:92vw;font:16px system-ui}h1{font:36px Georgia;margin:10px 0}small{letter-spacing:.22em;color:#dab67d}button,label,select{background:#263538;color:inherit;padding:10px 14px;border:1px solid #597070;border-radius:5px;font:inherit;cursor:pointer}nav,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:18px 0}main{position:relative;max-height:70vh;width:min(92vw,124vh);background:black;aspect-ratio:16/9;overflow:hidden}img,video{width:100%;height:100%;object-fit:contain;position:absolute;inset:0}i{position:absolute;width:2px;height:100%;background:#e5be75}input{accent-color:#e5be75;flex:1}p{color:#b9caca}[hidden]{display:none}
+</style>
+<small>LATE FOR CLASS　 /　 SCREENING ROOM</small><h1>Before &amp; after</h1>
+<nav><label>Choose job folder<input id="files" hidden type="file" webkitdirectory multiple></label><select aria-label="Shot" id="shots"></select></nav>
+<p id="info">Choose a folder containing before/ and after/ with matching PNG, JPG, WebP, MP4 or WebM filenames. Files stay on your computer.</p>
+<main id="stage" hidden></main>
+<footer hidden id="bar">Before<input id="wipe" aria-label="Split position" type="range" value="50">After</footer>
+<footer hidden id="motion"><button id="play">Play / pause</button><input type="range" id="seek" aria-label="Time" step=".01" value="0"><span id="time"></span></footer>
+<script>
+const $=id=>document.getElementById(id)
+let pairs=[],urls=[],a,b,line
+function split(){b.style.clipPath='inset(0 0 0 '+$('wipe').value+'%)';line.style.left=$('wipe').value+'%'}
+$('wipe').oninput=split
+$('files').onchange=()=>{
+ const groups=new Map()
+ for(const f of $('files').files){
+ let m=f.webkitRelativePath.match(/^[^/]+\/(before|after)\/([^/]+\.(?:png|jpe?g|webp|mp4|webm))$/i)
+ if(!m)continue
+ if(!groups.has(m[2]))groups.set(m[2],{})
+ groups.get(m[2])[m[1].toLowerCase()]=f
+ }
+ pairs=[...groups].filter(([,p])=>p.before&&p.after).sort(([x],[y])=>x.localeCompare(y))
+ $('shots').replaceChildren(...pairs.map(([name],i)=>new Option(name,i)))
+ $('info').textContent=pairs.length+' matched pairs · '+(groups.size-pairs.length)+' unmatched files · Video playback is muted and approximately synchronized.'
+ show()
+}
+function show(){
+ if(a?.pause){a.pause();b.pause()}
+ urls.forEach(u=>URL.revokeObjectURL(u));urls=[]
+ $('stage').replaceChildren()
+ $('stage').hidden=$('bar').hidden=!pairs.length
+ $('motion').hidden=true
+ if(!pairs.length)return
+ const [name,p]=pairs[$('shots').value],video=/\.(webm|mp4)$/i.test(name)
+ function media(file){
+ const el=document.createElement(video?'video':'img')
+ el.muted=true;el.onerror=()=>{$('info').textContent='Cannot decode '+name+' in this browser.'}
+ urls.push(URL.createObjectURL(file));el.src=urls.at(-1);return el
+ }
+ a=media(p.before);b=media(p.after);line=document.createElement('i')
+ $('stage').append(a,b,line);split()
+ if(!video)return
+ $('motion').hidden=false;$('seek').value=0;$('time').textContent=''
+ const x=a,y=b
+ function stop(){x.pause();y.pause()}
+ x.onloadedmetadata=y.onloadedmetadata=()=>{if(x===a&&isFinite(x.duration+y.duration))$('seek').max=Math.min(x.duration,y.duration)}
+ x.onended=y.onended=stop
+ x.ontimeupdate=()=>{if(x!==a)return
+ $('time').textContent=x.currentTime.toFixed(1)+' s';$('seek').value=x.currentTime
+ if(!x.paused&&Math.abs(x.currentTime-y.currentTime)>.12)y.currentTime=x.currentTime}
+ $('seek').oninput=()=>{x.currentTime=y.currentTime=+$('seek').value}
+ $('play').onclick=()=>{if(!x.paused)return stop()
+ if(x.ended||y.ended)x.currentTime=y.currentTime=0
+ Promise.all([x.play(),y.play()]).catch(stop)}
+}
+$('shots').onchange=show
+</script></html>
